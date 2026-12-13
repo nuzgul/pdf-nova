@@ -153,6 +153,13 @@ const adminAnalytics = {
     tableHead: ['Limit', 'Tool', 'Visitors', 'Guests', 'Times refused', 'Opened Pricing'],
     tableEmpty: 'No plan limits were hit in this range.',
   },
+  funnel: {
+    title: 'Upgrade funnel',
+    tableTitle: 'Upgrade prompts, Buy clicks and checkouts',
+    tableHead: ['Step', 'Tool', 'Product', 'Source', 'Count'],
+    tableEmpty: 'No upgrade steps in this range.',
+    step: { paywall: 'Upgrade prompt shown', buy: 'Buy clicked', checkout: 'Checkout started' },
+  },
   howCounted: {
     title: 'How these numbers are counted',
     notes: [

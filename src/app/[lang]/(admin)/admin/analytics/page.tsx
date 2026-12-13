@@ -11,6 +11,7 @@ import {
   addDays,
   audienceReport,
   countryReport,
+  funnelReport,
   collectingSince,
   limitReport,
   type LimitKind,
@@ -80,6 +81,7 @@ export default async function AdminAnalytics({
   const memberRuns = t.bySegment.free + t.bySegment.pro + t.bySegment.enterprise;
   const audience = audienceReport(db, period);
   const limits = limitReport(db, period);
+  const funnel = funnelReport(db, period);
   const landings = audience.sources.reduce((n, r) => n + r.n, 0);
   const devices = audience.devices.reduce((n, r) => n + r.n, 0);
   const languageNames = new Intl.DisplayNames([locale], { type: 'language' });
@@ -109,7 +111,10 @@ export default async function AdminAnalytics({
       />
       <div className="mb-4">
         <div className="flex flex-wrap items-end gap-3">
-          <nav aria-label={m.range.label} className="flex flex-wrap gap-1 rounded-lg bg-surface-container p-1">
+          <nav
+            aria-label={m.range.label}
+            className="flex flex-wrap gap-1 rounded-lg bg-surface-container p-1"
+          >
             {presets.map(([key, label]) => (
               <Link
                 key={key}
@@ -428,6 +433,23 @@ export default async function AdminAnalytics({
               <Td>
                 {f.num(r.pricing)} ({share(r.pricing, r.visitors)})
               </Td>
+            </tr>
+          ))}
+        </Table>
+      </Card>
+
+      <h2 className="mb-2 text-title-sm text-on-surface">{m.funnel.title}</h2>
+      <Card title={m.funnel.tableTitle} className="mb-4">
+        <Table head={m.funnel.tableHead} empty={m.funnel.tableEmpty}>
+          {funnel.map((r) => (
+            <tr key={`${r.step} ${r.tool} ${r.product} ${r.source}`}>
+              <Td>{m.funnel.step[r.step as keyof typeof m.funnel.step] ?? r.step}</Td>
+              <Td className="whitespace-nowrap">{r.tool === '-' ? '—' : toolName(r.tool)}</Td>
+              <Td>{r.product === '-' ? '—' : r.product}</Td>
+              <Td className="break-all">
+                {r.source === 'direct' ? m.directSource : <bdi dir="ltr">{r.source}</bdi>}
+              </Td>
+              <Td>{f.num(r.n)}</Td>
             </tr>
           ))}
         </Table>

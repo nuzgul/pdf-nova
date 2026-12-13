@@ -41,7 +41,7 @@ test('a guest downloads 3 new edits, the 4th opens the plans dialog and the edit
       await expect(dialog).toBeVisible();
       await expect(dialog.getByRole('link', { name: /7-day pass/ })).toHaveAttribute(
         'href',
-        /\/pricing#pass$/,
+        /\/pricing\?buy=pass-7day&tool=edit-pdf$/,
       );
       await dialog.getByRole('button', { name: 'Not now' }).click();
       // The edit is saved on the device, not lost: the status says saved, not unsaved.

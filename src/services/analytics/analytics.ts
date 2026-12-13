@@ -4,6 +4,7 @@ import type { DatabaseSync } from 'node:sqlite';
 import { isLocale, type Locale } from '@/i18n/config';
 import { parsePlanId, PLAN_ORDER, type PlanId } from '@/lib/entitlements/plans';
 import { addressOf } from '@/services/api/rate-limit';
+import { isProductKey } from '@/services/billing/catalog';
 
 /**
  * First-party, cookieless website analytics (docs/ANALYTICS.md). Collected from the release of this module on;
@@ -133,7 +134,14 @@ function addColumns(db: DatabaseSync, table: string, columns: Record<string, str
 export type Hit =
   | { kind: 'view'; id: string | null; path: string; locale: Locale; source: string | null }
   | { kind: 'run'; id: string; tool: string; outcome: 'ok' | 'error' }
-  | { kind: 'limit'; limit: LimitKind; tool: string };
+  | { kind: 'limit'; limit: LimitKind; tool: string }
+  | {
+      kind: 'funnel';
+      step: 'paywall' | 'buy';
+      tool: string | null;
+      product: string | null;
+      source: string | null;
+    };
 
 /** Plan refusals (features/analytics/beacon.tsx decides which API errors are which). */
 const LIMIT_KINDS = ['upgrade', 'file-size', 'ai-daily'] as const;
@@ -260,6 +268,13 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHo
       source:
         b.landing === true ? (taggedSource(b.src, ownHost) ?? sourceOf(b.ref, ownHost) ?? 'direct') : null,
     };
+  if (b.kind === 'funnel' && (b.step === 'paywall' || b.step === 'buy')) {
+    const tool = b.tool === undefined ? null : typeof b.tool === 'string' && isTool(b.tool) ? b.tool : false;
+    const product = b.product === undefined ? null : isProductKey(b.product) ? b.product : false;
+    return tool === false || product === false
+      ? null
+      : { kind: 'funnel', step: b.step, tool, product, source: taggedSource(b.src, ownHost) };
+  }
   if (
     b.kind === 'limit' &&
     LIMIT_KINDS.includes(b.limit as LimitKind) &&
@@ -277,6 +292,33 @@ export function parseHit(body: unknown, isTool: (slug: string) => boolean, ownHo
   )
     return { kind: 'run', id: b.id, tool: b.tool, outcome: b.outcome };
   return null;
+}
+
+/**
+ * Upgrade funnel counter (docs/ANALYTICS.md): analytics_daily dim 'funnel', key "step|tool|product|source" with
+ * "-" for none and "direct" for no known source. No visitor id, no identity.
+ */
+export function recordFunnel(
+  db: DatabaseSync,
+  step: 'paywall' | 'buy' | 'checkout',
+  detail: { tool?: string | null; product?: string | null; source?: string | null } = {},
+  now = Date.now(),
+): void {
+  db.prepare(
+    `INSERT INTO analytics_daily (day, dim, key, n) VALUES (?, 'funnel', ?, 1)
+     ON CONFLICT(day, dim, key) DO UPDATE SET n = n + 1`,
+  ).run(dayOf(now), [step, detail.tool || '-', detail.product || '-', detail.source || 'direct'].join('|'));
+}
+
+/** Funnel steps over `p`, biggest first. */
+export function funnelReport(db: DatabaseSync, p: Period) {
+  const order = ['paywall', 'buy', 'checkout'];
+  return topCounts(db, p, 'funnel', 200)
+    .map(({ key, n }) => {
+      const [step, tool, product, source] = key.split('|');
+      return { step, tool, product, source, n };
+    })
+    .sort((a, b) => order.indexOf(a.step) - order.indexOf(b.step));
 }
 
 /** Admin team accounts (owner rule 2026-10-17): their visits and runs are never recorded, on any device. */
@@ -329,6 +371,7 @@ export interface Requester {
 let purgedOn = '';
 
 export function recordHit(db: DatabaseSync, hit: Hit, who: Requester, now = Date.now()): void {
+  if (hit.kind === 'funnel') return recordFunnel(db, hit.step, hit, now);
   const day = dayOf(now);
   if (purgedOn !== day) {
     db.prepare('DELETE FROM analytics_salt WHERE day < ?').run(day);

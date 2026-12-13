@@ -2,6 +2,7 @@
 import { useEffect, useRef } from 'react';
 import { ic_close, ic_workspace_premium } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
+import { reportFunnel } from '@/features/analytics/beacon';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
 import { formatNumber } from '@/i18n/intl';
@@ -13,6 +14,8 @@ import { PRODUCTS } from '@/services/billing/catalog';
 /**
  * Shown when a Free visitor asks for a download after today's free Edit PDF downloads are used. The edit itself is
  * already saved on this device, so nothing is lost; the plans open in a new tab so this page (and its work) stays.
+ * Each button opens that plan's checkout directly (`/pricing?buy=`, see CheckoutButton); `rel="opener"` lets the new
+ * tab keep this visit's traffic source for the funnel counters.
  */
 export function FreeLimitDialog({ limit, onClose }: { limit: number | null; onClose: () => void }) {
   const t = useWorkspaceMessages('editor', en).freeLimit;
@@ -22,8 +25,10 @@ export function FreeLimitDialog({ limit, onClose }: { limit: number | null; onCl
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
-    if (open && !d.open) d.showModal();
-    else if (!open && d.open) d.close();
+    if (open && !d.open) {
+      d.showModal();
+      reportFunnel('paywall', { tool: 'edit-pdf' });
+    } else if (!open && d.open) d.close();
   }, [open]);
   const price = (cents: number) =>
     formatNumber(locale, cents / 100, { style: 'currency', currency: 'USD', minimumFractionDigits: 2 });
@@ -52,16 +57,18 @@ export function FreeLimitDialog({ limit, onClose }: { limit: number | null; onCl
         <p className="text-body-md text-on-surface-variant">{t.body}</p>
         <div className="flex flex-col gap-2">
           <Link
-            href="/pricing#pass"
+            href="/pricing?buy=pass-7day&tool=edit-pdf"
             target="_blank"
+            rel="opener"
             className="flex items-center justify-between gap-2 rounded-xl bg-primary-container px-4 py-3 text-title-sm text-on-primary shadow-md hover:bg-primary"
           >
             <span>{t.pass}</span>
             <span>{fmt(t.once, { price: price(PRODUCTS['pass-7day'].amount) })}</span>
           </Link>
           <Link
-            href="/pricing"
+            href="/pricing?buy=pro-monthly&tool=edit-pdf"
             target="_blank"
+            rel="opener"
             className="flex items-center justify-between gap-2 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-3 text-title-sm text-on-surface hover:bg-surface-container-high"
           >
             <span>{t.pro}</span>

@@ -298,6 +298,17 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     // No plan limits were hit in this range.
     tableEmpty: 'Aucune limite d’offre atteinte sur cette période.',
   },
+  funnel: {
+    title: 'Entonnoir d’achat',
+    tableTitle: 'Invitations à passer à Pro, clics sur Acheter et paiements',
+    tableHead: ['Étape', 'Outil', 'Produit', 'Source', 'Nombre'],
+    tableEmpty: 'Aucune étape d’achat sur cette période.',
+    step: {
+      paywall: 'Invitation à passer à Pro affichée',
+      buy: 'Clic sur Acheter',
+      checkout: 'Paiement démarré',
+    },
+  },
   howCounted: {
     // How these numbers are counted
     title: 'Comment ces chiffres sont comptés',

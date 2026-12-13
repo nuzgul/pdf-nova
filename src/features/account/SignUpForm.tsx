@@ -44,7 +44,8 @@ export function SignUpForm({
       name: String(form.get('name') ?? '').trim(),
       email,
       password: String(form.get('password') ?? ''),
-      callbackURL: appUrl('/sign-in?verified=1'),
+      // The link in the confirmation mail keeps where the person was going (a plan they chose, for example).
+      callbackURL: appUrl(`/sign-in?verified=1&next=${encodeURIComponent(next)}`),
       fetchOptions: captcha.fetchOptions,
     });
     captcha.renew();

@@ -15,7 +15,9 @@ import {
   deviceOf,
   osOf,
   browserOf,
+  funnelReport,
   limitReport,
+  recordFunnel,
   normalizePage,
   parseHit,
   sourceOf,
@@ -376,6 +378,39 @@ describe('pages, sources, languages and devices', () => {
     expect(a.devices).toEqual([
       { key: 'desktop', n: 1 },
       { key: 'mobile', n: 1 },
+    ]);
+  });
+});
+
+describe('upgrade funnel', () => {
+  it('validates strictly and sanitizes the source', () => {
+    const isTool = (s: string) => s === 'ask-pdf';
+    expect(
+      parseHit(
+        { kind: 'funnel', step: 'buy', tool: 'ask-pdf', product: 'lifetime', src: 'WWW.Reddit.com' },
+        isTool,
+      ),
+    ).toEqual({ kind: 'funnel', step: 'buy', tool: 'ask-pdf', product: 'lifetime', source: 'reddit.com' });
+    expect(parseHit({ kind: 'funnel', step: 'paywall', src: 'javascript:x' }, isTool)).toEqual({
+      kind: 'funnel',
+      step: 'paywall',
+      tool: null,
+      product: null,
+      source: null,
+    });
+    for (const bad of [{ step: 'checkout' }, { step: 'buy', tool: 'nope' }, { step: 'buy', product: 'free' }])
+      expect(parseHit({ kind: 'funnel', ...bad }, isTool)).toBeNull();
+  });
+
+  it('counts each step under its key without any visitor data', async () => {
+    const db = await setup();
+    recordFunnel(db, 'paywall', { tool: 'ask-pdf', product: 'lifetime', source: 'reddit.com' }, T);
+    recordFunnel(db, 'paywall', { tool: 'ask-pdf', product: 'lifetime', source: 'reddit.com' }, T);
+    recordFunnel(db, 'checkout', { product: 'lifetime' }, T);
+    const day = dayOf(T);
+    expect(funnelReport(db, { from: day, to: day })).toEqual([
+      { step: 'paywall', tool: 'ask-pdf', product: 'lifetime', source: 'reddit.com', n: 2 },
+      { step: 'checkout', tool: '-', product: 'lifetime', source: 'direct', n: 1 },
     ]);
   });
 });

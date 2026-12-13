@@ -137,6 +137,16 @@ derived from the User-Agent at record time (`deviceOf`/`osOf`/`browserOf`; the r
 version since browsers freeze it), and "Came from" = the referring host (or Direct / unknown) on the first page of a
 visit, "—" on other pages and runs. Rows logged before these columns existed show Unknown / —.
 
+## Upgrade funnel
+
+Three plain daily counters in `analytics_daily` with `dim = 'funnel'`, key `step|tool|product|source` (`-` = none,
+`direct` = no known source): `paywall` (upgrade prompt shown, beacon `{kind:'funnel',step,tool?,product?,src?}`),
+`buy` (Buy clicked, same beacon) and `checkout` (Stripe session created, recorded server-side by
+`/api/billing/checkout`, which also puts `source`/`tool` in the session metadata). `tool` must be a known slug,
+`product` a catalogue key, `src` a host (same sanitizer as the landing source, kept per browser session in
+`sessionStorage` by `landingSource()`). No visitor id, IP or account is stored; admins, excluded browsers and
+data-center guests are dropped as for other beacons. Admin → Analytics → "Upgrade funnel".
+
 ## Limits
 
 - Blocked requests (ad blockers, GPC/DNT, no JavaScript, guests on data-center networks) are not counted, so numbers

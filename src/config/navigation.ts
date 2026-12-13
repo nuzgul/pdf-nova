@@ -47,7 +47,8 @@ export const APP_WORKSPACE_NAV: NavItem[] = [
 
 /** App sidebar — collapsible "Core tools" shortcuts (popular tools; internal linking). */
 export const APP_TOOLS_NAV: NavItem[] = [
-  { id: 'pdfEditor', href: '/pdf-editor', icon: 'edit_document' },
+  // The sidebar is on every page: its editor link goes to /edit-pdf, the page search visitors should land on.
+  { id: 'editPdf', href: '/edit-pdf', icon: 'edit_document' },
   { id: 'mergePdf', href: '/merge-pdf', icon: 'call_merge' },
   { id: 'splitPdf', href: '/split-pdf', icon: 'call_split' },
   { id: 'compressPdf', href: '/compress-pdf', icon: 'compress' },

@@ -1,4 +1,6 @@
-import { absoluteUrl } from '@/config/site';
+import { absoluteUrl, siteConfig } from '@/config/site';
+import { getTool } from '@/features/tools/registry';
+import { isAdminAccount, recordFunnel, taggedSource } from '@/services/analytics/analytics';
 import { isLocale, localizePath } from '@/i18n/config';
 import { readLimitedJson } from '@/services/api/body';
 import { ApiError, apiRoute, NO_STORE } from '@/services/api/errors';
@@ -28,6 +30,8 @@ export const POST = apiRoute('billing', async (request: Request) => {
   const body = ((await readLimitedJson(request, 16 * 1024, 'api.requestTooLarge')) ?? {}) as {
     product?: unknown;
     locale?: unknown;
+    src?: unknown;
+    tool?: unknown;
   };
   if (!isProductKey(body.product)) throw new ApiError('BAD_REQUEST', 'api.billingNotConfigured');
   const product = PRODUCTS[body.product];
@@ -52,6 +56,9 @@ export const POST = apiRoute('billing', async (request: Request) => {
   if (owned.subscription || (owned.lifetime && product.plan === 'pro'))
     throw new ApiError('BAD_REQUEST', 'api.alreadySubscribed');
 
+  // Optional funnel attribution: a source host and a tool slug, nothing else is kept.
+  const source = taggedSource(body.src, new URL(siteConfig.url).hostname);
+  const tool = typeof body.tool === 'string' && getTool(body.tool) ? body.tool : null;
   const locale = isLocale(body.locale) ? body.locale : 'en';
   try {
     const price = await stripe.prices.retrieve(priceId);
@@ -75,7 +82,12 @@ export const POST = apiRoute('billing', async (request: Request) => {
       ).id;
       linkCustomer(db, session.user.id, customer);
     }
-    const metadata = { userId: session.user.id, product: product.key };
+    const metadata = {
+      userId: session.user.id,
+      product: product.key,
+      ...(source ? { source } : {}),
+      ...(tool ? { tool } : {}),
+    };
     const tax = billingEnv().automaticTax;
     const checkout = await stripe.checkout.sessions.create({
       mode: product.mode,
@@ -108,6 +120,12 @@ export const POST = apiRoute('billing', async (request: Request) => {
       cancel_url: absoluteUrl(`${localizePath(locale, '/pricing')}?checkout=cancelled`),
     });
     if (!checkout.url) throw new ApiError('PROVIDER_ERROR', 'api.billingUnavailable');
+    try {
+      if (!isAdminAccount(db, session.user.id))
+        recordFunnel(db, 'checkout', { product: product.key, tool, source });
+    } catch {
+      // Analytics never fails a checkout.
+    }
     return Response.json({ url: checkout.url }, { headers: NO_STORE });
   } catch (error) {
     if (error instanceof ApiError) throw error;

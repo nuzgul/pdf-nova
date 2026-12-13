@@ -296,6 +296,13 @@ const adminAnalytics: DeepPartial<WorkspaceMessages['admin-analytics']> = {
     // No plan limits were hit in this range.
     tableEmpty: 'لم يُبلغ أي حد من حدود الخطة في هذه الفترة.',
   },
+  funnel: {
+    title: 'مسار الترقية',
+    tableTitle: 'عروض الترقية والنقر على الشراء وبدء الدفع',
+    tableHead: ['الخطوة', 'الأداة', 'المنتج', 'المصدر', 'العدد'],
+    tableEmpty: 'لا توجد خطوات ترقية في هذه الفترة.',
+    step: { paywall: 'عُرض عرض الترقية', buy: 'نُقر على شراء', checkout: 'بدأ الدفع' },
+  },
   howCounted: {
     // How these numbers are counted
     title: 'كيف تُحتسب هذه الأرقام',

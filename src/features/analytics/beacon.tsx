@@ -67,6 +67,50 @@ export function reportLimit(tool: string | null, error: unknown): boolean {
   return true;
 }
 
+const SOURCE_KEY = 'pdfnova:landing-source';
+const HOST = /^[a-z0-9-]+(\.[a-z0-9-]+)+$/i;
+
+/** Host of this visit's landing source (utm_source, else the referrer), kept for the browser session; null if direct. */
+export function landingSource(): string | null {
+  try {
+    const host = sessionStorage.getItem(SOURCE_KEY);
+    return host && HOST.test(host) ? host : null;
+  } catch {
+    return null;
+  }
+}
+
+function rememberSource(tag: string | null, referrer: string) {
+  try {
+    if (sessionStorage.getItem(SOURCE_KEY)) return;
+    let host = tag && HOST.test(tag) ? tag : '';
+    if (!host && referrer) host = new URL(referrer).hostname;
+    host = host.toLowerCase().replace(/^www\./, '');
+    if (HOST.test(host) && host !== location.hostname.replace(/^www\./, ''))
+      sessionStorage.setItem(SOURCE_KEY, host.slice(0, 100));
+  } catch {
+    // Storage blocked or odd referrer: the visit just stays "direct" for later events.
+  }
+}
+
+/** The upgrade prompt was shown ('paywall') or Buy was clicked ('buy'), with the tool and product it was about. */
+export function reportFunnel(
+  step: 'paywall' | 'buy',
+  detail?: { tool?: string | null; product?: string | null },
+) {
+  try {
+    send({
+      kind: 'funnel',
+      step,
+      tool: detail?.tool || undefined,
+      product: detail?.product || undefined,
+      src: landingSource() ?? undefined,
+    });
+  } catch {
+    // Never breaks the page.
+  }
+}
+
 let landed = false;
 
 /** One page view per client-side navigation; the first one also says where the visit came from. No admin pages. */
@@ -74,6 +118,7 @@ export function PageViewBeacon() {
   const pathname = usePathname();
   useEffect(() => {
     if (/\/admin(\/|$)/.test(pathname)) return;
+    if (!landed) rememberSource(new URLSearchParams(location.search).get('utm_source'), document.referrer);
     send(
       landed
         ? { kind: 'view', id: crypto.randomUUID(), path: pathname }

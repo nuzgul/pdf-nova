@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { excludeThisBrowser, reportLimit, reportToolRun } from './beacon';
+import { excludeThisBrowser, landingSource, reportFunnel, reportLimit, reportToolRun } from './beacon';
 
 describe("excluded browsers (admins' own devices)", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -54,5 +54,29 @@ describe('reportLimit', () => {
       { kind: 'limit', limit: 'file-size', tool: 'word-to-pdf' },
       { kind: 'limit', limit: 'ai-daily', tool: 'ask-pdf' },
     ]);
+  });
+});
+
+describe('funnel beacon', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('sends the step with the remembered landing source; ignores bad stored values', () => {
+    const fetch = vi.fn<(url: string, init: RequestInit) => Promise<Response>>(() =>
+      Promise.resolve(new Response(null, { status: 204 })),
+    );
+    vi.stubGlobal('fetch', fetch);
+    vi.stubGlobal('localStorage', { getItem: () => null });
+    vi.stubGlobal('sessionStorage', { getItem: () => 'reddit.com' });
+    expect(landingSource()).toBe('reddit.com');
+    reportFunnel('buy', { tool: 'ask-pdf', product: 'lifetime' });
+    expect(JSON.parse(String(fetch.mock.calls[0]![1].body))).toEqual({
+      kind: 'funnel',
+      step: 'buy',
+      tool: 'ask-pdf',
+      product: 'lifetime',
+      src: 'reddit.com',
+    });
+    vi.stubGlobal('sessionStorage', { getItem: () => '<script>' });
+    expect(landingSource()).toBeNull();
   });
 });
