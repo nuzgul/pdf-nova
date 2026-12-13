@@ -1,5 +1,17 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-13 (2): Premium motion pass v4 — PREVIEW ONLY, NOT DEPLOYED (branch `claude/premium-motion-v4`)
+
+Owner: "feels outdated … smooth animation and transitions, make it look expensive … give me version to see first
+before deploy" + "give screenshots before and after". `src/styles/motion.css` (+ `<ViewTransition>` in
+`src/app/[lang]/layout.tsx`, hero classes): page-to-page fade/rise, scroll-reveal cards, top scroll-progress line,
+header shadow on scroll, drifting hero glow + one headline sweep, smooth anchor scroll; reduced motion = off.
+Evidence + notes: `docs/ui-premium/motion-v4/` (README, before/after PNG sheet, before/after clips).
+Checks: typecheck, lint, unit 2074 passed / 27 skipped, production build OK. E2E NOT run.
+**When the owner says proceed / approves:** run `npm run test:e2e -- --project=desktop` (watch `expensive-feel.spec.ts`
+and anything that clicks right after a navigation: the view transition overlay lasts ~360 ms), then merge into the
+live branch and deploy with `bash scripts/deploy.sh premium-motion-v4`.
+
 ## ▶ 2026-12-13: Revenue plan phase A — LIVE (`afe75f6`, tag `deploy-20261212-225124`), rollback image `pdf-nova-app:before-revenue-phase-a-20261212-225124`
 
 Owner: "execute ur plan, do whatever think its best choice, u have full control" (plan `docs/REVENUE_PLAN.md`).
