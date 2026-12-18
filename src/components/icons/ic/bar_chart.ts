@@ -1,0 +1,1 @@
+export const ic_bar_chart = "M660-160v-280h140v280H660Zm-250 0v-640h140v640H410Zm-250 0v-440h140v440H160Z";

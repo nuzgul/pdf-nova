@@ -1,0 +1,889 @@
+/*
+ * The look every page outside the home page shares (owner request 2026-11-21: "adapt to the admin dashboard
+ * style" on the whole site). It takes the admin's structure — a tinted canvas with two soft washes, white cards
+ * that stand out on it, a dark floating icon rail, a blurred floating top bar the page scrolls behind — and
+ * keeps the brand: vermilion accent, warm paper tones, the drafting grid and the compass.
+ * The admin keeps its own lavender palette (features/admin/admin.css).
+ */
+:root {
+  --color-canvas: #f3ece5;
+  --wash-1: rgb(255 190 176 / 0.6);
+  --wash-2: rgb(244 217 180 / 0.62);
+  --card-border: rgb(64 22 16 / 0.1);
+  --bar-bg: rgb(255 255 255 / 0.72);
+}
+:root[data-theme='dark'] {
+  --color-canvas: #0d0c0f;
+  --wash-1: rgb(201 32 29 / 0.2);
+  --wash-2: rgb(190 150 100 / 0.09);
+  --card-border: rgb(255 255 255 / 0.09);
+  --bar-bg: rgb(27 26 30 / 0.72);
+}
+
+/* ---- Canvas ---- */
+.app-canvas {
+  position: relative;
+  isolation: isolate;
+  background-color: var(--color-canvas);
+  background-image:
+    linear-gradient(#906f6b0d 1px, transparent 1px), linear-gradient(90deg, #906f6b0d 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+/* The washes sit on their own fixed layer, so scrolling never repaints the gradients. */
+.app-canvas::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(58rem 34rem at 92% -10%, var(--wash-1), transparent 62%),
+    radial-gradient(46rem 34rem at -8% 108%, var(--wash-2), transparent 62%);
+}
+[dir='rtl'] .app-canvas::before {
+  transform: scaleX(-1);
+}
+
+/* ---- Cards ---- */
+/* The card of the system: use this class in new work. */
+.surface-card {
+  border: 1px solid var(--card-border);
+  border-radius: 22px;
+  background-color: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-card);
+}
+/* A card inside a white panel would be a box in a box: there it becomes a quiet tinted area. */
+.bg-surface-container-lowest .surface-card {
+  border-color: transparent;
+  background-color: color-mix(in srgb, var(--color-surface-container-low) 75%, transparent);
+  box-shadow: none;
+}
+/* Existing white panels (white fill + the small shadow) get the same edge without touching every page. */
+.app-canvas main :is(.shadow-sm, .shadow).bg-surface-container-lowest:not(button, a, input, [role='tab']) {
+  border: 1px solid var(--card-border);
+}
+
+/* ---- Floating top bar ---- */
+.app-topbar {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  z-index: 40;
+  display: flex;
+  height: 64px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-inline: 16px;
+  border-bottom: 1px solid var(--card-border);
+  background-color: var(--bar-bg);
+  /* Unprefixed only: the build adds the -webkit- form where a target browser needs it, and drops this line
+     when both are written by hand. */
+  backdrop-filter: blur(22px) saturate(1.7);
+}
+@media (min-width: 64rem) {
+  .app-topbar {
+    top: 8px;
+    inset-inline: 12px;
+    height: 52px;
+    padding-inline: 18px 8px;
+    border: 1px solid var(--card-border);
+    border-radius: 999px;
+    box-shadow: var(--shadow-card);
+  }
+  /* Beside the rail (workspace pages): the bar and the page follow it when it is expanded for good. */
+  .workspace-shell .app-topbar {
+    inset-inline-start: 100px;
+    transition: inset-inline-start 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  /* Expanded: the React state, or (before hydration) the session's choice set on <html> by the pre-paint
+     script of the root layout, on the pages that follow that choice. */
+  :is(
+      .workspace-shell[data-sidebar-expanded='true'],
+      :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+    )
+    .app-topbar {
+    inset-inline-start: 272px;
+  }
+  .app-content {
+    padding-inline-start: 100px;
+    transition: padding-inline-start 400ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :is(
+      .workspace-shell[data-sidebar-expanded='true'],
+      :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+    )
+    .app-content {
+    padding-inline-start: 272px;
+  }
+}
+/* Marketing pages: the bar keeps the page's own column (1280px), so the logo lines up with the content. */
+.site-topbar {
+  z-index: 50;
+}
+@media (min-width: 64rem) {
+  .site-topbar {
+    inset-inline: 0;
+    width: min(1312px, calc(100% - 24px));
+    margin-inline: auto;
+    padding-inline: 18px 10px;
+  }
+}
+/* Phones: the full-width bar has no hard line while it sits on the page; once content scrolls under it a soft
+   edge fades in with the scroll (expensive-mode C2). Browsers without scroll-driven animations keep the line. */
+@supports (animation-timeline: scroll()) {
+  @media (max-width: 63.99rem) {
+    .app-topbar {
+      border-bottom-color: transparent;
+      animation: topbar-edge linear both;
+      animation-timeline: scroll(root);
+      animation-range: 0 32px;
+    }
+  }
+}
+@keyframes topbar-edge {
+  from {
+    box-shadow:
+      0 1px 0 transparent,
+      0 10px 20px -12px transparent;
+  }
+  to {
+    box-shadow:
+      0 1px 0 var(--card-border),
+      0 10px 20px -12px rgb(18 17 20 / 0.28);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  .app-topbar {
+    background-color: var(--color-surface-container-lowest);
+    backdrop-filter: none;
+  }
+}
+
+/* Marketing header links and search, after the owner's reference reel "Glassy Navbar" (2026-11-22): a hovered
+   link grows slightly and draws an underline in the brand red from its start edge; beside the links the search
+   field sits compact and grows into the room on focus. Reduced motion: the end states without the movement. */
+.site-nav-label {
+  display: inline-block;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.site-nav-line {
+  position: absolute;
+  inset-inline: 0;
+  bottom: -2px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--color-primary-container);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 350ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+[dir='rtl'] .site-nav-line {
+  transform-origin: right;
+}
+.site-nav-link:focus-visible .site-nav-label {
+  transform: scale(1.06);
+}
+.site-nav-link:focus-visible .site-nav-line {
+  transform: scaleX(1);
+}
+/* Mouse only: a tap on a touch screen must not leave a link looking selected. */
+@media (hover: hover) {
+  .site-nav-link:hover .site-nav-label {
+    transform: scale(1.06);
+  }
+  .site-nav-link:hover .site-nav-line {
+    transform: scaleX(1);
+  }
+}
+@media (min-width: 80rem) {
+  .site-search {
+    max-width: 11rem;
+    transition: max-width 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .site-search:focus-within {
+    max-width: 20rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site-nav-label,
+  .site-nav-line,
+  .site-search {
+    transition: none;
+  }
+  .site-nav-link:hover .site-nav-label,
+  .site-nav-link:focus-visible .site-nav-label {
+    transform: none;
+  }
+}
+
+/* ---- Rail (workspace pages, desktop) ---- */
+/* After the owner's reference reel "Sidebar Animation V2" (2026-11-21): a graphite panel, the same in both
+   themes; an arrow on its edge that opens and closes it and turns round with the state; the current page as a
+   glow running in from the edge, with an accent bar on the edge itself; hovered rows lift quietly; names slide
+   in one after the other when it opens and are gone at once when it closes. Narrow: icons. Open: icons with
+   their names. On the tools directory it opens once on its own, over the page, and closes again
+   (`data-sidebar-peek`, SidebarControls). The glow is the brand's vermilion (the reel's is violet). */
+.app-rail {
+  --rail-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rail-glow: 255 84 66;
+  position: fixed;
+  inset-block: 8px 12px;
+  inset-inline-start: 12px;
+  z-index: 30;
+  display: none;
+  width: 76px;
+  flex-direction: column;
+  gap: 4px;
+  padding-block: 14px;
+  border: 1px solid rgb(255 255 255 / 0.08);
+  border-radius: 26px;
+  background: linear-gradient(180deg, #26252b 0%, #1c1b20 38%, #151418 100%);
+  color: #ffffff;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.2),
+    0 22px 44px -14px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  /* Closing is a little quicker than opening. Leaving the peek, it drops back under the top bar only once it
+     is narrow again. */
+  transition:
+    width 340ms var(--rail-ease),
+    box-shadow 300ms ease,
+    z-index 0s 340ms;
+}
+@media (min-width: 64rem) {
+  .app-rail {
+    display: flex;
+  }
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .app-rail {
+  width: 248px;
+  transition:
+    width 440ms var(--rail-ease),
+    box-shadow 300ms ease,
+    z-index 0s 440ms;
+}
+.workspace-shell[data-sidebar-peek] .app-rail {
+  z-index: 45;
+  box-shadow:
+    0 2px 4px rgb(0 0 0 / 0.24),
+    0 34px 74px -14px rgb(0 0 0 / 0.66),
+    inset 0 1px 0 rgb(255 255 255 / 0.06);
+  transition:
+    width 440ms var(--rail-ease),
+    box-shadow 300ms ease,
+    z-index 0s;
+}
+
+/* The arrow on the rail's edge: points the way the rail will move, and turns round when it has. */
+.rail-toggle {
+  position: absolute;
+  top: 60px;
+  inset-inline-end: -14px;
+  z-index: 3;
+  display: grid;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background-color: #29282f;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.4);
+  transition:
+    border-color 200ms ease,
+    background-color 200ms ease,
+    box-shadow 260ms ease,
+    transform 320ms var(--ease-emphasized);
+}
+/* A 44px target around the 28px disc. */
+.rail-toggle::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+}
+.rail-toggle svg {
+  transition: rotate 480ms var(--rail-ease);
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-toggle
+  svg {
+  rotate: 180deg;
+}
+.rail-toggle:active {
+  transform: scale(0.88);
+  transition-duration: 200ms, 200ms, 260ms, 90ms;
+}
+.rail-toggle:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rail-toggle:hover {
+    border-color: rgb(var(--rail-glow) / 0.85);
+    background-color: #322f36;
+    box-shadow:
+      0 0 0 4px rgb(var(--rail-glow) / 0.18),
+      0 0 18px 2px rgb(var(--rail-glow) / 0.5),
+      0 4px 12px rgb(0 0 0 / 0.4);
+  }
+}
+
+.app-rail-scroll {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  /* On a short screen the middle list scrolls: it fades out instead of ending on half a row. */
+  padding-block: 2px 22px;
+  overflow: hidden auto;
+  scrollbar-width: none;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 26px), transparent);
+}
+.app-rail-scroll::-webkit-scrollbar {
+  display: none;
+}
+.rail-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+/* A group's name when the rail is open; a short rule when it is narrow. */
+.rail-heading {
+  position: relative;
+  display: block;
+  height: 30px;
+  flex-shrink: 0;
+  margin-inline: 11px;
+}
+.rail-heading::before {
+  content: '';
+  position: absolute;
+  inset-inline: 14px;
+  top: 50%;
+  height: 1px;
+  background-color: rgb(255 255 255 / 0.14);
+  transition: opacity 220ms ease 120ms;
+}
+.rail-heading-text {
+  position: absolute;
+  inset-inline-start: 14px;
+  bottom: 7px;
+  color: rgb(255 255 255 / 0.56);
+  font: 500 0.6875rem/0.875rem var(--font-display);
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-heading::before {
+  opacity: 0;
+  transition: opacity 110ms ease;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-heading-text {
+  opacity: 1;
+  transition: opacity 280ms ease 140ms;
+}
+
+/* The icon keeps its place when the rail opens: the row grows from the icon into icon + name. */
+.rail-link {
+  position: relative;
+  display: flex;
+  height: 44px;
+  flex-shrink: 0;
+  align-items: center;
+  margin-inline: 11px;
+  border-radius: 13px;
+  color: rgb(255 255 255 / 0.62);
+  white-space: nowrap;
+  transition:
+    color 180ms ease,
+    background-color 180ms ease,
+    transform 320ms var(--ease-emphasized);
+}
+/* The current page: a glow that runs in from the rail's edge... */
+.rail-link::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to right,
+    rgb(var(--rail-glow) / 0.46) 0%,
+    rgb(var(--rail-glow) / 0.15) 48%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: scaleX(0.5);
+  transform-origin: left center;
+  transition:
+    opacity 260ms ease,
+    transform 460ms var(--rail-ease);
+}
+[dir='rtl'] .rail-link::before {
+  background: linear-gradient(
+    to left,
+    rgb(var(--rail-glow) / 0.46) 0%,
+    rgb(var(--rail-glow) / 0.15) 48%,
+    transparent 100%
+  );
+  transform-origin: right center;
+}
+.rail-link[aria-current='page'] {
+  color: #ffffff;
+}
+.rail-link[aria-current='page']::before {
+  opacity: 1;
+  transform: none;
+}
+/* ...and a lit bar on the edge itself. */
+.rail-bar {
+  position: absolute;
+  inset-inline-start: -11px;
+  top: 50%;
+  width: 4px;
+  height: 22px;
+  margin-top: -11px;
+  border-start-end-radius: 4px;
+  border-end-end-radius: 4px;
+  background-color: rgb(var(--rail-glow));
+  box-shadow: 0 0 12px 1px rgb(var(--rail-glow) / 0.85);
+  opacity: 0;
+  transform: scaleY(0);
+  transition:
+    opacity 200ms ease,
+    transform 460ms var(--rail-ease);
+}
+.rail-link[aria-current='page'] .rail-bar {
+  opacity: 1;
+  transform: none;
+}
+.rail-icon {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  width: 52px;
+  height: 44px;
+  flex-shrink: 0;
+  place-items: center;
+}
+/* Always in the page (the control's name); gone at once when the rail closes, and when it opens the names
+   slide in one after the other (`--d`, set per row below). */
+.rail-label {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  flex: 1 1 0;
+  overflow: hidden;
+  font: 500 0.875rem/1.25rem var(--font-display);
+  text-align: start;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateX(-10px);
+  transition:
+    opacity 110ms ease,
+    transform 220ms ease;
+}
+[dir='rtl'] .rail-label {
+  transform: translateX(10px);
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-label {
+  padding-inline-end: 14px;
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 280ms ease var(--d, 90ms),
+    transform 480ms var(--rail-ease) var(--d, 90ms);
+}
+.rail-group > :nth-child(2) {
+  --d: 106ms;
+}
+.rail-group > :nth-child(3) {
+  --d: 122ms;
+}
+.rail-group > :nth-child(4) {
+  --d: 138ms;
+}
+.rail-group > :nth-child(5) {
+  --d: 154ms;
+}
+.rail-group > :nth-child(6) {
+  --d: 170ms;
+}
+.rail-group > :nth-child(7) {
+  --d: 186ms;
+}
+.rail-group > :nth-child(n + 8) {
+  --d: 202ms;
+}
+.rail-link[aria-current='page'] .rail-label {
+  font-weight: 600;
+}
+.rail-link:active {
+  transform: scale(0.97);
+  transition-duration: 180ms, 180ms, 90ms;
+}
+.rail-link:focus-visible {
+  outline: 2px solid #ffffff;
+  outline-offset: 2px;
+}
+/* A mark at the end of the row when the rail is open (the Pro pill); a lit dot on the icon when it is narrow. */
+.rail-badge {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 50%;
+  z-index: 1;
+  display: grid;
+  height: 18px;
+  place-items: center;
+  margin-top: -9px;
+  padding-inline: 7px;
+  border-radius: 999px;
+  background-color: #c9201d;
+  color: #ffffff;
+  font: 700 0.5938rem/1 var(--font-heading);
+  letter-spacing: 0.05em;
+  opacity: 0;
+  transform: scale(0.6);
+  transition:
+    opacity 110ms ease,
+    transform 200ms ease;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-badge {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 260ms ease 180ms,
+    transform 420ms var(--rail-ease) 180ms;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-link:has(.rail-badge)
+  .rail-label {
+  padding-inline-end: 52px;
+}
+.rail-pip {
+  position: absolute;
+  inset-inline-start: 33px;
+  top: 9px;
+  z-index: 1;
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background-color: rgb(var(--rail-glow));
+  box-shadow:
+    0 0 0 2px #1f1e23,
+    0 0 9px 1px rgb(var(--rail-glow) / 0.9);
+  transition:
+    opacity 220ms ease 140ms,
+    transform 320ms var(--rail-ease) 140ms;
+}
+:is(
+    .workspace-shell[data-sidebar-peek],
+    .workspace-shell[data-sidebar-expanded='true'],
+    :root[data-sidebar='expanded'] .workspace-shell[data-sidebar-auto]
+  )
+  .rail-pip {
+  opacity: 0;
+  transform: scale(0);
+  transition:
+    opacity 110ms ease,
+    transform 160ms ease;
+}
+/* The one filled button of the rail: open or upload a file. */
+.rail-cta {
+  margin-bottom: 2px;
+  background: linear-gradient(135deg, #d9372f 0%, #b3120f 100%);
+  color: #ffffff;
+  box-shadow:
+    0 1px 2px rgb(110 10 18 / 0.4),
+    0 6px 16px -4px rgb(201 32 29 / 0.55),
+    inset 0 1px 0 rgb(255 255 255 / 0.22);
+}
+.rail-cta::before {
+  content: none;
+}
+.rail-cta .rail-label {
+  font-weight: 600;
+}
+@media (hover: hover) and (pointer: fine) {
+  .rail-link:hover:not([aria-current='page'], .rail-cta) {
+    background-color: rgb(255 255 255 / 0.07);
+    color: #ffffff;
+  }
+  .rail-cta:hover {
+    filter: brightness(1.08);
+  }
+}
+/* One tooltip for the whole rail while it is narrow (Rail.tsx), fixed so the scrolling rail cannot clip it. */
+.rail-tip {
+  position: fixed;
+  z-index: 60;
+  padding: 6px 12px;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  border-radius: 999px;
+  background-color: #232228;
+  color: #ffffff;
+  font: 600 0.75rem/1rem var(--font-heading);
+  white-space: nowrap;
+  pointer-events: none;
+  box-shadow: 0 10px 24px -6px rgb(0 0 0 / 0.5);
+  opacity: 0;
+  transform: translateY(-50%) translateX(var(--rail-tip-shift, -4px));
+  transition:
+    opacity 120ms ease-out,
+    transform 160ms var(--ease-emphasized);
+}
+.rail-tip[dir='rtl'] {
+  --rail-tip-shift: 4px;
+}
+.rail-tip[data-show='true'] {
+  opacity: 1;
+  transform: translateY(-50%);
+}
+
+/* ---- Segmented control (SegmentedPills) ---- */
+/* One fill slides to the chosen segment and settles with a slight spring; the pressed segment sinks first.
+   One row always: on a narrow phone with long labels it scrolls sideways instead of wrapping. */
+.seg {
+  position: relative;
+  isolation: isolate;
+  display: inline-flex;
+  max-width: 100%;
+  gap: 2px;
+  padding: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border: 1px solid var(--card-border);
+  border-radius: 999px;
+  background-color: var(--color-surface-container-lowest);
+  box-shadow: var(--shadow-card);
+}
+.seg::-webkit-scrollbar {
+  display: none;
+}
+.seg-thumb {
+  position: absolute;
+  top: 4px;
+  left: 0;
+  z-index: 0;
+  height: calc(100% - 8px);
+  border-radius: 999px;
+  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
+  box-shadow:
+    0 1px 2px rgb(110 10 18 / 0.3),
+    0 4px 12px -2px rgb(163 0 10 / 0.34),
+    inset 0 1px 0 rgb(255 255 255 / 0.2);
+  opacity: 0;
+}
+.seg[data-ready] .seg-thumb {
+  opacity: 1;
+}
+/* Its width is animated too: it is absolutely positioned, so nothing else is laid out again. */
+.seg[data-slide] .seg-thumb {
+  transition:
+    transform 460ms var(--ease-emphasized),
+    width 460ms var(--ease-emphasized);
+}
+.seg-btn {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  height: 36px;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 8px;
+  padding-inline: 14px 8px;
+  border-radius: 999px;
+  color: var(--color-on-surface-variant);
+  font: 500 0.8125rem/1 var(--font-display);
+  white-space: nowrap;
+  transition:
+    color 220ms ease,
+    background-color 180ms ease,
+    transform 320ms var(--ease-emphasized);
+}
+/* Press: down fast, back with one small overshoot (the transition above). */
+.seg-btn:active {
+  transform: scale(0.94);
+  transition-duration: 220ms, 180ms, 90ms;
+  transition-timing-function: ease, ease, ease-out;
+}
+.seg-icon {
+  width: 36px;
+  justify-content: center;
+  padding-inline: 0;
+}
+.seg-count {
+  display: inline-grid;
+  min-width: 22px;
+  height: 22px;
+  place-items: center;
+  padding-inline: 6px;
+  border-radius: 999px;
+  background-color: color-mix(in srgb, var(--color-on-surface) 9%, transparent);
+  color: var(--color-on-surface);
+  font: 600 0.6875rem/1 var(--font-display);
+  font-variant-numeric: tabular-nums;
+  transition:
+    background-color 240ms ease,
+    color 240ms ease,
+    transform 360ms var(--ease-emphasized);
+}
+.seg-btn[aria-pressed='true'] {
+  color: #ffffff;
+}
+/* Until the segments are measured in the browser the chosen one carries the fill itself. */
+.seg:not([data-ready]) .seg-btn[aria-pressed='true'] {
+  background: linear-gradient(135deg, #d2302a 0%, #b3120f 100%);
+}
+.seg-btn[aria-pressed='true'] .seg-count {
+  background-color: #ffffff;
+  color: #a3000a;
+  transform: scale(1.08);
+}
+/* On the red fill a red ring cannot be seen. */
+.seg-btn[aria-pressed='true']:focus-visible {
+  outline-color: #ffffff;
+  outline-offset: -4px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .seg-btn:hover:not([aria-pressed='true']) {
+    background-color: color-mix(in srgb, var(--color-on-surface) 7%, transparent);
+    color: var(--color-on-surface);
+  }
+}
+@media (max-width: 30rem) {
+  .seg-btn {
+    gap: 6px;
+    padding-inline: 11px 6px;
+    font-size: 0.7812rem;
+  }
+}
+@media (pointer: coarse) {
+  .seg-btn {
+    height: 44px;
+  }
+  .seg-icon {
+    width: 44px;
+  }
+}
+
+/* ---- Directory stat: every tool, and the share that works here now ---- */
+.stat-tile {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 18px 12px 12px;
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  background-color: color-mix(in srgb, var(--color-surface-container-low) 70%, transparent);
+}
+[dir='rtl'] .stat-tile {
+  padding: 12px 12px 12px 18px;
+}
+.stat-ring {
+  position: relative;
+  display: grid;
+  width: 56px;
+  height: 56px;
+  flex-shrink: 0;
+  place-items: center;
+  color: var(--color-primary);
+}
+.stat-ring svg:first-child {
+  position: absolute;
+  inset: 0;
+  transform: rotate(-90deg);
+}
+.stat-ring-track,
+.stat-ring-arc {
+  fill: none;
+  stroke-width: 5;
+}
+.stat-ring-track {
+  stroke: color-mix(in srgb, var(--color-primary-container) 16%, transparent);
+}
+/* Draws in once when the page opens, then rests. */
+.stat-ring-arc {
+  stroke: var(--color-primary-container);
+  stroke-linecap: round;
+  animation: stat-ring-sweep 1100ms var(--ease-emphasized) 180ms backwards;
+}
+@keyframes stat-ring-sweep {
+  from {
+    stroke-dasharray: 0 100;
+  }
+}
+.stat-ring-icon {
+  animation: stat-ring-pop 460ms var(--ease-emphasized) 760ms backwards;
+}
+@keyframes stat-ring-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.5) rotate(-18deg);
+  }
+}
+.stat-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background-color: var(--color-primary-container);
+}
+.stat-dot-soon {
+  background-color: color-mix(in srgb, var(--color-primary-container) 22%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--color-primary-container) 55%, transparent);
+}
+
+/* ---- Page entry: the blocks of a page rise in once, 50 ms apart (transform and opacity only). ---- */
+.rise-in > * {
+  animation: rise-in 420ms var(--ease-emphasized) backwards;
+}
+.rise-in > :nth-child(2) {
+  animation-delay: 50ms;
+}
+.rise-in > :nth-child(3) {
+  animation-delay: 100ms;
+}
+.rise-in > :nth-child(n + 4) {
+  animation-delay: 150ms;
+}
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}

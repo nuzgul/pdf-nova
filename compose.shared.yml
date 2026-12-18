@@ -1,0 +1,111 @@
+# PDF NOVA on a server that already runs other websites (Apache or Nginx keeps ports 80/443).
+# The app and Gotenberg from compose.yml (keep the two in sync), without Caddy. The app listens on
+# 127.0.0.1 only; the existing web server proxies one folder (e.g. /pdf-nova) to it.
+# Self-contained on purpose: `extends: compose.yml` would also demand Caddy's SITE_DOMAIN.
+# Guide: docs/DEPLOY_SUBPATH.md.
+#
+#   cp deploy/subpath.env.example .env      # then edit .env
+#   docker compose -f compose.shared.yml up -d --build
+name: pdf-nova
+
+# Keep container logs small on a shared server (Docker keeps them forever by default).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: '10m', max-file: '3' }
+
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      secrets:
+        - app_env
+      args:
+        # The deployed git commit, shown by /api/health (scripts/deploy.sh sets it).
+        APP_REVISION: ${APP_REVISION:-}
+        # Rebuilds the site when a build-relevant setting in .env changes. Secrets only appear as names
+        # (cloud-drive ids are public browser identifiers, so their values are used).
+        BUILD_SETTINGS: >-
+          ${NEXT_PUBLIC_SITE_URL:-}|${NEXT_PUBLIC_BASE_PATH:-}|${NEXT_PUBLIC_ALLOW_INDEXING:-}|${NEXT_PUBLIC_TWITTER_HANDLE:-}|${ANONYMOUS_PLAN:-}|${GOTENBERG_URL:+gotenberg}|${LIBREOFFICE_PATH:+libreoffice}|${CLOUDCONVERT_API_KEY:+cloudconvert}|${ANTHROPIC_API_KEY:+ai}|${GROQ_API_KEY:+groq}|${SIGNING_SERVICE_URL:+signing}|${GOOGLE_DRIVE_CLIENT_ID:-}|${GOOGLE_PICKER_API_KEY:-}|${GOOGLE_CLOUD_PROJECT_NUMBER:-}|${DROPBOX_APP_KEY:-}|${MICROSOFT_DRIVE_CLIENT_ID:-}|${STRIPE_SECRET_KEY:+billing}|${STRIPE_WEBHOOK_SECRET:+webhook}|${STRIPE_PRICE_PRO_MONTHLY:-}|${STRIPE_PRICE_LIFETIME:-}|${STRIPE_PRICE_ENTERPRISE_MONTHLY:-}|${ADSENSE_PUBLISHER_ID:-}|${TURNSTILE_SITE_KEY:-}|${TURNSTILE_SECRET_KEY:+turnstile}
+    env_file: .env
+    environment:
+      # Accounts: the SQLite file sits on the auth_data volume (back it up; see docs/ACCOUNTS.md).
+      AUTH_DB_PATH: /app/data/auth.sqlite
+    restart: unless-stopped
+    depends_on:
+      gotenberg:
+        condition: service_healthy
+    ports:
+      - '127.0.0.1:${APP_PORT:?Set APP_PORT in .env (a free local port, e.g. 3107)}:3000'
+    networks:
+      - web
+      - converter
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=256m
+    # Ceilings so a burst of large uploads restarts this container instead of starving the other sites on the
+    # server (services/api/capacity.ts also caps concurrent conversions and AI calls).
+    mem_limit: 1536m
+    # A deploy builds Next.js on this same machine (2+ GB). If memory runs out, the kernel kills the build,
+    # not the live site (2026-12-12: a build OOM-killed next-server and the site returned 502 for ~1.5 h).
+    oom_score_adj: -900
+    cpus: 1.5
+    pids_limit: 512
+    volumes:
+      - auth_data:/app/data
+    logging: *logging
+
+  gotenberg:
+    image: gotenberg/gotenberg:8.37.0@sha256:f29984bd1e226bf1b93ba90af06000afa8b315853e99d27b9aaa41b93f15c769
+    restart: unless-stopped
+    environment:
+      API_TIMEOUT: 90s
+      API_BODY_LIMIT: 100MB
+      API_DISABLE_DOWNLOAD_FROM: 'true'
+      WEBHOOK_DISABLE: 'true'
+      # Documents may load only their own files: no network, no other local files (the default deny list,
+      # replaced by this setting, only blocked file:// outside /tmp). Regex with look-ahead (Gotenberg's syntax).
+      CHROMIUM_DENY_LIST: '(?i)^(?:https?:|wss?:|ftp:|file:(?!///tmp/)|file:.*/\.\./).*'
+      CHROMIUM_DENY_PRIVATE_IPS: 'true'
+      CHROMIUM_DENY_PUBLIC_IPS: 'true'
+      CHROMIUM_DISABLE_JAVASCRIPT: 'true'
+      CHROMIUM_MAX_QUEUE_SIZE: '8'
+      LIBREOFFICE_DENY_LIST: '.*'
+      LIBREOFFICE_DENY_PRIVATE_IPS: 'true'
+      LIBREOFFICE_DENY_PUBLIC_IPS: 'true'
+      LIBREOFFICE_MAX_QUEUE_SIZE: '8'
+    healthcheck:
+      test: ['CMD', 'curl', '-fsS', 'http://127.0.0.1:3000/health']
+      interval: 15s
+      timeout: 5s
+      start_period: 30s
+      retries: 5
+    mem_limit: 2g
+    # One core: on a small shared server, conversions must never starve the other sites.
+    cpus: 1
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Only the app can reach the converter, and the converter cannot reach the internet.
+    networks:
+      - converter
+    logging: *logging
+
+secrets:
+  app_env:
+    file: .env
+
+networks:
+  web: {}
+  converter:
+    internal: true
+
+volumes:
+  # Accounts and sessions (SQLite). Survives rebuilds; back it up (docs/ACCOUNTS.md).
+  auth_data: {}
