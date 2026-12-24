@@ -193,6 +193,7 @@ export function ResultCard({
   extra,
   checksumNote,
   driveFiles,
+  reusable = true,
 }: {
   title?: string;
   files: ResultFile[];
@@ -206,6 +207,8 @@ export function ResultCard({
   extra?: ReactNode;
   /** Line under the checksum; override for cloud tools, where files were uploaded. */
   checksumNote?: string;
+  /** False for results no other tool can open (a locked Word or Excel file): not listed for other tools. */
+  reusable?: boolean;
 }) {
   const { locale, m } = useI18n();
   const t = m.workspace.result;
@@ -217,9 +220,10 @@ export function ResultCard({
 
   // Keep outputs available to other tools in this tab (memory only; see session-files.ts).
   useEffect(() => {
+    if (!reusable) return;
     const tool = splitLocale(pathname).path.replace(/^\//, '');
     recordSessionFiles(files.map(asFile), 'created', tool);
-  }, [files, pathname]);
+  }, [files, pathname, reusable]);
 
   useEffect(() => {
     if (!copied) return;
@@ -277,7 +281,7 @@ export function ResultCard({
         </p>
       )}
       {extra}
-      {sessionFiles && (
+      {sessionFiles && reusable && (
         <Link
           href="/files"
           className="flex items-center gap-1.5 text-label-sm font-semibold text-primary hover:underline"

@@ -487,6 +487,7 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
                   checksum={done.checksum}
                   onDownload={(f) => downloadBlob(f.blob, f.name)}
                   onReset={reset}
+                  reusable={!office}
                   extra={
                     <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
                       <SvgIcon d={ic_check_circle} size={16} className="mt-0.5 shrink-0 text-tertiary" />

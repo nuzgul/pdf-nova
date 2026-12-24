@@ -159,6 +159,8 @@ test('Protect PDF also locks a Word file with a password', async ({ page }) => {
   ]);
   expect(download.suggestedFilename()).toBe('minutes_protected.docx');
   await expect(tool.getByText('Your file is protected')).toBeVisible();
+  // PDF tools cannot open a locked Word file, so it is not offered to them.
+  await expect(tool.getByText('Use this file in another tool')).toHaveCount(0);
   const out = await readFile((await download.path())!);
   // An encrypted Office file is an OLE compound file, not a zip: nothing of the document is readable.
   expect([...out.subarray(0, 4)]).toEqual([0xd0, 0xcf, 0x11, 0xe0]);
