@@ -25,7 +25,7 @@ import { CheckboxSetting, Segmented } from '@/features/workspace/Settings';
 import { SourceFileCard } from '@/features/workspace/SourceFileCard';
 import { SectionLabel, StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
-import { useWorkFiles } from '@/features/workspace/useWorkFiles';
+import { useWorkFiles, type WorkFile } from '@/features/workspace/useWorkFiles';
 import type { WorkspaceProps } from '@/features/tools/workspace-props';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
@@ -39,6 +39,11 @@ import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
 
 type Printing = ProtectOptions['printing'];
+
+/** Word, Excel and PowerPoint files Protect PDF also locks (old .doc/.xls/.ppt get a clear message). */
+const OFFICE_FILE = /\.(docx?|docm|xlsx?|xlsm|pptx?|pptm)$/i;
+/** The file, its encrypted copy and the container are all in memory at once. */
+const OFFICE_MAX_MB = 100;
 
 /** Rough entropy estimate (length × log2 of the character pool) — a guide, not a guarantee. */
 function strength(password: string): {
@@ -169,7 +174,10 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
     kind: 'pdf',
     multiple: false,
   });
-  const file = files[0];
+  // A Word / Excel / PowerPoint file (Protect only): kept apart from the PDF list and the PDF document session.
+  const [office, setOffice] = useState<WorkFile | null>(null);
+  const [officeError, setOfficeError] = useState<string | null>(null);
+  const file = office ?? files[0];
   const [password, setPassword] = useState('');
   const [confirm, setConfirm] = useState('');
   const [ownerPassword, setOwnerPassword] = useState('');
@@ -190,7 +198,7 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
 
   // Read the file's current protection (no password) as soon as it is added.
   useEffect(() => {
-    if (!file || file.status === 'loading') return;
+    if (!file || office || file.status === 'loading') return;
     let cancelled = false;
     const id = file.id;
     file.file
@@ -208,13 +216,13 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
     return () => {
       cancelled = true;
     };
-  }, [file, t]);
+  }, [file, office, t]);
 
   // Preview: the source if it opens, otherwise the unlocked result.
   const done = task.state.status === 'done' ? task.state.result : null;
   useEffect(() => {
     const source = done?.preview ?? (file?.status === 'ready' ? file.file : null);
-    if (!source) return;
+    if (!source || office) return;
     let cancelled = false;
     openPdf(source).then(async (r) => {
       if (!r.ok || cancelled || !previewRef.current) return;
@@ -223,12 +231,43 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
     return () => {
       cancelled = true;
     };
-  }, [file, done]);
+  }, [file, office, done]);
+
+  function addFiles(incoming: File[] | FileList | null) {
+    const picked = Array.from(incoming ?? [])[0];
+    if (mode !== 'protect' || !picked || !OFFICE_FILE.test(picked.name)) {
+      setOfficeError(null);
+      return add(incoming);
+    }
+    if (picked.size > OFFICE_MAX_MB * 1024 * 1024)
+      return setOfficeError(fmt(m.workspace.files.tooLarge, { max: OFFICE_MAX_MB }));
+    setOfficeError(null);
+    dismissRejected();
+    setOffice({ id: `office-${Date.now().toString(36)}`, file: picked, kind: 'pdf', status: 'ready' });
+  }
 
   async function run() {
     if (!file) return;
     await task.run(async (step, signal) => {
       const bytes = new Uint8Array(await file.file.arrayBuffer());
+      if (office) {
+        step(t.steps.encrypting);
+        const { encryptOffice } = await import('@/lib/office/encrypt');
+        const out = await encryptOffice(bytes, password, signal).catch((error: unknown) => {
+          const code = error instanceof Error && error.name === 'OfficeEncryptError' ? error.message : '';
+          if (code === 'LEGACY_OR_ENCRYPTED') throw new UserFacingError(t.office.legacy);
+          if (code === 'UNREADABLE') throw new UserFacingError(t.office.unreadable);
+          if (code === 'PASSWORD_TOO_LONG') throw new UserFacingError(t.office.passwordTooLong);
+          throw error;
+        });
+        const extension = (/\.([a-z]+)$/i.exec(file.file.name)?.[1] ?? 'docx').toLowerCase();
+        const name = outputName(`${baseName(file.file.name)}_protected`, extension);
+        const blob = new Blob([out.slice().buffer], { type: file.file.type || 'application/octet-stream' });
+        const checksum = await sha256Hex(out);
+        if (signal.aborted) return undefined as never;
+        downloadBlob(blob, name);
+        return { files: [{ name, blob, detail: t.steps.encryptedDetail }], checksum, preview: blob };
+      }
       let out: Uint8Array;
       try {
         if (mode === 'protect') {
@@ -277,6 +316,8 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
   function reset() {
     task.reset();
     clear();
+    setOffice(null);
+    setOfficeError(null);
     setPassword('');
     setConfirm('');
     setOwnerPassword('');
@@ -285,10 +326,11 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
 
   const alreadyProtected = mode === 'protect' && info?.encrypted;
   const notEncrypted = mode === 'unlock' && info && !info.encrypted;
-  const canRun =
-    Boolean(file && info && !inspectError && !alreadyProtected && !notEncrypted) &&
-    (mode === 'unlock' ||
-      (password.length > 0 && password === confirm && (!restricted || ownerPassword.length > 0)));
+  const canRun = office
+    ? password.length > 0 && password === confirm
+    : Boolean(file && info && !inspectError && !alreadyProtected && !notEncrypted) &&
+      (mode === 'unlock' ||
+        (password.length > 0 && password === confirm && (!restricted || ownerPassword.length > 0)));
   const action = mode === 'protect' ? t.actions.encrypt : t.actions.unlock;
 
   const passwordPanel =
@@ -325,14 +367,16 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
           onChange={setConfirm}
         />
         {confirm && confirm !== password && <p className="text-body-sm text-error">{t.passwords.mismatch}</p>}
-        <PasswordField
-          label={restricted ? t.passwords.owner : t.passwords.ownerOptional}
-          showLabel={t.passwords.showOwner}
-          hideLabel={t.passwords.hideOwner}
-          value={ownerPassword}
-          onChange={setOwnerPassword}
-          hint={t.passwords.ownerHint}
-        />
+        {!office && (
+          <PasswordField
+            label={restricted ? t.passwords.owner : t.passwords.ownerOptional}
+            showLabel={t.passwords.showOwner}
+            hideLabel={t.passwords.hideOwner}
+            value={ownerPassword}
+            onChange={setOwnerPassword}
+            hint={t.passwords.ownerHint}
+          />
+        )}
         <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
           <SvgIcon d={ic_info} size={16} className="mt-0.5 shrink-0 text-primary" />
           {t.passwords.noRecovery}
@@ -381,7 +425,7 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
           {passwordPanel}
           <StudioPanel title={t.encryption.title} icon={ic_enhanced_encryption}>
             <p className="text-body-sm text-on-surface-variant">
-              {mode === 'protect' ? t.encryption.protect : t.encryption.unlock}
+              {office ? t.office.encryption : mode === 'protect' ? t.encryption.protect : t.encryption.unlock}
             </p>
           </StudioPanel>
         </div>
@@ -393,12 +437,18 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
                 variant="hero"
                 accept={accept}
                 multiple={false}
-                onFiles={add}
-                label={t.file.choose}
+                onFiles={addFiles}
+                label={mode === 'protect' ? t.office.choose : t.file.choose}
               />
-              {rejected && (
+              {(officeError ?? rejected) && (
                 <div className="mt-3">
-                  <ErrorNotice message={rejected} onDismiss={dismissRejected} />
+                  <ErrorNotice
+                    message={officeError ?? rejected ?? ''}
+                    onDismiss={() => {
+                      setOfficeError(null);
+                      dismissRejected();
+                    }}
+                  />
                 </div>
               )}
             </div>
@@ -426,7 +476,13 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
               )}
               {done && (
                 <ResultCard
-                  title={mode === 'protect' ? t.steps.protectedTitle : t.steps.unlockedTitle}
+                  title={
+                    office
+                      ? t.office.protectedTitle
+                      : mode === 'protect'
+                        ? t.steps.protectedTitle
+                        : t.steps.unlockedTitle
+                  }
                   files={done.files}
                   checksum={done.checksum}
                   onDownload={(f) => downloadBlob(f.blob, f.name)}
@@ -434,13 +490,22 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
                   extra={
                     <p className="flex items-start gap-1.5 text-body-sm text-on-surface-variant">
                       <SvgIcon d={ic_check_circle} size={16} className="mt-0.5 shrink-0 text-tertiary" />
-                      {mode === 'protect' ? t.steps.protectedVerified : t.steps.unlockedVerified}
+                      {office
+                        ? t.office.protectedNote
+                        : mode === 'protect'
+                          ? t.steps.protectedVerified
+                          : t.steps.unlockedVerified}
                     </p>
                   }
                 />
               )}
               <StudioPanel title={t.file.previewTitle} icon={ic_shield_lock}>
-                {file.status === 'ready' || done?.preview ? (
+                {office ? (
+                  <div className="flex flex-col items-center gap-2 rounded-lg bg-surface-container-low px-4 py-12 text-center">
+                    <SvgIcon d={ic_lock} size={36} className="text-on-surface-variant" />
+                    <p className="text-body-md text-on-surface-variant">{t.office.noPreview}</p>
+                  </div>
+                ) : file.status === 'ready' || done?.preview ? (
                   <div className="flex max-h-[560px] items-start justify-center overflow-auto rounded-lg bg-surface-container-low p-4">
                     <canvas
                       ref={previewRef}
@@ -463,7 +528,11 @@ export default function SecurityWorkspace({ slug, accept }: WorkspaceProps) {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-3">
-          {mode === 'protect' ? (
+          {office ? (
+            <StudioPanel title={t.permissions.title} icon={ic_shield_lock}>
+              <p className="text-body-sm text-on-surface-variant">{t.office.permissionsNote}</p>
+            </StudioPanel>
+          ) : mode === 'protect' ? (
             <StudioPanel title={t.permissions.title} icon={ic_shield_lock}>
               <div className="flex flex-col gap-2">
                 <SectionLabel>{t.permissions.printing}</SectionLabel>

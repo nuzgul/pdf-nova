@@ -135,3 +135,33 @@ test('Unlock PDF says so when a file is not protected', async ({ page }) => {
   await expect(tool.getByText('This PDF isn’t password-protected')).toBeVisible();
   await expect(tool.getByRole('button', { name: 'Unlock & Download' })).toBeDisabled();
 });
+
+test('Protect PDF also locks a Word file with a password', async ({ page }) => {
+  const { Document, Packer, Paragraph } = await import('docx');
+  const docx = await Packer.toBuffer(
+    new Document({ sections: [{ children: [new Paragraph('Board minutes, confidential')] }] }),
+  );
+  await page.goto('/protect-pdf');
+  const tool = page.getByRole('region', { name: 'Protect PDF tool' });
+  await tool.locator('input[type="file"]').first().setInputFiles({
+    name: 'minutes.docx',
+    mimeType: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+    buffer: docx,
+  });
+  // Permissions and the owner password are PDF-only.
+  await expect(tool.getByLabel(/^Permissions password/)).toHaveCount(0);
+  await expect(tool.getByRole('button', { name: 'Encrypt & Download' })).toBeDisabled();
+  await tool.getByLabel('Password to open', { exact: true }).fill('Tr0ub4dor & 3');
+  await tool.getByLabel('Confirm password', { exact: true }).fill('Tr0ub4dor & 3');
+  const [download] = await Promise.all([
+    page.waitForEvent('download'),
+    tool.getByRole('button', { name: 'Encrypt & Download' }).click(),
+  ]);
+  expect(download.suggestedFilename()).toBe('minutes_protected.docx');
+  await expect(tool.getByText('Your file is protected')).toBeVisible();
+  const out = await readFile((await download.path())!);
+  // An encrypted Office file is an OLE compound file, not a zip: nothing of the document is readable.
+  expect([...out.subarray(0, 4)]).toEqual([0xd0, 0xcf, 0x11, 0xe0]);
+  expect(out.includes(Buffer.from('word/document.xml'))).toBe(false);
+  expect(out.includes(Buffer.from('EncryptedPackage', 'utf16le'))).toBe(true);
+});

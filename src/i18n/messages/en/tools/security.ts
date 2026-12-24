@@ -7,7 +7,7 @@ import type { ToolText } from '@/i18n/tools';
 const tools: Record<string, ToolText> = {
   'protect-pdf': {
     name: 'Protect PDF',
-    summary: 'Add a password and set printing and copying permissions.',
+    summary: 'Add a password to a PDF, Word or Excel file, and set PDF printing and copying permissions.',
     cta: 'Protect File',
     seo: {
       title: 'Protect PDF with a Password — AES Encryption',
@@ -15,7 +15,7 @@ const tools: Record<string, ToolText> = {
         'Password-protect a PDF with AES-256 encryption in your browser. Require a password to open the file and restrict printing, copying and editing.',
       h1: 'Password Protect a PDF',
       intro:
-        'Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing.',
+        'Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing. Word, Excel and PowerPoint files (.docx, .xlsx, .pptx) can be password-protected here too.',
     },
     howTo: [
       'Add the PDF you want to protect.',
@@ -52,6 +52,10 @@ const tools: Record<string, ToolText> = {
       {
         q: 'Can you recover my password if I forget it?',
         a: 'No. The password is not stored anywhere. Keep it in a password manager — without it the file cannot be opened.',
+      },
+      {
+        q: 'Can I password-protect Word and Excel files too?',
+        a: 'Yes. Add a .docx, .xlsx or .pptx file and set a password. It is encrypted with AES-256, the same way Microsoft Office does it, so Word, Excel, PowerPoint and LibreOffice ask for the password to open it. Printing and copying permissions exist for PDFs only.',
       },
     ],
   },

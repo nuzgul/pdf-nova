@@ -8,8 +8,8 @@ const tools: ToolDictionary['tools'] = {
   'protect-pdf': {
     // Protect PDF
     name: 'حماية ملف PDF',
-    // Add a password and set printing and copying permissions.
-    summary: 'أضف كلمة مرور وحدّد أذونات الطباعة والنسخ.',
+    // Add a password to a PDF, Word or Excel file, and set PDF printing and copying permissions.
+    summary: 'أضف كلمة مرور إلى ملف PDF أو Word أو Excel، وحدّد أذونات الطباعة والنسخ لملفات PDF.',
     // Protect File
     cta: 'حماية الملف',
     seo: {
@@ -20,9 +20,9 @@ const tools: ToolDictionary['tools'] = {
         'احمِ ملف PDF بكلمة مرور وبتشفير AES-256 داخل متصفحك. اشترط كلمة مرور لفتح الملف، وقيّد الطباعة ونسخ المحتوى وتحرير الملف.',
       // Password Protect a PDF
       h1: 'حماية ملف PDF بكلمة مرور',
-      // Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing.
+      // Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing. Word, Excel and PowerPoint files (.docx, .xlsx, .pptx) can be password-protected here too.
       intro:
-        'شفّر ملف PDF بحيث لا يستطيع فتحه إلا من يملك كلمة المرور. ويمكنك أيضًا تعيين كلمة مرور المالك التي تقيّد الطباعة ونسخ النص والتحرير.',
+        'شفّر ملف PDF بحيث لا يستطيع فتحه إلا من يملك كلمة المرور. ويمكنك أيضًا تعيين كلمة مرور المالك التي تقيّد الطباعة ونسخ النص والتحرير. يمكن هنا أيضًا حماية ملفات Word و Excel و PowerPoint (.docx و .xlsx و .pptx) بكلمة مرور.',
     },
     howTo: [
       // Add the PDF you want to protect.
@@ -76,6 +76,12 @@ const tools: ToolDictionary['tools'] = {
         q: 'هل يمكنكم استرداد كلمة مروري إذا نسيتها؟',
         // No. The password is not stored anywhere. Keep it in a password manager — without it the file cannot be opened.
         a: 'لا. لا تُخزَّن كلمة المرور في أي مكان. احتفظ بها في مدير كلمات مرور — فبدونها لا يمكن فتح الملف.',
+      },
+      {
+        // Can I password-protect Word and Excel files too?
+        q: 'هل يمكنني حماية ملفات Word و Excel بكلمة مرور أيضًا؟',
+        // Yes. Add a .docx, .xlsx or .pptx file and set a password. It is encrypted with AES-256, the same way Microsoft Office does it, so Word, Excel, PowerPoint and LibreOffice ask for the password to open it. Printing and copying permissions exist for PDFs only.
+        a: 'نعم. أضف ملف .docx أو .xlsx أو .pptx واختر كلمة مرور. يُشفَّر الملف بمعيار AES-256 بالطريقة نفسها التي يستخدمها Microsoft Office، فيطلب Word و Excel و PowerPoint و LibreOffice كلمة المرور لفتحه. أذونات الطباعة والنسخ متاحة لملفات PDF فقط.',
       },
     ],
   },

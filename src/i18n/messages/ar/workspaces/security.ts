@@ -88,6 +88,28 @@ const security: DeepPartial<WorkspaceMessages['security']> = {
     // This PDF could not be read.
     unreadable: 'تعذّرت قراءة ملف PDF هذا.',
   },
+  office: {
+    // Choose a PDF, Word or Excel file
+    choose: 'اختر ملف PDF أو Word أو Excel',
+    // AES-256, the encryption Microsoft Office uses. Opens with the password in Word, Excel and PowerPoint 2010 and later, and in LibreOffice.
+    encryption:
+      'AES-256، التشفير الذي يستخدمه Microsoft Office. يُفتح بكلمة المرور في Word و Excel و PowerPoint 2010 والإصدارات الأحدث، وفي LibreOffice.',
+    // Word, Excel and PowerPoint files are encrypted on this device. They have no preview here.
+    noPreview: 'تُشفَّر ملفات Word و Excel و PowerPoint على هذا الجهاز. لا توجد لها معاينة هنا.',
+    // Printing and copying permissions exist for PDFs only. This file gets a password that is needed to open it.
+    permissionsNote: 'أذونات الطباعة والنسخ متاحة لملفات PDF فقط. يحصل هذا الملف على كلمة مرور لازمة لفتحه.',
+    // Your file is protected
+    protectedTitle: 'ملفك محمي',
+    // Word, Excel, PowerPoint and LibreOffice now ask for the password to open this file.
+    protectedNote: 'يطلب Word و Excel و PowerPoint و LibreOffice الآن كلمة المرور لفتح هذا الملف.',
+    // This file could not be read as a Word, Excel or PowerPoint document.
+    unreadable: 'تعذّرت قراءة هذا الملف كمستند Word أو Excel أو PowerPoint.',
+    // This file is already password-protected or uses an old format (.doc, .xls, .ppt). Save it as .docx, .xlsx or .pptx first.
+    legacy:
+      'هذا الملف محمي بكلمة مرور بالفعل أو يستخدم تنسيقًا قديمًا (.doc أو .xls أو .ppt). احفظه أولًا بتنسيق .docx أو .xlsx أو .pptx.',
+    // Office passwords can have at most 255 characters.
+    passwordTooLong: 'كلمات مرور Office يمكن أن تحتوي على 255 حرفًا كحد أقصى.',
+  },
   actions: {
     // Encrypt & Download
     encrypt: 'تشفير وتنزيل',

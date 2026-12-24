@@ -92,6 +92,30 @@ const security: DeepPartial<WorkspaceMessages['security']> = {
     // This PDF could not be read.
     unreadable: 'Impossibile leggere questo PDF.',
   },
+  office: {
+    // Choose a PDF, Word or Excel file
+    choose: 'Scegli un file PDF, Word o Excel',
+    // AES-256, the encryption Microsoft Office uses. Opens with the password in Word, Excel and PowerPoint 2010 and later, and in LibreOffice.
+    encryption:
+      'AES-256, la cifratura usata da Microsoft Office. Si apre con la password in Word, Excel e PowerPoint 2010 e versioni successive, e in LibreOffice.',
+    // Word, Excel and PowerPoint files are encrypted on this device. They have no preview here.
+    noPreview:
+      'I file Word, Excel e PowerPoint vengono cifrati su questo dispositivo. Qui non hanno un’anteprima.',
+    // Printing and copying permissions exist for PDFs only. This file gets a password that is needed to open it.
+    permissionsNote:
+      'Le autorizzazioni di stampa e copia esistono solo per i PDF. Questo file riceve una password necessaria per aprirlo.',
+    // Your file is protected
+    protectedTitle: 'Il tuo file è protetto',
+    // Word, Excel, PowerPoint and LibreOffice now ask for the password to open this file.
+    protectedNote: 'Word, Excel, PowerPoint e LibreOffice ora chiedono la password per aprire questo file.',
+    // This file could not be read as a Word, Excel or PowerPoint document.
+    unreadable: 'Impossibile leggere questo file come documento Word, Excel o PowerPoint.',
+    // This file is already password-protected or uses an old format (.doc, .xls, .ppt). Save it as .docx, .xlsx or .pptx first.
+    legacy:
+      'Questo file è già protetto da password o usa un vecchio formato (.doc, .xls, .ppt). Salvalo prima come .docx, .xlsx o .pptx.',
+    // Office passwords can have at most 255 characters.
+    passwordTooLong: 'Le password di Office possono avere al massimo 255 caratteri.',
+  },
   actions: {
     // Encrypt & Download
     encrypt: 'Cifra e scarica',

@@ -69,6 +69,27 @@ const security = {
     unreadable: 'This PDF could not be read.',
   },
 
+  /**
+   * Protect PDF also locks Word, Excel and PowerPoint files (.docx, .xlsx, .pptx): a password to open, no
+   * printing or copying permissions. Shown instead of the PDF texts while such a file is open.
+   */
+  office: {
+    /** Label of the empty drop zone of Protect PDF. */
+    choose: 'Choose a PDF, Word or Excel file',
+    encryption:
+      'AES-256, the encryption Microsoft Office uses. Opens with the password in Word, Excel and PowerPoint 2010 and later, and in LibreOffice.',
+    noPreview: 'Word, Excel and PowerPoint files are encrypted on this device. They have no preview here.',
+    permissionsNote:
+      'Printing and copying permissions exist for PDFs only. This file gets a password that is needed to open it.',
+    protectedTitle: 'Your file is protected',
+    protectedNote: 'Word, Excel, PowerPoint and LibreOffice now ask for the password to open this file.',
+    unreadable: 'This file could not be read as a Word, Excel or PowerPoint document.',
+    /** Old binary formats and files that already have a password look the same from outside. */
+    legacy:
+      'This file is already password-protected or uses an old format (.doc, .xls, .ppt). Save it as .docx, .xlsx or .pptx first.',
+    passwordTooLong: 'Office passwords can have at most 255 characters.',
+  },
+
   /** Top button. */
   actions: {
     encrypt: 'Encrypt & Download',

@@ -91,6 +91,31 @@ const security: DeepPartial<WorkspaceMessages['security']> = {
     // This PDF could not be read.
     unreadable: 'Dieses PDF konnte nicht gelesen werden.',
   },
+  office: {
+    // Choose a PDF, Word or Excel file
+    choose: 'PDF-, Word- oder Excel-Datei auswählen',
+    // AES-256, the encryption Microsoft Office uses. Opens with the password in Word, Excel and PowerPoint 2010 and later, and in LibreOffice.
+    encryption:
+      'AES-256, die Verschlüsselung von Microsoft Office. Lässt sich mit dem Passwort in Word, Excel und PowerPoint ab 2010 sowie in LibreOffice öffnen.',
+    // Word, Excel and PowerPoint files are encrypted on this device. They have no preview here.
+    noPreview:
+      'Word-, Excel- und PowerPoint-Dateien werden auf diesem Gerät verschlüsselt. Für sie gibt es hier keine Vorschau.',
+    // Printing and copying permissions exist for PDFs only. This file gets a password that is needed to open it.
+    permissionsNote:
+      'Druck- und Kopierberechtigungen gibt es nur für PDFs. Diese Datei erhält ein Passwort, das zum Öffnen nötig ist.',
+    // Your file is protected
+    protectedTitle: 'Ihre Datei ist geschützt',
+    // Word, Excel, PowerPoint and LibreOffice now ask for the password to open this file.
+    protectedNote:
+      'Word, Excel, PowerPoint und LibreOffice fragen jetzt nach dem Passwort, um diese Datei zu öffnen.',
+    // This file could not be read as a Word, Excel or PowerPoint document.
+    unreadable: 'Diese Datei konnte nicht als Word-, Excel- oder PowerPoint-Dokument gelesen werden.',
+    // This file is already password-protected or uses an old format (.doc, .xls, .ppt). Save it as .docx, .xlsx or .pptx first.
+    legacy:
+      'Diese Datei ist bereits passwortgeschützt oder hat ein altes Format (.doc, .xls, .ppt). Speichern Sie sie zuerst als .docx, .xlsx oder .pptx.',
+    // Office passwords can have at most 255 characters.
+    passwordTooLong: 'Office-Passwörter dürfen höchstens 255 Zeichen lang sein.',
+  },
   actions: {
     // Encrypt & Download
     encrypt: 'Verschlüsseln & herunterladen',

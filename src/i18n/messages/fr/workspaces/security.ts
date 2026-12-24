@@ -92,6 +92,31 @@ const security: DeepPartial<WorkspaceMessages['security']> = {
     // This PDF could not be read.
     unreadable: 'Ce PDF n’a pas pu être lu.',
   },
+  office: {
+    // Choose a PDF, Word or Excel file
+    choose: 'Choisissez un fichier PDF, Word ou Excel',
+    // AES-256, the encryption Microsoft Office uses. Opens with the password in Word, Excel and PowerPoint 2010 and later, and in LibreOffice.
+    encryption:
+      'AES-256, le chiffrement utilisé par Microsoft Office. S’ouvre avec le mot de passe dans Word, Excel et PowerPoint 2010 et versions ultérieures, ainsi que dans LibreOffice.',
+    // Word, Excel and PowerPoint files are encrypted on this device. They have no preview here.
+    noPreview:
+      'Les fichiers Word, Excel et PowerPoint sont chiffrés sur cet appareil. Ils n’ont pas d’aperçu ici.',
+    // Printing and copying permissions exist for PDFs only. This file gets a password that is needed to open it.
+    permissionsNote:
+      'Les autorisations d’impression et de copie n’existent que pour les PDF. Ce fichier reçoit un mot de passe nécessaire pour l’ouvrir.',
+    // Your file is protected
+    protectedTitle: 'Votre fichier est protégé',
+    // Word, Excel, PowerPoint and LibreOffice now ask for the password to open this file.
+    protectedNote:
+      'Word, Excel, PowerPoint et LibreOffice demandent désormais le mot de passe pour ouvrir ce fichier.',
+    // This file could not be read as a Word, Excel or PowerPoint document.
+    unreadable: 'Ce fichier n’a pas pu être lu comme un document Word, Excel ou PowerPoint.',
+    // This file is already password-protected or uses an old format (.doc, .xls, .ppt). Save it as .docx, .xlsx or .pptx first.
+    legacy:
+      'Ce fichier est déjà protégé par mot de passe ou utilise un ancien format (.doc, .xls, .ppt). Enregistrez-le d’abord en .docx, .xlsx ou .pptx.',
+    // Office passwords can have at most 255 characters.
+    passwordTooLong: 'Les mots de passe Office sont limités à 255 caractères.',
+  },
   actions: {
     // Encrypt & Download
     encrypt: 'Chiffrer et télécharger',

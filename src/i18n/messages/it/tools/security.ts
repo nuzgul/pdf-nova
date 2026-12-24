@@ -8,8 +8,9 @@ const tools: ToolDictionary['tools'] = {
   'protect-pdf': {
     // Protect PDF
     name: 'Proteggi PDF',
-    // Add a password and set printing and copying permissions.
-    summary: 'Aggiungi una password e imposta le autorizzazioni di stampa e copia.',
+    // Add a password to a PDF, Word or Excel file, and set PDF printing and copying permissions.
+    summary:
+      'Aggiungi una password a un file PDF, Word o Excel e imposta le autorizzazioni di stampa e copia dei PDF.',
     // Protect File
     cta: 'Proteggi il file',
     seo: {
@@ -20,9 +21,9 @@ const tools: ToolDictionary['tools'] = {
         'Proteggi un PDF con password e crittografia AES-256 nel browser. Richiedi una password per aprire il file e limita stampa, copia e modifica.',
       // Password Protect a PDF
       h1: 'Proteggi un PDF con password',
-      // Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing.
+      // Encrypt a PDF so only people with the password can open it. You can also set an owner password that restricts printing, copying text and editing. Word, Excel and PowerPoint files (.docx, .xlsx, .pptx) can be password-protected here too.
       intro:
-        'Cifra un PDF in modo che solo chi conosce la password possa aprirlo. Puoi anche impostare una password del proprietario che limita stampa, copia del testo e modifica.',
+        'Cifra un PDF in modo che solo chi conosce la password possa aprirlo. Puoi anche impostare una password del proprietario che limita stampa, copia del testo e modifica. Qui puoi proteggere con password anche i file Word, Excel e PowerPoint (.docx, .xlsx, .pptx).',
     },
     howTo: [
       // Add the PDF you want to protect.
@@ -76,6 +77,12 @@ const tools: ToolDictionary['tools'] = {
         q: 'È possibile recuperare la password se la dimentico?',
         // No. The password is not stored anywhere. Keep it in a password manager — without it the file cannot be opened.
         a: 'No. La password non viene memorizzata da nessuna parte. Conservala in un gestore di password: senza di essa il file non può essere aperto.',
+      },
+      {
+        // Can I password-protect Word and Excel files too?
+        q: 'Posso proteggere con password anche file Word ed Excel?',
+        // Yes. Add a .docx, .xlsx or .pptx file and set a password. It is encrypted with AES-256, the same way Microsoft Office does it, so Word, Excel, PowerPoint and LibreOffice ask for the password to open it. Printing and copying permissions exist for PDFs only.
+        a: 'Sì. Aggiungi un file .docx, .xlsx o .pptx e imposta una password. Viene cifrato con AES-256, come fa Microsoft Office: Word, Excel, PowerPoint e LibreOffice chiedono la password per aprirlo. Le autorizzazioni di stampa e copia esistono solo per i PDF.',
       },
     ],
   },

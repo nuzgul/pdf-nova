@@ -92,6 +92,30 @@ const security: DeepPartial<WorkspaceMessages['security']> = {
     // This PDF could not be read.
     unreadable: 'No se ha podido leer este PDF.',
   },
+  office: {
+    // Choose a PDF, Word or Excel file
+    choose: 'Elija un archivo PDF, Word o Excel',
+    // AES-256, the encryption Microsoft Office uses. Opens with the password in Word, Excel and PowerPoint 2010 and later, and in LibreOffice.
+    encryption:
+      'AES-256, el cifrado que usa Microsoft Office. Se abre con la contraseña en Word, Excel y PowerPoint 2010 y posteriores, y en LibreOffice.',
+    // Word, Excel and PowerPoint files are encrypted on this device. They have no preview here.
+    noPreview:
+      'Los archivos de Word, Excel y PowerPoint se cifran en este dispositivo. Aquí no tienen vista previa.',
+    // Printing and copying permissions exist for PDFs only. This file gets a password that is needed to open it.
+    permissionsNote:
+      'Los permisos de impresión y copia solo existen para los PDF. Este archivo recibe una contraseña necesaria para abrirlo.',
+    // Your file is protected
+    protectedTitle: 'Su archivo está protegido',
+    // Word, Excel, PowerPoint and LibreOffice now ask for the password to open this file.
+    protectedNote: 'Word, Excel, PowerPoint y LibreOffice ahora piden la contraseña para abrir este archivo.',
+    // This file could not be read as a Word, Excel or PowerPoint document.
+    unreadable: 'Este archivo no se pudo leer como documento de Word, Excel o PowerPoint.',
+    // This file is already password-protected or uses an old format (.doc, .xls, .ppt). Save it as .docx, .xlsx or .pptx first.
+    legacy:
+      'Este archivo ya está protegido con contraseña o usa un formato antiguo (.doc, .xls, .ppt). Guárdelo primero como .docx, .xlsx o .pptx.',
+    // Office passwords can have at most 255 characters.
+    passwordTooLong: 'Las contraseñas de Office pueden tener como máximo 255 caracteres.',
+  },
   actions: {
     // Encrypt & Download
     encrypt: 'Cifrar y descargar',
