@@ -2862,3 +2862,11 @@ during this initial strategic assessment."
 
 Apply ur recommandation don't wait for my permission u have full control
 I just want to see results
+
+### 2026-12-24 (Protect: Word and Excel too)
+
+protege tool iwth password make also lock excel and word not just pdf and make it quick and deploy u have full permission
+
+(asked in the `lab` chat; the owner then chose "pdf-nova website")
+
+→ `/protect-pdf` locks .docx / .xlsx / .pptx with a password, live `5ab3e26` (`docs/HANDOFF.md` 2026-12-24).
