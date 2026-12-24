@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-error-container": "#93000a", "on-secondary-container": "#fffbff", "on-surface-variant": "#464555", "on-error": "#ffffff", "tertiary-fixed-dim": "#68dba9", "on-primary": "#ffffff", "outline-variant": "#c7c4d8", "surface-dim": "#d2d9f4", "on-secondary-fixed": "#100069", "background": "#faf8ff", "error": "#ba1a1a", "on-tertiary-container": "#7df1bd", "inverse-on-surface": "#eef0ff", "secondary-container": "#6860ef", "tertiary-fixed": "#85f8c4", "primary-container": "#4f46e5", "outline": "#777587", "surface-container-lowest": "#ffffff", "on-tertiary-fixed": "#002114", "surface": "#faf8ff", "secondary-fixed-dim": "#c3c0ff", "error-container": "#ffdad6", "on-primary-fixed": "#0f0069", "secondary-fixed": "#e3dfff", "on-primary-fixed-variant": "#3323cc", "tertiary-container": "#006e4c", "on-surface": "#131b2e", "surface-container": "#eaedff", "on-tertiary": "#ffffff", "on-secondary": "#ffffff", "surface-bright": "#faf8ff", "surface-container-highest": "#dae2fd", "primary-fixed": "#e2dfff", "on-secondary-fixed-variant": "#372abf", "on-background": "#131b2e", "surface-variant": "#dae2fd", "secondary": "#4e45d5", "tertiary": "#005338", "surface-container-low": "#f2f3ff", "on-primary-container": "#dad7ff", "primary": "#3525cd", "surface-tint": "#4d44e3", "on-tertiary-fixed-variant": "#005137", "primary-fixed-dim": "#c3c0ff", "surface-container-high": "#e2e7ff", "inverse-surface": "#283044", "inverse-primary": "#c3c0ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xl": "1.5rem", "space-md": "0.75rem", "margin": "1rem", "space-2xl": "2rem", "gutter": "1rem", "gutter-tablet": "1.5rem", "margin-tablet": "1.5rem", "space-2xs": "0.25rem", "space-sm": "0.5rem", "space-xs": "0.375rem", "margin-desktop": "2rem", "gutter-desktop": "1.5rem", "space-lg": "1rem" }, "fontFamily": { "title-sm": ["Inter"], "title-md": ["Inter"], "headline-lg": ["Inter"], "section-header": ["Inter"], "headline-xl": ["Inter"], "body-md": ["Inter"], "body-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-md": ["Inter"], "label-sm": ["Inter"], "label-md": ["Inter"], "headline-sm": ["Inter"], "body-lg": ["Inter"] }, "fontSize": { "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }] } } } };</script></head><body class="bg-surface font-body-md text-body-md text-on-surface antialiased min-h-screen selection:bg-primary-fixed selection:text-on-primary-fixed"><aside class="fixed left-0 top-0 bottom-0 w-64 bg-surface-container-low z-40 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col pt-space-md"><div class="h-14 px-space-lg flex items-center gap-space-sm"><div class="w-8 h-8 rounded-lg bg-primary-container flex items-center justify-center text-on-primary font-headline-sm text-headline-sm"><span class="material-symbols-outlined text-[20px]">picture_as_pdf</span></div><div class="flex flex-col leading-none"><span class="font-title-md text-title-md tracking-tight text-on-surface">PDF NOW</span><span class="font-section-header text-section-header uppercase tracking-wider text-primary">Pro Studio</span></div></div><div class="px-space-md pt-space-md pb-space-xs"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant px-space-xs">Workspace</span></div><nav class="px-space-sm space-y-space-2xs flex flex-col" data-active-classes="bg-primary-container text-on-primary font-title-sm text-title-sm shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-title-sm text-title-sm" data-path="home-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span><span>Home Dashboard</span></a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl transition-colors bg-primary-container text-on-primary font-title-sm text-title-sm shadow-[0_1px_8px_rgba(0,0,0,0.04)]" data-path="pdf-studio" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span>PDF Studio</span></a><a class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-title-sm text-title-sm" data-path="ai-copilot" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span>AI Copilot</span></a><a class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-title-sm text-title-sm" data-path="create-pdf" href="#"><span class="material-symbols-outlined text-[20px]">post_add</span><span>Create PDF</span></a><a class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-title-sm text-title-sm" data-path="all-tools" href="#"><span class="material-symbols-outlined text-[20px]">handyman</span><span>All Tools</span></a><a class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-title-sm text-title-sm" data-path="files-cloud" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span>Files & Cloud</span></a></nav><div class="px-space-md pt-space-lg pb-space-xs"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant px-space-xs">Account</span></div><nav class="px-space-sm space-y-space-2xs flex flex-col" data-active-classes="bg-primary-container text-on-primary font-title-sm text-title-sm shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><a class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-title-sm text-title-sm" data-path="subscription" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span>Subscription</span></a><a class="flex items-center gap-space-md px-space-md py-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-title-sm text-title-sm" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span>Settings</span></a></nav></div><div class="p-space-md"><div class="bg-surface-container-lowest rounded-xl p-space-md shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center justify-between mb-space-xs"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-on-surface font-semibold">4.2 / 50 GB</span></div><div class="w-full h-1.5 bg-surface-container-highest rounded-full overflow-hidden"><div class="h-full bg-primary-container rounded-full w-[8.4%]"></div></div><div class="mt-space-xs flex items-center justify-between"><span class="font-label-sm text-label-sm text-tertiary-container flex items-center gap-space-2xs"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-container"></span>Encrypted</span><a class="font-label-sm text-label-sm text-primary hover:underline font-semibold" data-path="subscription" href="#">Upgrade</a></div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full max-w-md"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">search</span><input class="w-full h-10 pl-9 pr-14 bg-surface-container-lowest rounded-xl text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm focus:outline-none focus:ring-2 focus:ring-primary-container/30 transition-all shadow-[0_1px_8px_rgba(0,0,0,0.04)]" placeholder="Search documents, tools, actions..." type="text"/><kbd class="absolute right-2.5 top-1/2 -translate-y-1/2 bg-surface-container text-on-surface-variant font-label-sm text-label-sm px-1.5 py-0.5 rounded">⌘K</kbd></div><div class="hidden xl:flex items-center gap-space-2xs bg-surface-container-high px-space-sm py-1 rounded-full text-on-surface"><span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Sync: Google Drive • E2EE Active</span></div></div><div class="flex items-center gap-space-md"><button class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-primary-container ring-2 ring-surface"></span></button><button class="h-10 px-space-md bg-primary-container hover:bg-primary text-on-primary rounded-xl font-label-md text-label-md flex items-center gap-space-xs transition-colors shadow-[0_1px_8px_rgba(0,0,0,0.04)]" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New / Upload</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 pb-8 bg-surface"><div class="flex flex-col w-full">
+<div class="px-space-xl py-space-md bg-surface flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<nav class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<span class="hover:text-primary cursor-pointer transition-colors">Workspace</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-primary cursor-pointer transition-colors">Tools</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="font-title-sm text-title-sm text-on-surface">OCR & Text Extraction Studio</span>
+</nav>
+<div class="flex items-center gap-space-sm bg-surface-container px-space-md py-1.5 rounded-full shadow-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim animate-pulse"></span>
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">WASM Tesseract 5.3 On-Device</span>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">SIMD Accelerated</span>
+<span class="text-outline-variant font-label-sm text-label-sm">•</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">format_image_left</span>0 Network Egress
+        </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-primary-container/10 flex items-center justify-center text-primary-container shrink-0">
+<span class="material-symbols-outlined text-[28px]">document_scanner</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-title-md text-title-md text-on-surface truncate">Patient_Intake_Records_2026_Scanned.pdf</h1>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant">24 Pages</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant">300 DPI Gray Scan</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed font-label-sm text-label-sm text-on-secondary-fixed">Multi-Lingual Medical</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Automated layout tokenization active • 99.2% aggregate model certainty</p>
+</div>
+</div>
+<div class="flex items-center gap-space-xs shrink-0 flex-wrap">
+<button class="h-10 px-space-md rounded-xl bg-surface-container text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high transition-colors flex items-center gap-space-xs" id="btnCopyText">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+<span>Copy Formatted</span>
+</button>
+<button class="h-10 px-space-md rounded-xl bg-surface-container text-on-surface font-title-sm text-title-sm hover:bg-surface-container-high transition-colors flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px]">download_for_offline</span>
+<span>Export Searchable PDF/A</span>
+</button>
+<button class="h-10 px-space-md rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm transition-all shadow-sm flex items-center gap-space-xs" id="btnRunOCR">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+<span>Run Full OCR (24 pgs)</span>
+</button>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-sm shadow-sm grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="flex flex-col bg-surface-container-lowest p-space-sm rounded-lg">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Recognition Engine</span>
+<div class="mt-1 flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Tesseract 5.3 + Donut</span>
+<span class="material-symbols-outlined text-[16px] text-primary">psychology</span>
+</div>
+</div>
+<div class="flex flex-col bg-surface-container-lowest p-space-sm rounded-lg">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Target Languages</span>
+<div class="mt-1 flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface truncate">EN, ES, Medical Latin</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-semibold">Auto</span>
+</div>
+</div>
+<div class="flex flex-col bg-surface-container-lowest p-space-sm rounded-lg">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Extraction Mode</span>
+<div class="mt-1 flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Full Text & Tables</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">table_chart</span>
+</div>
+</div>
+<div class="flex flex-col bg-surface-container-lowest p-space-sm rounded-lg">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Bounding Precision</span>
+<div class="mt-1 flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Word Level</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">99.4% conf</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-12 gap-space-md h-[calc(100vh-295px)] min-h-[640px]">
+<div class="col-span-12 md:col-span-3 lg:col-span-2 bg-surface-container-lowest rounded-xl p-space-sm shadow-sm flex flex-col overflow-hidden">
+<div class="flex items-center justify-between px-space-xs py-space-2xs">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Thumbnails</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Batch 1/4</span>
+</div>
+<div class="flex-1 overflow-y-auto space-y-space-sm pr-1 mt-space-xs">
+<div class="group relative bg-surface-container-low rounded-lg p-2 cursor-pointer transition-all hover:bg-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-title-sm text-title-sm text-on-surface">Page 1</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container text-on-tertiary font-label-sm text-label-sm">99.6%</span>
+</div>
+<div class="w-full h-24 bg-surface-container-high rounded overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center" data-alt="High quality monochrome scan of the cover page of medical patient intake forms with crisp header typography and official stamp marks in clinical lighting." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuD8BCBJGrEtPwvkkFxhqehRIa1rBZHgqNZdNg5skDN-Z2SULlOOM79XgQ8jPErQGnakshdQJ42e36rtXjd6fqPlUqQ6qQKp1GJzJIQJ0hqnbm98agpi3v4xlyJ5HMzY75jydRFs0DFWjp9CxlXhv40Iq1XYsP8CzhF55DlRUOmKkgz0VrmpWn6784qIKvnHJN_zE_IQ8AYg7QrxRu-9NpleTlJcCjmW6e5Oz42fkChJZWOvxaR5c7b2')"></div>
+</div>
+</div>
+<div class="group relative bg-primary-fixed/20 rounded-lg p-2 cursor-pointer shadow-sm">
+<div class="flex items-center justify-between mb-1">
+<span class="font-title-sm text-title-sm text-primary font-bold">Page 2</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container text-on-tertiary font-label-sm text-label-sm">99.2%</span>
+</div>
+<div class="w-full h-24 bg-surface-container-high rounded overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center" data-alt="Scanned medical questionnaire document page with handwritten notes, patient vitals, prescription chart table, and clinical signature boxes in sharp contrast monochrome." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAb7y-druxUQcgVEoTHZF8Ecio6VNJAkFZ8iRgqVtJUKJqA35clOI06ccEmWwvh62yRwzeyzeU7gOA9oEXVXR1bSL6nrJYDvxgltW9khHHe2V8crIjsKdk9wUG7cfgfKX4s531CufgjMNPvM65ZwPbLNWBH8F3-PoE0WqqxlhvvhqmplT4ecQOKg64-ryLUl-OCDW_uv6mXTEdzXj1xgFQUcZ-npYtHIn7Gj8f9n4CRPp4aeln0aHcP')"></div>
+<div class="absolute inset-0 bg-primary-container/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary text-[20px]">visibility</span>
+</div>
+</div>
+</div>
+<div class="group relative bg-surface-container-low rounded-lg p-2 cursor-pointer transition-all hover:bg-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-title-sm text-title-sm text-on-surface">Page 3</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container text-on-tertiary font-label-sm text-label-sm">98.8%</span>
+</div>
+<div class="w-full h-24 bg-surface-container-high rounded overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center" data-alt="Clinical pathology lab test report document scanned at 300 DPI showing biochemical test result tables and numerical laboratory ranges." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuAjwEP6Jvgco8GHFKHDLzQC5QsOqCEtJRZHibFOBz89VFY_HaaFRk0DhKg1anRuoNZTPdL6idvpQ9J1msJ2Bfu8uDTMrlJLF768qtWK6kjjUjIOTh7NS6iaSD84XhYos7iRIhiwhYKJtWt0sdRJMr1n5966_3_Q2uxtiBJPoTMHBTNk_tNfCOoHrTnJhf1iEiHfx4p5hYq7-VLub9bBBR45x6gdijW45OHVjqnqtwKHyEhjZForPIjz')"></div>
+</div>
+</div>
+<div class="group relative bg-surface-container-low rounded-lg p-2 cursor-pointer transition-all hover:bg-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-title-sm text-title-sm text-on-surface">Page 4</span>
+<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">warning</span>Review
+              </span>
+</div>
+<div class="w-full h-24 bg-surface-container-high rounded overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center" data-alt="Slightly skewed document page containing degraded carbon copy insurance details, handwriting cursive segments, and faint hospital stamp marks." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuB7xFVpr69qxwVkWWM60M6e1Ifij5ulvAMJfIo-jg_oUSAzqZicuI3TiexdRVrnGUMcBxsYpo3jXa915hF7iYB0b1IttVfeMip9FSGq-0mbOdYVTcBQyfrkZJOyvnXf5JGBaLX0_CZlEdO1ZsJ5JO7KOgAq_vjVeItHzbtKlsU1o8ezFo-yRgMWgFyaQLXrTumlBMTGBXexZSMOauX062MH2tOp80rk53jJq1Y56LJGdSVPQKUw9cKI')"></div>
+</div>
+</div>
+<div class="group relative bg-surface-container-low rounded-lg p-2 cursor-pointer transition-all hover:bg-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-title-sm text-title-sm text-on-surface">Page 5</span>
+<span class="px-1.5 py-0.5 rounded bg-tertiary-container text-on-tertiary font-label-sm text-label-sm">99.5%</span>
+</div>
+<div class="w-full h-24 bg-surface-container-high rounded overflow-hidden relative">
+<div class="w-full h-full bg-cover bg-center" data-alt="Standard medical discharge summary document with formatted medical billing codes and physician clinical authorization signatures." style="background-image: url('https://lh3.googleusercontent.com/aida-public/AB6AXuCsipyW6_1WfnkXQ81uUo7O34204mDDpQF2ViQV8RuOvBgetJa0tqTtNYz8hnSnpnJj3pB2MAhz_Tf_Cl00LZcOs0Yy82doCYubsrHIVGHZuin-_HO7pv_fVs18cCj7JLnrijyZG6Nsv5x7W9xCjCqFs0bnu0v0apmTRVTX6zmMzpUEALif8qfmdpl1V-qE8ODf0YQ9jyWVAx-sTiBGD-yt-2zJRhfG0EUhqIu1Cr38hkU-G219UWXD')"></div>
+</div>
+</div>
+<div class="group relative bg-surface-container-low rounded-lg p-2 cursor-pointer transition-all hover:bg-surface-container">
+<div class="flex items-center justify-between mb-1">
+<span class="font-title-sm text-title-sm text-on-surface">Page 6</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container font-label-sm text-label-sm text-on-surface-variant">Queued</span>
+</div>
+<div class="w-full h-24 bg-surface-container-high rounded overflow-hidden relative flex items-center justify-center">
+<span class="material-symbols-outlined text-outline-variant text-[24px]">hourglass_empty</span>
+</div>
+</div>
+</div>
+</div>
+<div class="col-span-12 md:col-span-9 lg:col-span-5 bg-surface-container-high rounded-xl p-space-sm shadow-sm flex flex-col relative overflow-hidden">
+<div class="absolute top-4 left-1/2 -translate-x-1/2 z-20 bg-surface-container-lowest/90 backdrop-blur-md rounded-full shadow-md px-3 py-1.5 flex items-center gap-space-xs text-on-surface">
+<button class="p-1.5 hover:bg-surface-container rounded-full transition-colors" title="Zoom Out">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<span class="font-title-sm text-title-sm px-1 font-semibold">100%</span>
+<button class="p-1.5 hover:bg-surface-container rounded-full transition-colors" title="Zoom In">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<div class="w-px h-4 bg-outline-variant mx-1"></div>
+<button class="p-1.5 hover:bg-surface-container rounded-full transition-colors" title="Pan Mode">
+<span class="material-symbols-outlined text-[18px]">pan_tool</span>
+</button>
+<button class="p-1.5 bg-primary text-on-primary rounded-full transition-colors" title="Select Box">
+<span class="material-symbols-outlined text-[18px]">crop</span>
+</button>
+<button class="p-1.5 hover:bg-surface-container rounded-full transition-colors" title="Add Custom Bounding Box">
+<span class="material-symbols-outlined text-[18px]">add_box</span>
+</button>
+<button class="p-1.5 hover:bg-surface-container rounded-full transition-colors" title="Re-read Selection">
+<span class="material-symbols-outlined text-[18px]">sync</span>
+</button>
+</div>
+<div class="flex-1 overflow-auto rounded-lg bg-surface-container-lowest flex items-center justify-center p-space-md relative select-none">
+<div class="relative w-[500px] h-[700px] bg-surface-container-lowest shadow-xl rounded-md p-8 flex flex-col text-on-surface overflow-hidden" id="viewportPaper">
+<div class="absolute inset-0 pointer-events-none opacity-5 bg-[radial-gradient(#000_1px,transparent_1px)] [background-size:16px_16px]"></div>
+<div class="relative cursor-pointer transition-all hover:bg-tertiary-fixed/30 p-1 rounded group mb-4">
+<span class="absolute -top-3 right-1 hidden group-hover:block bg-tertiary-container text-on-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow">Title • 99.8%</span>
+<div class="h-5 w-48 bg-on-surface/80 rounded mb-1"></div>
+<div class="h-3 w-64 bg-on-surface-variant/40 rounded"></div>
+</div>
+<div class="relative cursor-pointer transition-all hover:bg-tertiary-fixed/30 p-2 rounded group mb-4">
+<span class="absolute -top-2 right-1 hidden group-hover:block bg-tertiary-container text-on-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow">Metadata Block • 99.4%</span>
+<div class="grid grid-cols-2 gap-2">
+<div class="space-y-1">
+<div class="h-3 w-16 bg-on-surface-variant/50 rounded"></div>
+<div class="h-4 w-32 bg-on-surface/90 rounded"></div>
+</div>
+<div class="space-y-1">
+<div class="h-3 w-16 bg-on-surface-variant/50 rounded"></div>
+<div class="h-4 w-28 bg-on-surface/90 rounded"></div>
+</div>
+</div>
+</div>
+<div class="relative cursor-pointer transition-all bg-secondary-fixed/20 p-2 rounded group mb-4">
+<span class="absolute -top-3 right-1 bg-primary text-on-primary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow">Table Object • 98.9%</span>
+<div class="w-full space-y-2 mt-1">
+<div class="h-4 w-full bg-surface-container-high rounded flex items-center justify-between px-2">
+<span class="h-2 w-12 bg-on-surface/50 rounded"></span>
+<span class="h-2 w-10 bg-on-surface/50 rounded"></span>
+<span class="h-2 w-14 bg-on-surface/50 rounded"></span>
+<span class="h-2 w-12 bg-on-surface/50 rounded"></span>
+</div>
+<div class="h-3 w-full bg-surface-container rounded"></div>
+<div class="h-3 w-full bg-surface-container rounded"></div>
+<div class="h-3 w-full bg-surface-container rounded"></div>
+</div>
+</div>
+<div class="relative cursor-pointer transition-all bg-error-container/30 p-2 rounded group mb-4">
+<span class="absolute -top-3 right-1 bg-error text-on-error font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow">Handwritten • 82.4% (Needs Review)</span>
+<div class="h-8 w-3/4 bg-error-container/60 rounded flex items-center px-2">
+<span class="font-body-sm text-body-sm text-error italic">"Patient reports allergy to penicillin group"</span>
+</div>
+</div>
+<div class="mt-auto relative cursor-pointer transition-all hover:bg-tertiary-fixed/30 p-2 rounded group">
+<span class="absolute -top-2 right-1 hidden group-hover:block bg-tertiary-container text-on-tertiary font-label-sm text-label-sm px-1.5 py-0.5 rounded shadow">Signature Block • 99.1%</span>
+<div class="flex items-center justify-between">
+<div class="h-6 w-32 bg-on-surface-variant/30 rounded"></div>
+<div class="h-4 w-24 bg-on-surface-variant/50 rounded"></div>
+</div>
+</div>
+<div class="absolute bottom-2 left-4 text-on-surface-variant font-label-sm text-label-sm">
+              Coordinates: X:142 Y:840 W:1240 H:1754 (DPI: 300)
+            </div>
+</div>
+</div>
+<div class="mt-space-xs flex items-center justify-between px-space-xs text-on-surface-variant">
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-1 font-label-sm text-label-sm">
+<span class="w-2.5 h-2.5 rounded-sm bg-tertiary-container"></span>>98% High
+            </span>
+<span class="flex items-center gap-1 font-label-sm text-label-sm">
+<span class="w-2.5 h-2.5 rounded-sm bg-error-container"></span><90% Uncertain
+            </span>
+</div>
+<span class="font-label-sm text-label-sm">Page 2 of 24</span>
+</div>
+</div>
+<div class="col-span-12 lg:col-span-5 bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col overflow-hidden">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-1 bg-surface-container rounded-lg p-1">
+<button class="tab-btn px-2.5 py-1 rounded-md font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm font-semibold" data-target="tabText">Formatted Text</button>
+<button class="tab-btn px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-target="tabJson">JSON Schema</button>
+<button class="tab-btn px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-target="tabTable">Table/CSV</button>
+<button class="tab-btn px-2.5 py-1 rounded-md font-label-md text-label-md text-on-surface-variant hover:text-on-surface transition-colors" data-target="tabSearch">Search Layer</button>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1.5 hover:bg-surface-container rounded-lg text-on-surface-variant hover:text-on-surface transition-colors" title="Revert edits">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+</button>
+<button class="p-1.5 hover:bg-surface-container rounded-lg text-on-surface-variant hover:text-on-surface transition-colors" title="Apply corrections">
+<span class="material-symbols-outlined text-[18px]">redo</span>
+</button>
+</div>
+</div>
+<div class="flex-1 overflow-y-auto pr-1 space-y-space-md">
+<div class="tab-content block space-y-space-md" id="tabText">
+<div class="bg-surface-container-low rounded-lg p-space-sm space-y-space-xs">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Extracted Header Information</span>
+<div class="space-y-1">
+<input class="w-full bg-transparent font-title-sm text-title-sm text-on-surface font-semibold focus:outline-none focus:bg-surface-container px-1 rounded" type="text" value="ST. JUDE REGIONAL MEDICAL CENTER — CLINICAL INTAKE"/>
+<div class="grid grid-cols-2 gap-2 text-body-sm text-body-sm">
+<div>
+<span class="text-on-surface-variant">Patient Name:</span>
+<input class="bg-transparent font-medium text-on-surface focus:outline-none focus:bg-surface-container px-1 rounded w-full" type="text" value="Elena Rostova-Diaz"/>
+</div>
+<div>
+<span class="text-on-surface-variant">DOB:</span>
+<input class="bg-transparent font-medium text-on-surface focus:outline-none focus:bg-surface-container px-1 rounded w-full" type="text" value="1984-11-23"/>
+</div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Prescription History (Table Layout)</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-semibold">4 Entries Tokenized</span>
+</div>
+<div class="overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="text-on-surface-variant font-label-sm text-label-sm">
+<th class="py-1 px-2">Drug Name</th>
+<th class="py-1 px-2">Dosage</th>
+<th class="py-1 px-2">Frequency</th>
+<th class="py-1 px-2">Physician</th>
+</tr>
+</thead>
+<tbody class="text-on-surface">
+<tr class="hover:bg-surface-container">
+<td class="py-1 px-2 font-medium">Amoxicillin Clav</td>
+<td class="py-1 px-2">875 mg</td>
+<td class="py-1 px-2">BID (12h)</td>
+<td class="py-1 px-2">Dr. H. Thorne</td>
+</tr>
+<tr class="hover:bg-surface-container">
+<td class="py-1 px-2 font-medium">Metformin HCl</td>
+<td class="py-1 px-2">500 mg</td>
+<td class="py-1 px-2">Daily w/ meal</td>
+<td class="py-1 px-2">Dr. H. Thorne</td>
+</tr>
+<tr class="hover:bg-surface-container">
+<td class="py-1 px-2 font-medium">Lisinopril</td>
+<td class="py-1 px-2">10 mg</td>
+<td class="py-1 px-2">QAM</td>
+<td class="py-1 px-2">Dr. C. Zhang</td>
+</tr>
+<tr class="hover:bg-surface-container">
+<td class="py-1 px-2 font-medium">Atorvastatin</td>
+<td class="py-1 px-2">20 mg</td>
+<td class="py-1 px-2">QPM</td>
+<td class="py-1 px-2">Dr. C. Zhang</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="bg-surface-container-low rounded-lg p-space-sm space-y-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase text-on-surface-variant">Review Required: Handwritten Annotation</span>
+<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm">82.4% Conf</span>
+</div>
+<div class="p-2 bg-surface-container-lowest rounded">
+<textarea class="w-full bg-transparent font-body-sm text-body-sm text-on-surface focus:outline-none resize-none" rows="2">Patient reports allergy to penicillin group (severe urticaria observed in 2021 record).</textarea>
+</div>
+<p class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary">auto_fix</span>
+                Model suggested: <span class="font-semibold text-primary">"penicillin"</span> over <span class="line-through text-outline">"penicilin"</span>
+</p>
+</div>
+</div>
+<div class="tab-content hidden space-y-2" id="tabJson">
+<div class="bg-surface-container-high rounded-lg p-3 font-mono text-body-sm text-on-surface overflow-x-auto">
+<pre><code>{
+  "document_id": "PIR-2026-092",
+  "page_index": 2,
+  "confidence_score": 0.992,
+  "metadata": {
+    "center": "St. Jude Regional Medical Center",
+    "patient": "Elena Rostova-Diaz",
+    "dob": "1984-11-23"
+  },
+  "prescriptions": [
+    { "drug": "Amoxicillin Clav", "dosage": "875 mg", "freq": "BID" },
+    { "drug": "Metformin HCl", "dosage": "500 mg", "freq": "Daily" }
+  ]
+}</code></pre>
+</div>
+</div>
+<div class="tab-content hidden" id="tabTable">
+<div class="bg-surface-container-low p-space-sm rounded-lg font-mono text-body-sm text-on-surface">
+              Drug Name,Dosage,Frequency,Physician<br/>
+              Amoxicillin Clav,875 mg,BID,Dr. H. Thorne<br/>
+              Metformin HCl,500 mg,Daily w/ meal,Dr. H. Thorne<br/>
+              Lisinopril,10 mg,QAM,Dr. C. Zhang<br/>
+              Atorvastatin,20 mg,QPM,Dr. C. Zhang
+            </div>
+</div>
+<div class="tab-content hidden space-y-2" id="tabSearch">
+<div class="bg-surface-container-low p-space-sm rounded-lg font-body-sm text-body-sm text-on-surface-variant">
+              Invisible OCR layer text coordinate mapping synchronized with PDF/A-1b bounding spec. Text stream contains 1,428 searchable glyphs ready for OS indexing.
+            </div>
+</div>
+</div>
+<div class="mt-space-md pt-space-sm bg-surface-container-low p-space-sm rounded-xl space-y-space-xs">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span>OCR Performance Telemetry</span>
+<span class="text-tertiary-container font-semibold">Native WebAssembly</span>
+</div>
+<div class="grid grid-cols-4 gap-2 text-center">
+<div class="bg-surface-container-lowest p-1.5 rounded">
+<span class="block font-title-sm text-title-sm text-on-surface">1,428</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Words</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded">
+<span class="block font-title-sm text-title-sm text-tertiary-container">99.1%</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Certainty</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded">
+<span class="block font-title-sm text-title-sm text-on-surface">420ms</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Latency</span>
+</div>
+<div class="bg-surface-container-lowest p-1.5 rounded">
+<span class="block font-title-sm text-title-sm text-on-surface">Inter+Mono</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Font Map</span>
+</div>
+</div>
+</div>
+<div class="mt-space-md flex items-center gap-space-xs">
+<button class="flex-1 h-10 rounded-xl bg-primary-container hover:bg-primary text-on-primary font-title-sm text-title-sm transition-colors flex items-center justify-center gap-1 shadow-sm">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Download PDF/A-1b</span>
+</button>
+<button class="h-10 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors flex items-center gap-1" title="Export Excel Sheet">
+<span class="material-symbols-outlined text-[18px]">table_view</span>
+<span class="hidden xl:inline">.XLSX</span>
+</button>
+<button class="h-10 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-title-sm text-title-sm transition-colors flex items-center gap-1" title="Push to Encrypted Storage">
+<span class="material-symbols-outlined text-[18px]">cloud_upload</span>
+<span class="hidden xl:inline">Sync</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function () {
+      const tabs = document.querySelectorAll('.tab-btn');
+      const contents = document.querySelectorAll('.tab-content');
+
+      tabs.forEach(tab => {
+        tab.addEventListener('click', () => {
+          tabs.forEach(t => {
+            t.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+            t.classList.add('text-on-surface-variant');
+          });
+          tab.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+          tab.classList.remove('text-on-surface-variant');
+
+          const target = tab.getAttribute('data-target');
+          contents.forEach(c => {
+            if (c.id === target) {
+              c.classList.remove('hidden');
+              c.classList.add('block');
+            } else {
+              c.classList.remove('block');
+              c.classList.add('hidden');
+            }
+          });
+        });
+      });
+
+      const copyBtn = document.getElementById('btnCopyText');
+      if (copyBtn) {
+        copyBtn.addEventListener('click', () => {
+          const original = copyBtn.innerHTML;
+          copyBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] text-tertiary-container">check</span><span>Copied!</span>';
+          setTimeout(() => {
+            copyBtn.innerHTML = original;
+          }, 1800);
+        });
+      }
+
+      const runBtn = document.getElementById('btnRunOCR');
+      if (runBtn) {
+        runBtn.addEventListener('click', () => {
+          const original = runBtn.innerHTML;
+          runBtn.innerHTML = '<span class="material-symbols-outlined text-[18px] animate-spin">refresh</span><span>Processing Engine...</span>';
+          setTimeout(() => {
+            runBtn.innerHTML = '<span class="material-symbols-outlined text-[18px]">done_all</span><span>Completed (24 pgs)</span>';
+            setTimeout(() => {
+              runBtn.innerHTML = original;
+            }, 2500);
+          }, 1200);
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="fixed bottom-0 left-64 right-0 h-8 bg-surface-container-low/95 backdrop-blur-md shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-30 flex items-center justify-between px-space-xl"><div class="flex items-center gap-space-lg"><div class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px] text-tertiary-container">verified_user</span><span class="font-label-sm text-label-sm text-on-surface-variant">Zero-Knowledge Secure Enclave Active</span></div><div class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px] text-primary">memory</span><span class="font-label-sm text-label-sm text-on-surface-variant">WASM Native Client 4.2x Engine</span></div></div><div class="flex items-center gap-space-lg"><span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-space-2xs"><span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed-dim"></span>Latency: 4ms</span><span class="font-label-sm text-label-sm text-on-surface-variant flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[13px] text-tertiary-container">cloud_done</span>Auto-Saved</span></div></footer></div></body></html>

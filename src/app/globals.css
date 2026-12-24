@@ -1,0 +1,577 @@
+/* Class names are collected from src/ only: the Stitch exports in design/, docs and tests would add ~750 unused rules. */
+@import 'tailwindcss' source('..');
+@import '../styles/tokens.css';
+@import '../styles/chrome.css';
+@import '../styles/shell.css';
+@import '../styles/motion.css';
+
+/* dark: utilities follow the data-theme attribute (set in app/layout.tsx), not only the system. */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Tailwind v3 (used by Stitch) defaulted borders to gray-200; v4 uses currentColor. */
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-surface-container-high);
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /*
+   * The homepage canvas on every page: alabaster paper with a faint 64px
+   * drafting grid (DESIGN.md "Level 0 — Canvas Mat").
+   */
+  body {
+    background-color: var(--color-surface);
+    background-image:
+      linear-gradient(#906f6b0a 1px, transparent 1px), linear-gradient(90deg, #906f6b0a 1px, transparent 1px);
+    background-size: 64px 64px;
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
+    font-size: var(--text-body-md);
+    line-height: var(--text-body-md--line-height);
+    /* contain, not none: no pull-to-refresh or scroll chaining, but the page edge still stretches or bounces
+       instead of stopping dead (expensive-mode B5). */
+    overscroll-behavior-y: contain;
+  }
+
+  /* Space Grotesk for headings, buttons and labels; Hanken Grotesk for running text. */
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6,
+  button,
+  legend {
+    font-family: var(--font-display);
+  }
+
+  /* Visible, consistent focus ring for keyboard users (vermilion, no glow). */
+  :focus-visible {
+    outline: 2px solid var(--color-primary-container);
+    outline-offset: 2px;
+  }
+
+  /* Colour, width and offset of the ring are in place before focus, so focusing only switches the style on.
+     Without this, controls with a colour transition grew the ring out of their text colour over 150 ms. */
+  :where(a, button, input, select, textarea, summary, label, [tabindex]) {
+    outline-color: var(--color-primary-container);
+    outline-width: 2px;
+    outline-offset: 2px;
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  /* Native checkboxes, radios, sliders and progress bars use the vermilion accent, never browser blue. */
+  input[type='checkbox'],
+  input[type='radio'],
+  input[type='range'],
+  progress {
+    accent-color: var(--color-primary-container);
+  }
+
+  button:disabled,
+  [aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+}
+
+/*
+ * Overlays enter from where they come from and leave the same way (expensive-mode B1, UI-MOTION-007):
+ * - .motion-pop: dialogs and popovers grow from 96 % while fading in, and shrink back out.
+ * - .motion-sheet: the navigation drawer slides in from its inline-end edge and back out.
+ * - .motion-menu: header menus grow from their top-end corner (data-state="open" | "closed").
+ * Backdrops fade with them. These are transitions, so a close during the opening reverses from where it is.
+ * Leaving needs `overlay` for top-layer elements (Chromium); elsewhere they still enter, and close at once
+ * rather than fade outside the top layer. Reduced motion: the global rule above makes every change instant.
+ */
+.motion-pop,
+.motion-sheet,
+.motion-menu,
+.motion-pop::backdrop,
+.motion-sheet::backdrop {
+  transition-timing-function: var(--ease-standard);
+}
+.motion-pop {
+  opacity: 0;
+  scale: 0.96;
+  transition-property: opacity, scale;
+  transition-duration: 140ms;
+}
+.motion-pop:is([open], :popover-open) {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 200ms;
+}
+.motion-sheet {
+  translate: 100% 0;
+  transition-property: translate;
+  transition-duration: 200ms;
+}
+[dir='rtl'] .motion-sheet {
+  translate: -100% 0;
+}
+.motion-sheet[open] {
+  translate: 0 0;
+  transition-duration: 280ms;
+}
+.motion-pop::backdrop,
+.motion-sheet::backdrop {
+  opacity: 0;
+  transition-property: opacity;
+  transition-duration: 140ms;
+}
+.motion-pop:is([open], :popover-open)::backdrop,
+.motion-sheet[open]::backdrop {
+  opacity: 1;
+  transition-duration: 200ms;
+}
+@starting-style {
+  .motion-pop:is([open], :popover-open) {
+    opacity: 0;
+    scale: 0.96;
+  }
+  .motion-sheet[open] {
+    translate: 100% 0;
+  }
+  [dir='rtl'] .motion-sheet[open] {
+    translate: -100% 0;
+  }
+  .motion-pop:is([open], :popover-open)::backdrop,
+  .motion-sheet[open]::backdrop {
+    opacity: 0;
+  }
+}
+/* A closing overlay is still drawn while it fades: it must not catch the next click. */
+.motion-pop:not([open], :popover-open),
+.motion-sheet:not([open]) {
+  pointer-events: none;
+}
+@supports (overlay: auto) {
+  .motion-pop {
+    transition-property: opacity, scale, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  .motion-sheet {
+    transition-property: translate, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+  .motion-pop::backdrop,
+  .motion-sheet::backdrop {
+    transition-property: opacity, display, overlay;
+    transition-behavior: allow-discrete;
+  }
+}
+.motion-menu {
+  transform-origin: top right;
+  transition-property: opacity, scale, display;
+  transition-duration: 120ms;
+  transition-behavior: allow-discrete;
+}
+[dir='rtl'] .motion-menu {
+  transform-origin: top left;
+}
+.motion-menu[data-up] {
+  transform-origin: bottom right;
+}
+[dir='rtl'] .motion-menu[data-up] {
+  transform-origin: bottom left;
+}
+.motion-menu[data-origin='top'] {
+  transform-origin: top;
+}
+.motion-menu[data-state='open'] {
+  transition-duration: 160ms;
+}
+.motion-menu[data-state='closed'] {
+  display: none;
+  opacity: 0;
+  scale: 0.95;
+  pointer-events: none;
+}
+@starting-style {
+  .motion-menu[data-state='open'] {
+    opacity: 0;
+    scale: 0.95;
+  }
+}
+
+/* Accordions (FAQ, sidebar groups) open by growing, pushing what follows down instead of jumping
+   (expensive-mode B7, UI-MOTION-015). Browsers without ::details-content or interpolate-size open at once. */
+@supports selector(::details-content) and (interpolate-size: allow-keywords) {
+  details {
+    interpolate-size: allow-keywords;
+  }
+  details::details-content {
+    block-size: 0;
+    overflow-y: clip;
+    transition:
+      block-size 280ms var(--ease-standard),
+      content-visibility 280ms allow-discrete;
+  }
+  details[open]::details-content {
+    block-size: auto;
+  }
+}
+
+/* While the mobile navigation drawer is open, the page behind it does not scroll (MobileNavDrawer). */
+html:has(dialog[data-scroll-lock]:modal) {
+  overflow: hidden;
+}
+
+/* Tools directory grid/list toggle (see features/tools/components/DirectoryControls.tsx). */
+[data-view='grid'] [data-mode='list'],
+[data-view='list'] [data-mode='grid'] {
+  display: none;
+}
+
+@layer utilities {
+  /* Display face for the type roles the design system sets in Space Grotesk. */
+  .text-headline-xl,
+  .text-headline-xl-mobile,
+  .text-headline-lg,
+  .text-headline-md,
+  .text-headline-sm,
+  .text-title-md,
+  .text-title-sm,
+  .text-section-header,
+  .text-label-md,
+  .text-label-sm {
+    font-family: var(--font-display);
+  }
+
+  /* Hide scrollbars on horizontally scrolling chip rows (as in Stitch) but keep them scrollable. */
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Indeterminate progress bar (features/workspace/Feedback.tsx). */
+@keyframes progress {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(300%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* The rail's arrow glows twice once the rail has shown itself on the tools directory (SidebarControls). */
+@keyframes sidebar-toggle-hint {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 0 rgb(255 84 66 / 0),
+      0 4px 12px rgb(0 0 0 / 0.4);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow:
+      0 0 0 6px rgb(255 84 66 / 0.24),
+      0 0 20px 3px rgb(255 84 66 / 0.6);
+    transform: scale(1.14);
+  }
+}
+.sidebar-toggle-hint {
+  animation: sidebar-toggle-hint 1.3s ease-in-out 0.2s 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sidebar-toggle-hint {
+    animation: none;
+  }
+}
+
+/* Tool pages: once a document is open, the file toolbar carries the tool identity, so the header row above
+   it is only kept for screen readers (it holds the H1). Phones keep the identity row (no identity in the
+   toolbar) but drop the intro sentence, so the document gets the room. */
+.tool-page:has([data-tool-identity]) .tool-intro {
+  display: none;
+}
+@media (min-width: 48rem) {
+  .tool-page:has([data-tool-identity]) .tool-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* "Close Document" in the file toolbars (SourceFileCard): the same tinted pill as the editor's active
+   Select & Move button, plus a close icon, so it reads as an action rather than a mode. */
+@layer components {
+  .close-document {
+    @apply flex shrink-0 items-center gap-1.5 rounded-lg bg-primary-fixed px-3 py-1.5 text-label-md whitespace-nowrap text-primary transition-colors hover:bg-primary-fixed-dim focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
+  }
+}
+
+/* PDF Editor Inspector column (EditorWorkspace). `data-inspector` matches it in every language; the panels
+   inside drop their own shadow so the column reads as one card. */
+aside[aria-label='Inspector'],
+aside[data-inspector] {
+  box-shadow: var(--shadow-card);
+}
+aside[data-inspector] > div {
+  box-shadow: none;
+}
+
+/* Homepage "Explore all tools" button: a red light runs around its border and the arrow nudges
+   forward. Transform-only, so it stays on the compositor; still for reduced-motion users. */
+@keyframes explore-cta-orbit {
+  to {
+    transform: translate(-50%, -50%) rotate(1turn);
+  }
+}
+@keyframes explore-cta-nudge {
+  0%,
+  55%,
+  100% {
+    transform: translateX(0);
+  }
+  70% {
+    transform: translateX(5px);
+  }
+  85% {
+    transform: translateX(1px);
+  }
+}
+.explore-cta {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+/* A square larger than the button's diagonal, spinning behind it; only a 2px ring shows. */
+.explore-cta::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: -2;
+  width: 150%;
+  aspect-ratio: 1;
+  background: conic-gradient(
+    transparent 0turn 0.6turn,
+    var(--color-primary-container) 0.8turn,
+    var(--color-primary-fixed-dim) 0.85turn,
+    transparent 0.9turn
+  );
+  transform: translate(-50%, -50%);
+  /* One orbit on load, then still; it runs again while hovered or focused (WCAG 2.2.2: nothing moves on its
+     own for more than 5 s). */
+  animation: explore-cta-orbit 3.2s linear 1;
+}
+.explore-cta:hover::before,
+.explore-cta:focus-visible::before {
+  animation-iteration-count: infinite;
+}
+.explore-cta::after {
+  content: '';
+  position: absolute;
+  inset: 2px;
+  z-index: -1;
+  border-radius: calc(var(--radius-xl) - 2px);
+  background-color: inherit;
+}
+.explore-cta .explore-cta-arrow {
+  animation: explore-cta-nudge 2.4s ease-in-out 2;
+}
+.explore-cta:hover .explore-cta-arrow,
+.explore-cta:focus-visible .explore-cta-arrow {
+  animation: none;
+  transform: translateX(5px);
+  transition: transform 0.2s ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .explore-cta::before {
+    animation: none;
+    background: var(--color-primary-container);
+  }
+  .explore-cta .explore-cta-arrow {
+    animation: none;
+  }
+}
+
+/* Header "Try Premium" link: a slow vermilion sheen drifts across it, lifts on hover, sinks when pressed.
+   Fixed hexes (primary/primary-container of the light theme) keep white text ≥ 4.5:1 in both themes. */
+@keyframes premium-cta-sheen {
+  to {
+    background-position: 0% 50%;
+  }
+}
+.premium-cta {
+  background-image: linear-gradient(110deg, #a3000a 0%, #c9201d 35%, #d9372f 50%, #c9201d 65%, #a3000a 100%);
+  background-size: 250% 100%;
+  background-position: 100% 50%;
+  box-shadow: 0 1px 2px rgb(27 28 26 / 0.18);
+  transition:
+    transform 0.18s ease-out,
+    box-shadow 0.18s ease-out;
+  /* One slow pass on load (under 5 s), then the button rests. */
+  animation: premium-cta-sheen 4.5s ease-in-out 1 both;
+}
+.premium-cta:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 14px rgb(201 32 29 / 0.32);
+}
+.premium-cta:active {
+  transform: translateY(0) scale(0.97);
+  box-shadow: 0 1px 2px rgb(27 28 26 / 0.18);
+}
+@media (prefers-reduced-motion: reduce) {
+  .premium-cta,
+  .premium-cta:hover,
+  .premium-cta:active {
+    animation: none;
+    transform: none;
+  }
+}
+
+/* Tool tile (All Tools directory, related tools): one class per element instead of the same utility lists on
+   every tile, which the directory repeats 48 times in its HTML and again in its RSC payload. */
+@layer components {
+  .tool-card {
+    @apply relative flex min-h-36 flex-col items-center justify-center gap-3 rounded-2xl bg-surface-container-lowest px-3 pt-7 pb-4 text-center transition duration-200 focus-within:shadow-md hover:-translate-y-0.5 hover:shadow-md;
+    border: 1px solid var(--card-border);
+    box-shadow: var(--shadow-card);
+  }
+  /* Pressed on touch-down: the tile sinks to 98 % (expensive-mode A1); scale is composited. */
+  .tool-card:has(.tool-card-link:active) {
+    scale: 0.98;
+    transition-duration: 100ms;
+  }
+  .tool-card-badges {
+    @apply absolute start-2.5 top-2.5 flex items-center gap-1;
+  }
+  .tool-card-info {
+    @apply absolute end-1.5 top-1.5 z-10 flex h-8 w-8 items-center justify-center rounded-full text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-primary;
+  }
+  /* Touch: a 44 px hit area around small controls, centred on them, without changing how they look
+     (expensive-mode A3). Utilities such as absolute still win over the relative here (same layer order). */
+  @media (pointer: coarse) {
+    .hit-44 {
+      position: relative;
+    }
+    :is(.hit-44, .tool-card-info)::before {
+      content: '';
+      position: absolute;
+      inset-inline-start: 50%;
+      top: 50%;
+      width: max(100%, 2.75rem);
+      height: max(100%, 2.75rem);
+      translate: -50% -50%;
+    }
+    [dir='rtl'] :is(.hit-44, .tool-card-info)::before {
+      translate: 50% -50%;
+    }
+  }
+  .tool-card-icon {
+    @apply flex text-primary transition-transform group-hover:scale-110;
+  }
+  .tool-card-title {
+    @apply text-title-sm leading-snug text-on-surface transition-colors group-hover:text-primary;
+    font-family: var(--font-display);
+  }
+  .tool-card-link {
+    @apply after:absolute after:inset-0 after:rounded-2xl focus-visible:outline-none focus-visible:after:outline-2 focus-visible:after:outline-offset-2 focus-visible:after:outline-primary-container;
+  }
+  /* Native popover: centred in the viewport by the browser, light-dismissed by a click outside or Esc. */
+  .tool-card-popover {
+    @apply m-auto w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-hairline bg-surface-container-lowest p-4 text-start shadow-xl;
+  }
+  .tool-card-popover::backdrop {
+    background: rgb(27 28 26 / 0.25);
+  }
+}
+
+/* Homepage tool strip: glides left → right and loops (see ToolMarquee). */
+@keyframes tool-marquee {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+.tool-marquee {
+  overflow: hidden;
+  padding-block: 0.375rem;
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+.tool-marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+/* The looping copy is added after hydration; until then one still copy shows the same first frame. */
+.tool-marquee-track[data-loop] {
+  animation: tool-marquee 160s linear infinite;
+}
+.tool-marquee:hover .tool-marquee-track,
+.tool-marquee:focus-within .tool-marquee-track,
+.tool-marquee[data-paused] .tool-marquee-track {
+  animation-play-state: paused;
+}
+.tool-marquee-row {
+  display: flex;
+  gap: 0.75rem;
+  /* Same as the gap, so the seam between the two copies is invisible. */
+  padding-inline-end: 0.75rem;
+}
+/* One short class instead of the same long utility list on 48 links (twice: HTML + RSC payload). */
+@layer components {
+  .tool-chip {
+    @apply inline-flex items-center gap-2 rounded-full border border-outline-variant bg-surface-container-lowest px-4 py-2 text-label-md whitespace-nowrap text-on-surface transition-colors hover:border-primary-container hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-container;
+    font-family: var(--font-display);
+    transition-property: color, border-color, scale;
+  }
+  .tool-chip:active {
+    scale: 0.97;
+    transition-duration: 100ms;
+  }
+}
+/* The strip stops while it is off screen (ToolMarquee sets data-offscreen). */
+.tool-marquee[data-offscreen] .tool-marquee-track {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .tool-marquee {
+    overflow-x: auto;
+    mask-image: none;
+  }
+  .tool-marquee-track[data-loop] {
+    animation: none;
+  }
+  .tool-marquee-row[aria-hidden='true'] {
+    display: none;
+  }
+}

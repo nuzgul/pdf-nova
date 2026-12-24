@@ -1,0 +1,128 @@
+import type { DeepPartial } from '@/i18n/format';
+import type { WorkspaceMessages } from '../../en/workspaces';
+
+/** fr: translate every '' — the English is in the comment above it (translator notes in ../../en/workspaces/image-to-pdf.ts). Missing or '' keys fall back to English. */
+const imageToPdf: DeepPartial<WorkspaceMessages['image-to-pdf']> = {
+  // images
+  defaultName: 'images',
+  pages: {
+    // one: {count} page
+    one: '{count} page',
+    // other: {count} pages
+    other: '{count} pages',
+  },
+  images: {
+    // Images
+    title: 'Images',
+    items: {
+      // one: {count} item
+      one: '{count} élément',
+      // other: {count} items
+      other: '{count} éléments',
+    },
+    // + Add Images
+    add: '+ Ajouter des images',
+    // JPG, PNG, WebP, GIF or BMP
+    formats: 'JPG, PNG, WebP, GIF ou BMP',
+    // Order
+    order: 'Ordre',
+    // Sort by name
+    sortByName: 'Trier par nom',
+    // Reverse order
+    reverse: 'Inverser l’ordre',
+    // Remove all images
+    removeAll: 'Retirer toutes les images',
+    // Remove all
+    removeAllTitle: 'Tout retirer',
+    // Images, in page order
+    listLabel: 'Images, dans l’ordre des pages',
+    // Page {page} • {size}
+    rowMeta: 'Page {page} • {size}',
+    // Total size
+    totalSize: 'Taille totale',
+    // {size} in this tab
+    inThisTab: '{size} dans cet onglet',
+  },
+  empty: {
+    // Choose images
+    choose: 'Choisir des images',
+    // or drop them here — they stay on your device
+    hint: 'ou déposez-les ici : elles restent sur votre appareil',
+  },
+  preview: {
+    // Page preview
+    title: 'Aperçu des pages',
+    // Each image becomes one page. Drag images in the list to reorder.
+    intro: 'Chaque image devient une page. Faites glisser les images dans la liste pour les réorganiser.',
+    // Page {page}: {name}
+    alt: 'Page {page} : {name}',
+    // Rotate page {page} clockwise
+    rotate: 'Faire pivoter la page {page} dans le sens des aiguilles d’une montre',
+    // Rotate 90°
+    rotateTitle: 'Pivoter de 90°',
+    // Page {page}
+    page: 'Page {page}',
+    // {degrees}°
+    rotation: '{degrees}°',
+  },
+  settings: {
+    // Page Settings
+    title: 'Paramètres des pages',
+    // Page size
+    pageSize: 'Format de page',
+    // Fit to image size
+    fit: 'Adapter à la taille de l’image',
+    // A4 (210 × 297 mm)
+    a4: 'A4 (210 × 297 mm)',
+    // US Letter (8.5 × 11 in)
+    letter: 'Lettre US (8,5 × 11 po)',
+    // US Legal (8.5 × 14 in)
+    legal: 'Legal US (8,5 × 14 po)',
+    // A3 (297 × 420 mm)
+    a3: 'A3 (297 × 420 mm)',
+    // A5 (148 × 210 mm)
+    a5: 'A5 (148 × 210 mm)',
+    // Orientation
+    orientation: 'Orientation',
+    // Auto
+    auto: 'Auto',
+    // Portrait
+    portrait: 'Portrait',
+    // Landscape
+    landscape: 'Paysage',
+    // Image placement
+    placement: 'Placement de l’image',
+    // Fit whole image
+    contain: 'Image entière',
+    // Fill page
+    cover: 'Remplir la page',
+    // Edges that don’t fit are cropped.
+    coverNote: 'Les bords qui dépassent sont rognés.',
+    // Margin
+    margin: 'Marge',
+    // None
+    marginNone: 'Aucune',
+    // Small
+    marginSmall: 'Petite',
+    // Large
+    marginLarge: 'Grande',
+    // File name
+    fileName: 'Nom du fichier',
+    // JPG and PNG images are embedded without recompression. Phone photos are rotated upright automatically.
+    note: 'Les images JPG et PNG sont intégrées sans recompression. Les photos prises au téléphone sont automatiquement redressées.',
+    // Create PDF ({pages})
+    run: 'Créer le PDF ({pages})',
+  },
+  steps: {
+    // Add at least one image.
+    noImages: 'Ajoutez au moins une image.',
+    // Preparing image {n} of {total}…
+    preparing: 'Préparation de l’image {n} sur {total}…',
+    // “{name}” could not be read. Try re-saving it as JPG or PNG.
+    unreadable: 'Le fichier « {name} » n’a pas pu être lu. Essayez de le réenregistrer en JPG ou PNG.',
+    // Creating PDF…
+    creating: 'Création du PDF…',
+  },
+};
+
+export default imageToPdf;

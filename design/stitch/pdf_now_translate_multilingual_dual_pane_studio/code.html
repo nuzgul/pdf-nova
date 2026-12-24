@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-secondary": "#ffffff", "primary-fixed-dim": "#c3c0ff", "surface-bright": "#faf8ff", "surface-tint": "#4d44e3", "on-primary": "#ffffff", "surface-variant": "#dae2fd", "background": "#faf8ff", "tertiary": "#005338", "surface-container-low": "#f2f3ff", "inverse-primary": "#c3c0ff", "on-primary-container": "#dad7ff", "surface-dim": "#d2d9f4", "on-background": "#131b2e", "primary-fixed": "#e2dfff", "inverse-surface": "#283044", "surface-container": "#eaedff", "primary": "#3525cd", "on-secondary-container": "#fffbff", "on-primary-fixed": "#0f0069", "tertiary-fixed": "#85f8c4", "secondary": "#4e45d5", "on-secondary-fixed-variant": "#372abf", "on-error": "#ffffff", "secondary-fixed-dim": "#c3c0ff", "on-tertiary-fixed": "#002114", "primary-container": "#4f46e5", "surface-container-high": "#e2e7ff", "surface-container-lowest": "#ffffff", "outline": "#777587", "on-tertiary-fixed-variant": "#005137", "on-primary-fixed-variant": "#3323cc", "on-surface": "#131b2e", "tertiary-container": "#006e4c", "error": "#ba1a1a", "surface": "#faf8ff", "outline-variant": "#c7c4d8", "surface-container-highest": "#dae2fd", "secondary-fixed": "#e3dfff", "on-secondary-fixed": "#100069", "on-surface-variant": "#464555", "on-tertiary": "#ffffff", "tertiary-fixed-dim": "#68dba9", "error-container": "#ffdad6", "secondary-container": "#6860ef", "on-error-container": "#93000a", "on-tertiary-container": "#7df1bd", "inverse-on-surface": "#eef0ff" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "space-xs": "0.375rem", "space-lg": "1rem", "space-sm": "0.5rem", "margin-desktop": "2rem", "gutter-desktop": "1.5rem", "margin-tablet": "1.5rem", "margin": "1rem", "gutter-tablet": "1.5rem", "space-xl": "1.5rem", "gutter": "1rem", "space-md": "0.75rem", "space-2xs": "0.25rem", "space-2xl": "2rem" }, "fontFamily": { "title-md": ["Inter"], "section-header": ["Inter"], "body-lg": ["Inter"], "headline-md": ["Inter"], "title-sm": ["Inter"], "body-sm": ["Inter"], "headline-xl-mobile": ["Inter"], "headline-sm": ["Inter"], "body-md": ["Inter"], "headline-lg": ["Inter"], "label-sm": ["Inter"], "label-md": ["Inter"], "headline-xl": ["Inter"] }, "fontSize": { "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-low z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col flex-1 overflow-y-auto px-space-md pt-space-lg"><div class="flex items-center gap-space-sm px-space-sm pb-space-lg"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface font-semibold tracking-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary font-medium uppercase tracking-wider">Pro Studio</span></div></div><div class="mt-space-md"><span class="px-space-sm font-section-header text-section-header text-outline uppercase font-semibold tracking-wider">Workspace</span><nav class="mt-space-xs flex flex-col gap-space-2xs" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-[0_1px_6px_rgba(79,70,229,0.2)]"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="home-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">dashboard</span>Home Dashboard</a><a aria-current="page" class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl transition-all bg-primary-container text-on-primary font-semibold shadow-[0_1px_6px_rgba(79,70,229,0.2)]" data-path="pdf-studio" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span>PDF Studio</a><a class="flex items-center justify-between px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="ai-copilot" href="#"><div class="flex items-center gap-space-md"><span class="material-symbols-outlined text-[20px]">smart_toy</span>AI Copilot</div><span class="px-space-2xs py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">Pro</span></a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="create-pdf" href="#"><span class="material-symbols-outlined text-[20px]">add_circle</span>Create PDF</a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="all-tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span>All Tools</a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="files-and-cloud" href="#"><span class="material-symbols-outlined text-[20px]">folder_shared</span>Files &amp; Cloud</a></nav></div><div class="mt-space-lg"><span class="px-space-sm font-section-header text-section-header text-outline uppercase font-semibold tracking-wider">Account</span><nav class="mt-space-xs flex flex-col gap-space-2xs" data-active-classes="bg-primary-container text-on-primary font-semibold shadow-[0_1px_6px_rgba(79,70,229,0.2)]"><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="subscription" href="#"><span class="material-symbols-outlined text-[20px]">card_membership</span>Subscription</a><a class="flex items-center gap-space-md px-space-md py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span>Settings</a></nav></div></div><div class="p-space-md m-space-md rounded-xl bg-surface-container-lowest shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm font-semibold text-on-surface flex items-center gap-1"><span class="material-symbols-outlined text-[16px] text-tertiary-container">lock</span> Cloud Storage</span><a class="font-label-sm text-label-sm font-medium text-primary hover:text-primary-container" data-path="subscription" href="#">Upgrade</a></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden mt-space-2xs"><div class="bg-primary-container h-full w-[8.4%] rounded-full"></div></div><div class="flex items-center justify-between text-outline font-body-sm text-body-sm mt-0.5"><span>4.2 GB used</span><span class="font-medium text-on-surface-variant">50 GB Encrypted</span></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-space-md text-[18px] text-outline pointer-events-none">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-outline font-body-md text-body-md focus:outline-none focus:ring-2 focus:ring-primary shadow-[0_1px_4px_rgba(0,0,0,0.02)] transition-all" placeholder="Search documents, tools, actions..." type="text"/><span class="absolute right-space-sm px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">⌘K</span></div></div><div class="flex items-center gap-space-lg"><div class="hidden xl:flex items-center gap-space-xs px-space-md py-1.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm"><span class="w-2 h-2 rounded-full bg-tertiary-container animate-pulse"></span><span class="material-symbols-outlined text-[16px] text-on-surface-variant">cloud_done</span><span>Sync: Google Drive • E2EE Active</span></div><button class="flex items-center gap-space-xs h-10 px-space-lg rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold transition-all shadow-[0_1px_6px_rgba(79,70,229,0.25)]" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>New / Upload</span></button><button aria-label="Notifications" class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all" type="button"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2 right-2 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface min-h-screen w-full px-space-lg py-space-xl"><div class="flex flex-col w-full gap-space-lg">
+<!-- Top Ribbon & Breadcrumb Header -->
+<div class="flex flex-wrap items-center justify-between gap-space-md bg-surface-container-lowest px-space-xl py-space-md rounded-2xl shadow-sm">
+<div class="flex items-center gap-space-sm flex-wrap">
+<nav class="flex items-center gap-space-xs font-label-md text-label-md text-on-surface-variant">
+<span>Workspace</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span>AI &amp; Cognitive</span>
+<span class="material-symbols-outlined text-[14px] text-outline">chevron_right</span>
+<span class="text-primary font-semibold">Translate &amp; Multilingual Studio</span>
+</nav>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary-container animate-ping"></span>
+<span>Client-Side Neural Translation • Layout-Preserving WASM Engine</span>
+</span>
+</div>
+<!-- Quick Document Status -->
+<div class="flex items-center gap-space-sm">
+<span class="px-space-sm py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">security</span>
+        Zero-Egress Sandboxed Mode
+      </span>
+<span class="px-space-sm py-1 rounded-lg bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">
+        Model: WASM Legal LLM 14B-v3
+      </span>
+</div>
+</div>
+<!-- Document Meta & Primary Action Bar -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg bg-surface-container-lowest px-space-xl py-space-lg rounded-2xl shadow-sm">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-primary-fixed flex items-center justify-center text-primary shrink-0 shadow-sm">
+<span class="material-symbols-outlined text-[28px]">g_translate</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-sm text-headline-sm text-on-surface font-semibold truncate">
+            International_Commercial_Arbitration_Contract.pdf
+          </h1>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">22 Pages</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant flex items-center gap-2 mt-0.5">
+<span class="inline-flex items-center gap-1 font-medium text-primary">German (Detected: 99.8%)</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+<span class="inline-flex items-center gap-1 font-medium text-on-surface">English (US Legal Dialect)</span>
+<span class="text-outline">•</span>
+<span>Target Alignment Matrix: Complete</span>
+</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0 flex-wrap">
+<button class="flex items-center gap-space-xs h-10 px-space-md rounded-xl bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md font-semibold transition-all" id="btn-swap-lang" type="button">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+<span>Swap Languages</span>
+</button>
+<button class="flex items-center gap-space-xs h-10 px-space-md rounded-xl bg-surface-container-high hover:bg-surface-variant text-on-surface font-label-md text-label-md font-semibold transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+<span>Compare Glossary</span>
+</button>
+<button class="flex items-center gap-space-xs h-10 px-space-lg rounded-xl bg-primary-container hover:bg-primary text-on-primary font-label-md text-label-md font-semibold shadow-md transition-all" type="button">
+<span class="material-symbols-outlined text-[20px]">download_for_offline</span>
+<span>Export Translated PDF</span>
+</button>
+</div>
+</div>
+<!-- Main 3-Column Studio Grid -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-lg items-start">
+<!-- LEFT COLUMN: Language Pairs, Engine, Customization (col-span-3) -->
+<div class="xl:col-span-3 flex flex-col gap-space-lg">
+<!-- Language & Pair Selection -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Language Mapping</span>
+<span class="font-label-sm text-label-sm text-tertiary-container font-semibold">Live Synced</span>
+</div>
+<!-- Source Language Box -->
+<div class="flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Source Language</span>
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">German (Deutsch)</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm">99.8%</span>
+</div>
+</div>
+<!-- Target Selector -->
+<div class="flex flex-col gap-1.5">
+<label class="font-label-sm text-label-sm text-on-surface-variant font-medium">Target Language &amp; Registry</label>
+<div class="relative">
+<select class="w-full h-10 px-space-md pr-8 rounded-xl bg-surface-container-low text-on-surface font-label-md text-label-md appearance-none focus:outline-none focus:bg-surface-container-lowest shadow-sm cursor-pointer">
+<option selected="">English (US / Legal Dialect - Commercial Code)</option>
+<option>English (UK / Chancery Court Standard)</option>
+<option>French (France / Code Civil)</option>
+<option>Spanish (Madrid Commercial)</option>
+</select>
+<span class="material-symbols-outlined absolute right-space-sm top-2.5 text-[18px] text-outline pointer-events-none">expand_more</span>
+</div>
+<!-- Quick Chips -->
+<div class="flex flex-wrap gap-1.5 mt-1">
+<button class="px-2 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed hover:text-on-primary-fixed text-on-surface-variant font-label-sm text-label-sm transition-all">Spanish</button>
+<button class="px-2 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed hover:text-on-primary-fixed text-on-surface-variant font-label-sm text-label-sm transition-all">French</button>
+<button class="px-2 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed hover:text-on-primary-fixed text-on-surface-variant font-label-sm text-label-sm transition-all">Japanese</button>
+<button class="px-2 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed hover:text-on-primary-fixed text-on-surface-variant font-label-sm text-label-sm transition-all">Mandarin</button>
+<button class="px-2 py-1 rounded-lg bg-surface-container hover:bg-primary-fixed hover:text-on-primary-fixed text-on-surface-variant font-label-sm text-label-sm transition-all">Arabic</button>
+</div>
+</div>
+</div>
+<!-- Translation Engine & Mode Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">AI Translation Engine</span>
+<!-- Active Engine 1 -->
+<label class="flex items-start gap-space-md p-space-md rounded-xl bg-primary-fixed/20 cursor-pointer shadow-sm">
+<input checked="" class="mt-1 text-primary accent-primary w-4 h-4" name="translation-engine" type="radio"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Enterprise Legal LLM</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-container text-on-primary font-label-sm text-label-sm">Active</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              Clause-aware model preserving statutory legal precedent &amp; arbitration terminology nuances.
+            </p>
+</div>
+</label>
+<!-- Engine 2 -->
+<label class="flex items-start gap-space-md p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<input class="mt-1 text-primary accent-primary w-4 h-4" name="translation-engine" type="radio"/>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Fast Local Neural WASM</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+              100% offline edge processing. Air-gapped execution for strict NDAs and internal files.
+            </p>
+</div>
+</label>
+</div>
+<!-- Domain Customization & Glossaries -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Domain &amp; Lexicon Rules</span>
+<div class="flex flex-col gap-1 p-space-md rounded-xl bg-surface-container-low">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">book_2</span>
+              Arbitration Dictionary
+            </span>
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm">42 Terms</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+            Corporate Law &amp; ICC Arbitration terminology active.
+          </p>
+</div>
+<div class="flex items-start gap-space-sm p-space-sm">
+<input checked="" class="mt-1 text-primary accent-primary w-4 h-4 rounded" id="keep-entities" type="checkbox"/>
+<label class="font-body-sm text-body-sm text-on-surface cursor-pointer select-none" for="keep-entities">
+            Keep original German company legal designations unchanged (<span class="font-semibold text-primary">GmbH, AG, KG</span>).
+          </label>
+</div>
+</div>
+<!-- Formatting Preservation Engine -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Geometry &amp; Font Fidelity</span>
+<span class="material-symbols-outlined text-[18px] text-primary">aspect_ratio</span>
+</div>
+<div class="flex items-center justify-between py-1">
+<div class="flex flex-col pr-space-md">
+<span class="font-title-sm text-title-sm text-on-surface">Exact Bounding Box Coordinates</span>
+<span class="font-body-sm text-body-sm text-outline">Lock paragraph vectors &amp; font hierarchies</span>
+</div>
+<input checked="" class="accent-primary w-5 h-5 cursor-pointer" type="checkbox"/>
+</div>
+<div class="flex items-center justify-between py-1">
+<div class="flex flex-col pr-space-md">
+<span class="font-title-sm text-title-sm text-on-surface">Auto-Fit Length Compensation</span>
+<span class="font-body-sm text-body-sm text-outline">Prevent German/English text expansion overflow</span>
+</div>
+<input checked="" class="accent-primary w-5 h-5 cursor-pointer" type="checkbox"/>
+</div>
+</div>
+<!-- Document Health Mini Card with inline SVG Chart -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Alignment Convergence</span>
+<div class="flex items-center justify-between">
+<div class="flex flex-col">
+<span class="font-headline-md text-headline-md text-on-surface font-bold">1,842</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Tokens Processed</span>
+</div>
+<div class="relative w-14 h-14 flex items-center justify-center">
+<svg class="w-14 h-14 -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-width="3.5"></path>
+<path class="text-primary-container" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" stroke-dasharray="96, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-sm text-label-sm font-bold text-primary">96%</span>
+</div>
+</div>
+</div>
+</div>
+<!-- CENTER COLUMN: Synchronized Dual-Pane Document Viewport (col-span-6) -->
+<div class="xl:col-span-6 flex flex-col gap-space-md">
+<!-- Viewport Control Bar -->
+<div class="bg-surface-container-lowest px-space-lg py-space-sm rounded-2xl shadow-sm flex items-center justify-between flex-wrap gap-space-sm">
+<!-- Pagination Controls -->
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">first_page</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="font-label-md text-label-md px-space-sm text-on-surface font-medium">Page <span class="font-bold">3</span> of 22</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface" type="button">
+<span class="material-symbols-outlined text-[18px]">last_page</span>
+</button>
+</div>
+<!-- Sync Lock Status Badge -->
+<div class="flex items-center gap-1.5 px-3 py-1 rounded-full bg-primary-fixed/40 text-on-primary-fixed font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px] text-primary">link</span>
+<span>Dual-Viewport Scroll Locked</span>
+</div>
+<!-- Zoom & View Tools -->
+<div class="flex items-center gap-space-xs">
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant px-1 font-semibold">100%</span>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface" title="Fit Width">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+</div>
+</div>
+<!-- Side-by-Side Dual Pane Stage -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Left Pane: German Original Document Canvas -->
+<div class="flex flex-col bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+<!-- Pane Header -->
+<div class="bg-surface-container-high px-space-md py-space-sm flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-outline"></span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Original • German</span>
+</div>
+<span class="font-label-sm text-label-sm text-outline">OCR Vector Layer</span>
+</div>
+<!-- Document Page Content Canvas -->
+<div class="p-space-xl min-h-[580px] bg-white flex flex-col gap-space-lg select-text font-body-md text-body-md text-[#1a1f36] leading-relaxed" id="left-doc-pane">
+<!-- Document Heading -->
+<div class="flex flex-col gap-1 pb-space-sm">
+<span class="font-label-sm text-label-sm tracking-widest uppercase text-outline">Vertragsurkunde • Seite 3</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">
+                § 4 Gerichtsstand und anwendbares Recht
+              </h2>
+</div>
+<!-- Clause Segment 1 -->
+<div class="p-space-sm rounded-lg hover:bg-surface-container-low transition-all">
+<p>
+<strong>§ 4.1 Rechtswahl.</strong> Dieser Vertrag und sämtliche sich daraus ergebenden Rechte und Pflichten unterliegen ausschließlich dem materiellen Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts (CISG).
+              </p>
+</div>
+<!-- Clause Segment 2 (Interactive Active Highlight Target) -->
+<div class="p-space-md rounded-xl bg-amber-100/70 shadow-sm cursor-pointer transition-all" id="clause-de-42">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm font-bold text-amber-900 uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">touch_app</span> Segment 4.2 [Selected]
+                </span>
+<span class="font-label-sm text-label-sm text-amber-800">Confidence: 99.8%</span>
+</div>
+<p class="font-medium text-amber-950">
+<strong>§ 4.2 Schiedsgerichtsvereinbarung.</strong> Alle Streitigkeiten, die sich aus oder im Zusammenhang mit dem vorliegenden Vertrag ergeben, werden nach der Schiedsgerichtsordnung der Internationalen Handelskammer (ICC) von drei Schiedsrichtern endgültig entschieden.
+              </p>
+</div>
+<!-- Clause Segment 3 -->
+<div class="p-space-sm rounded-lg hover:bg-surface-container-low transition-all">
+<p>
+<strong>§ 4.3 Höhere Gewalt und Haftung.</strong> Keine Partei haftet für Verzögerungen oder Nichterfüllung infolge höherer Gewalt, behördlicher Anordnungen oder sonstiger unvorhersehbarer Ereignisse. Die Haftungsbeschränkung nach § 9 bleibt hiervon unberührt.
+              </p>
+</div>
+<!-- Clause Segment 4 -->
+<div class="p-space-sm rounded-lg hover:bg-surface-container-low transition-all">
+<p>
+<strong>§ 4.4 Gerichtsstand.</strong> Soweit kein Schiedsverfahren greift, ist ausschließlicher Gerichtsstand Frankfurt am Main.
+              </p>
+</div>
+<!-- Page Footer Stamp -->
+<div class="mt-auto pt-space-lg flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Arbitration Ref: DE-2026-ICC-8491</span>
+<span>Blatt 3 / 22</span>
+</div>
+</div>
+</div>
+<!-- Right Pane: English Translated Document Canvas -->
+<div class="flex flex-col bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden relative">
+<!-- Pane Header -->
+<div class="bg-primary-container px-space-md py-space-sm flex items-center justify-between text-on-primary">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-full bg-tertiary-fixed"></span>
+<span class="font-label-md text-label-md font-semibold text-on-primary">Translated • English (US Legal)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-primary-container">Preserved Geometry</span>
+</div>
+<!-- Document Page Content Canvas -->
+<div class="p-space-xl min-h-[580px] bg-white flex flex-col gap-space-lg select-text font-body-md text-body-md text-[#1a1f36] leading-relaxed relative" id="right-doc-pane">
+<!-- Document Heading -->
+<div class="flex flex-col gap-1 pb-space-sm">
+<span class="font-label-sm text-label-sm tracking-widest uppercase text-outline">Contract Instrument • Page 3</span>
+<h2 class="font-headline-sm text-headline-sm font-bold text-on-surface">
+                Section 4 Jurisdiction and Applicable Law
+              </h2>
+</div>
+<!-- Clause Segment 1 -->
+<div class="p-space-sm rounded-lg hover:bg-surface-container-low transition-all">
+<p>
+<strong>Section 4.1 Choice of Law.</strong> This Agreement and all rights and obligations arising hereunder shall be governed exclusively by the substantive laws of the Federal Republic of Germany, excluding the UN Convention on Contracts for the International Sale of Goods (CISG).
+              </p>
+</div>
+<!-- Clause Segment 2 (Interactive Active Highlight Target) -->
+<div class="p-space-md rounded-xl bg-primary-fixed/30 shadow-sm transition-all relative" id="clause-en-42">
+<div class="flex items-center justify-between mb-1">
+<span class="font-label-sm text-label-sm font-bold text-primary uppercase tracking-wider flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span> Active Segment • Section 4.2
+                </span>
+<span class="font-label-sm text-label-sm text-primary font-medium">BBox Fit: 100%</span>
+</div>
+<p class="font-medium text-on-surface">
+<strong>Section 4.2 Arbitration Agreement.</strong> All disputes arising out of or in connection with the present contract shall be finally settled under the Rules of Arbitration of the International Chamber of Commerce (ICC) by three arbitrators.
+              </p>
+<!-- Floating Contextual Alternate Translation Tooltip -->
+<div class="mt-space-md p-space-md rounded-xl bg-surface-container-lowest shadow-md flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-primary">auto_fix_high</span> Alternate Phrasings
+                  </span>
+<span class="font-label-sm text-label-sm text-outline">Click to replace</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<button class="text-left p-1.5 rounded-lg hover:bg-surface-container font-body-sm text-body-sm text-on-surface transition-all flex items-center justify-between group">
+<span>"...shall be conclusively determined under the ICC Arbitration Rules by a tribunal of three arbitrators."</span>
+<span class="material-symbols-outlined text-[14px] text-outline opacity-0 group-hover:opacity-100">check</span>
+</button>
+<button class="text-left p-1.5 rounded-lg hover:bg-surface-container font-body-sm text-body-sm text-on-surface transition-all flex items-center justify-between group">
+<span>"...shall be definitively resolved pursuant to the International Chamber of Commerce Rules."</span>
+<span class="material-symbols-outlined text-[14px] text-outline opacity-0 group-hover:opacity-100">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Clause Segment 3 -->
+<div class="p-space-sm rounded-lg hover:bg-surface-container-low transition-all">
+<p>
+<strong>Section 4.3 Force Majeure and Liability.</strong> Neither party shall be liable for failure or delay in performance resulting from force majeure, official orders, or other unforeseen events. The limitation of liability under Section 9 shall remain unaffected.
+              </p>
+</div>
+<!-- Clause Segment 4 -->
+<div class="p-space-sm rounded-lg hover:bg-surface-container-low transition-all">
+<p>
+<strong>Section 4.4 Place of Jurisdiction.</strong> Insofar as arbitration does not apply, Frankfurt am Main shall be the exclusive venue and place of jurisdiction.
+              </p>
+</div>
+<!-- Page Footer Stamp -->
+<div class="mt-auto pt-space-lg flex items-center justify-between text-outline font-label-sm text-label-sm">
+<span>Arbitration Ref: DE-2026-ICC-8491 [EN_US]</span>
+<span>Page 3 / 22</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Segment Quick Inspection Banner -->
+<div class="bg-surface-container px-space-lg py-space-md rounded-2xl flex items-center justify-between flex-wrap gap-space-sm shadow-sm">
+<div class="flex items-center gap-space-md">
+<div class="w-8 h-8 rounded-lg bg-surface-container-highest flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[18px]">spellcheck</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface">
+<strong>Active Inspection:</strong> Sentence 4.2.1 is synchronized across dual viewports. Shift+Click any segment to edit source or target token.
+          </span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-1.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold transition-all">
+            Accept Segment
+          </button>
+<button class="px-space-md py-1.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-semibold transition-all">
+            Custom Edit
+          </button>
+</div>
+</div>
+</div>
+<!-- RIGHT COLUMN: Terminology Verification & QA Metrics & Export (col-span-3) -->
+<div class="xl:col-span-3 flex flex-col gap-space-lg">
+<!-- QA Health Score Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Translation QA Metric</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-bold">Passed</span>
+</div>
+<div class="flex items-end justify-between">
+<div>
+<div class="font-headline-lg text-headline-lg font-bold text-on-surface">99.4%</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Syntactic &amp; Legal Accuracy</span>
+</div>
+<div class="text-right">
+<div class="font-title-sm text-title-sm font-bold text-tertiary-container">0 Collisions</div>
+<span class="font-label-sm text-label-sm text-outline">Layout Box Overflow</span>
+</div>
+</div>
+<!-- Progress Metrics -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Glossary Compliance</span>
+<span class="font-semibold text-on-surface">100%</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-tertiary-container h-full w-full rounded-full"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant mt-1">
+<span>Font Metrics &amp; Kerning Match</span>
+<span class="font-semibold text-on-surface">98.9%</span>
+</div>
+<div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden">
+<div class="bg-primary-container h-full w-[98.9%] rounded-full"></div>
+</div>
+</div>
+</div>
+<!-- Terminology Verification Table -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Glossary Validation</span>
+<span class="font-label-sm text-label-sm text-primary font-medium cursor-pointer hover:underline">+ Add Term</span>
+</div>
+<div class="flex flex-col gap-2">
+<!-- Term 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Gerichtsstand</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-tertiary-container font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Verified
+              </span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_forward</span>
+<span>Place of Jurisdiction</span>
+</div>
+</div>
+<!-- Term 2 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Haftungsbeschränkung</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-tertiary-container font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Verified
+              </span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_forward</span>
+<span>Limitation of Liability</span>
+</div>
+</div>
+<!-- Term 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Höhere Gewalt</span>
+<span class="inline-flex items-center gap-1 font-label-sm text-label-sm text-tertiary-container font-semibold">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Verified
+              </span>
+</div>
+<div class="flex items-center gap-1 text-on-surface-variant font-body-sm text-body-sm">
+<span class="material-symbols-outlined text-[14px] text-outline">arrow_forward</span>
+<span>Force Majeure</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Export Options Matrix -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<span class="font-section-header text-section-header text-outline uppercase tracking-wider">Export &amp; Artifact Formats</span>
+<div class="flex flex-col gap-2">
+<!-- Option 1 -->
+<label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<div class="flex items-center gap-space-sm">
+<input checked="" class="accent-primary w-4 h-4" name="export-format" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Translated PDF Only</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Clean English • 1:1 Layout</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">picture_as_pdf</span>
+</label>
+<!-- Option 2 -->
+<label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<div class="flex items-center gap-space-sm">
+<input class="accent-primary w-4 h-4" name="export-format" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Dual-Column Bilingual PDF</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Side-by-side legal audit</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">view_column</span>
+</label>
+<!-- Option 3 -->
+<label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<div class="flex items-center gap-space-sm">
+<input class="accent-primary w-4 h-4" name="export-format" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Bilingual DOCX</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">With tracked changes</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">description</span>
+</label>
+<!-- Option 4 -->
+<label class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container cursor-pointer transition-all">
+<div class="flex items-center gap-space-sm">
+<input class="accent-primary w-4 h-4" name="export-format" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">JSON Translation Memory</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">TMX format for enterprise CAT</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">code</span>
+</label>
+</div>
+<button class="w-full mt-1 flex items-center justify-center gap-space-xs h-10 px-space-md rounded-xl bg-primary hover:bg-secondary text-on-primary font-label-md text-label-md font-semibold shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px]">file_download</span>
+<span>Generate Selected Export</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Bottom Telemetry & Trust Bar -->
+<div class="flex items-center justify-between px-space-xl py-space-md bg-surface-container-lowest rounded-2xl shadow-sm text-on-surface-variant font-label-sm text-label-sm flex-wrap gap-space-md">
+<div class="flex items-center gap-space-lg flex-wrap">
+<span class="flex items-center gap-1.5 font-semibold text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-tertiary-container">memory</span>
+        Local WASM AI Engine Active
+      </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-outline">cloud_off</span>
+        0 B Egress Network Traffic
+      </span>
+<span class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">policy</span>
+        GDPR Sovereign Translation Enclave
+      </span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="text-outline">WASM Heap: 312 MB / 2048 MB</span>
+<span class="text-outline">•</span>
+<span class="text-tertiary-container font-semibold">Verification SHA-256 Validated</span>
+</div>
+</div>
+</div>
+<script>
+  (function initDualPaneStudio() {
+    // Interactivity: Swap languages trigger
+    const swapBtn = document.getElementById('btn-swap-lang');
+    if (swapBtn) {
+      swapBtn.addEventListener('click', () => {
+        swapBtn.classList.add('rotate-180');
+        setTimeout(() => swapBtn.classList.remove('rotate-180'), 300);
+      });
+    }
+
+    // Interactive segment linking click simulation
+    const deClause = document.getElementById('clause-de-42');
+    const enClause = document.getElementById('clause-en-42');
+
+    if (deClause && enClause) {
+      deClause.addEventListener('click', () => {
+        enClause.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        enClause.classList.add('scale-[1.01]');
+        setTimeout(() => enClause.classList.remove('scale-[1.01]'), 200);
+      });
+    }
+  })();
+</script></main></div></body></html>

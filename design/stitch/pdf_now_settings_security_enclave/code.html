@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full">
+<!-- Top Ambient Banner / Header Row -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg mb-space-2xl">
+<div class="flex flex-col gap-space-2xs">
+<div class="flex items-center gap-space-sm">
+<span class="font-section-header text-section-header uppercase tracking-wider text-primary font-bold">PDF NOW STUDIO / WORKSPACE CONFIG</span>
+<span class="px-space-xs py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">v3.4.2 Native</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Settings &amp; System Preferences</h1>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-2xl">
+        Configure client-side WebAssembly engine, zero-knowledge encryption keys, cloud storage sync, and workspace telemetry.
+      </p>
+</div>
+<!-- Actions & Live Telemetry Badge -->
+<div class="flex flex-col sm:flex-row items-start sm:items-center gap-space-md">
+<div class="flex items-center gap-space-xs px-space-md py-space-xs rounded-xl bg-surface-container text-tertiary font-label-md text-label-md shadow-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span>
+</span>
+<span class="text-on-surface font-medium">Engine: <span class="font-semibold text-primary">WASM Native</span></span>
+<span class="text-outline-variant">•</span>
+<span class="text-on-surface-variant">0 B Egress</span>
+<span class="text-outline-variant">•</span>
+<span class="text-tertiary font-semibold flex items-center gap-0.5"><span class="material-symbols-outlined text-[15px]">verified_user</span>Enclave Active</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-space-sm rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-colors" type="button">
+          Reset to Safe Defaults
+        </button>
+<button class="px-space-lg py-space-sm rounded-xl bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md shadow-sm flex items-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save Changes</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Settings Horizontal Navigation Rail / Bento Selector -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-space-xs mb-space-xl scrollbar-none">
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">account_circle</span>
+<span>Account &amp; Profile</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl bg-primary-container text-on-primary font-label-md text-label-md whitespace-nowrap shadow-sm" type="button">
+<span class="material-symbols-outlined text-[18px]">security</span>
+<span>Security &amp; Zero-Knowledge Enclave</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary-fixed"></span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">memory</span>
+<span>WebAssembly &amp; Hardware</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+<span>Cloud Drive Connections</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span>Audit Logs &amp; Signatures</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container font-label-md text-label-md whitespace-nowrap transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">tune</span>
+<span>Export &amp; Defaults</span>
+</button>
+</div>
+<!-- Main Bento Grid Layout for Settings Workspaces -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-xl">
+<!-- Column 1 & 2: Primary Enclave & Hardware Panels (8 Cols) -->
+<div class="xl:col-span-8 flex flex-col gap-space-xl">
+<!-- SECTION 1: Zero-Knowledge Encryption & Enclave Security -->
+<section class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">enhanced_encryption</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Zero-Knowledge Encryption &amp; Enclave Security</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Client-side cryptographic operations protected by WebCrypto API</span>
+</div>
+</div>
+<span class="self-start sm:self-auto px-space-sm py-0.5 rounded-lg bg-surface-container-low text-tertiary font-label-sm text-label-sm font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+            Level 4 FIPS Compliant
+          </span>
+</div>
+<!-- Master Key Card -->
+<div class="bg-surface-container-low rounded-xl p-space-lg flex flex-col gap-space-md">
+<div class="flex flex-col md:flex-row md:items-center justify-between gap-space-sm">
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Hardware-Sealed WebCrypto Key (AES-256-GCM)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Key material generated in non-exportable browser enclave memory.</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-md py-space-xs rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">sync</span>
+<span>Regenerate Vault Key</span>
+</button>
+</div>
+</div>
+<!-- Key Fingerprint Box -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]">fingerprint</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Public Key Fingerprint (SHA-256)</span>
+<span class="font-title-sm text-title-sm text-on-surface truncate font-mono">e48f:99c2:b10a:8471:43d9:fa11:09cc:74e2:115d:92bb</span>
+</div>
+</div>
+<button class="p-space-xs rounded-lg hover:bg-surface-container text-on-surface-variant transition-colors" title="Copy Key Fingerprint" type="button">
+<span class="material-symbols-outlined text-[18px]">content_copy</span>
+</button>
+</div>
+</div>
+<!-- Toggles Section: Air-Gapped Local Mode & Ephemeral Purge -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md">
+<!-- Air-Gapped Toggle -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col gap-0.5">
+<span class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+                  Air-Gapped Local Mode
+                  <span class="material-symbols-outlined text-[16px] text-tertiary" title="Zero network packets sent from browser sandbox">verified</span>
+</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Strict Zero-Network Execution. Block 100% of outgoing fetch/XHR inside thread sandbox.</span>
+</div>
+<!-- Custom Toggle -->
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-medium">Status: Strict offline isolation enforced</span>
+</div>
+<!-- Ephemeral Memory Purge -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-md">
+<div class="flex items-start justify-between gap-space-sm">
+<div class="flex flex-col gap-0.5">
+<span class="font-title-sm text-title-sm text-on-surface">Ephemeral Memory Purge</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Scrub WebAssembly heap and decrypted canvas buffers automatically on tab close or after 15m idle.</span>
+</div>
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-medium">Timer: 15 Minutes Idle Watchdog</span>
+</div>
+</div>
+<!-- Document Sanitization Rules -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-bold">Automated Document Sanitization Defaults</span>
+<div class="space-y-space-xs">
+<label class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">no_photography</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Automatically scrub GPS, camera EXIF, and device metadata</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Removes geolocation coordinate tags and hardware identifiers upon PDF load</span>
+</div>
+</div>
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary-container cursor-pointer" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">layers_clear</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Strip hidden revision history, unreferenced streams &amp; orphaned objects</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Prevents recovery of deleted pages, old layers, or hidden incremental save edits</span>
+</div>
+</div>
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary-container cursor-pointer" type="checkbox"/>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded-xl hover:bg-surface-container-low cursor-pointer transition-colors">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">text_fields</span>
+<div class="flex flex-col">
+<span class="font-body-md text-body-md text-on-surface font-medium">Convert embedded fonts to vector outlines on export</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Eliminates proprietary font payload vulnerabilities and ensures static vector fidelity</span>
+</div>
+</div>
+<input class="w-4 h-4 rounded text-primary accent-primary-container cursor-pointer" type="checkbox"/>
+</label>
+</div>
+</div>
+</section>
+<!-- SECTION 2: Client-Side Processing & Engine Performance -->
+<section class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">bolt</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Client-Side Processing &amp; Engine Performance</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Multi-threaded WebAssembly &amp; WebGPU rendering core parameters</span>
+</div>
+</div>
+<span class="self-start sm:self-auto px-space-sm py-0.5 rounded-lg bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">
+            v8 Isolate / WASM-SIMD
+          </span>
+</div>
+<!-- Threading Concurrency Grid -->
+<div class="flex flex-col gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface">WASM Multithreading &amp; Worker Allocation</span>
+<div class="grid grid-cols-1 sm:grid-cols-4 gap-space-sm">
+<button class="p-space-md rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container text-left flex flex-col gap-1 transition-colors" type="button">
+<span class="font-title-sm text-title-sm">Single Thread</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Legacy / Low spec</span>
+</button>
+<button class="p-space-md rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container text-left flex flex-col gap-1 transition-colors" type="button">
+<span class="font-title-sm text-title-sm">4-Thread</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Standard laptop</span>
+</button>
+<button class="p-space-md rounded-xl bg-primary-container text-on-primary text-left flex flex-col gap-1 shadow-sm" type="button">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm font-semibold">8-Thread Parallel</span>
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-primary-container">Recommended</span>
+</button>
+<button class="p-space-md rounded-xl bg-surface-container-low text-on-surface hover:bg-surface-container text-left flex flex-col gap-1 transition-colors" type="button">
+<span class="font-title-sm text-title-sm">Max Concurrency</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">16 Cores detected</span>
+</button>
+</div>
+</div>
+<!-- Memory Allocation & Local OCR Engine Dual Columns -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
+<!-- Maximum Sandbox Cache -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-title-sm text-title-sm text-on-surface">Maximum Sandbox Cache</label>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Heap threshold before offloading buffers to OPFS virtual disk</span>
+<div class="grid grid-cols-4 gap-space-xs mt-space-xs">
+<div class="py-space-xs rounded-lg bg-surface-container-low text-center font-label-md text-label-md text-on-surface hover:bg-surface-container cursor-pointer transition-colors">512 MB</div>
+<div class="py-space-xs rounded-lg bg-surface-container-low text-center font-label-md text-label-md text-on-surface hover:bg-surface-container cursor-pointer transition-colors">1 GB</div>
+<div class="py-space-xs rounded-lg bg-primary-container text-center font-label-md text-label-md text-on-primary font-semibold shadow-sm">2 GB</div>
+<div class="py-space-xs rounded-lg bg-surface-container-low text-center font-label-md text-label-md text-on-surface hover:bg-surface-container cursor-pointer transition-colors">4 GB</div>
+</div>
+</div>
+<!-- Local OCR Engine -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-title-sm text-title-sm text-on-surface">On-Device OCR &amp; Tesseract Pack</label>
+<span class="font-body-sm text-body-sm text-on-surface-variant">84 MB localized neural weights stored in browser storage</span>
+<div class="flex items-center justify-between p-space-sm rounded-xl bg-surface-container-low mt-space-xs">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[20px]">translate</span>
+<span class="font-title-sm text-title-sm text-on-surface">100+ Languages Offline Pack</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-lowest font-label-sm text-label-sm text-tertiary font-bold">READY</span>
+</div>
+</div>
+</div>
+<!-- WebGPU Diagnostic Banner -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-primary text-[26px]">precision_manufacturing</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">WebGPU Hardware Acceleration</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Apple M-Series Metal Pipeline • WebGPU Compute Shader Active</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Shader FPS: 120Hz</span>
+<label class="relative inline-flex items-center cursor-pointer select-none">
+<input checked="" class="sr-only peer" type="checkbox"/>
+<div class="w-11 h-6 bg-surface-container-highest peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-primary-container"></div>
+</label>
+</div>
+</div>
+</section>
+<!-- SECTION 3: Cryptographic eSign & Legal Profile -->
+<section class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">draw</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Cryptographic eSign &amp; Legal Profile</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Configure eIDAS and ESIGN Act compliant digital signature certificates</span>
+</div>
+</div>
+<span class="px-space-sm py-0.5 rounded-lg bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">eIDAS Art 26 Validated</span>
+</div>
+<!-- Identity Inputs -->
+<div class="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Default Signer Legal Name</label>
+<input class="h-10 px-space-md rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-1 focus:ring-primary shadow-sm" type="text" value="Elena Vance"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Legal Entity / Organization</label>
+<input class="h-10 px-space-md rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-1 focus:ring-primary shadow-sm" type="text" value="Apex Capital UK Ltd"/>
+</div>
+<div class="flex flex-col gap-space-xs">
+<label class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-wider">Corporate Title</label>
+<input class="h-10 px-space-md rounded-xl bg-surface-container-low text-on-surface font-body-md text-body-md outline-none focus:ring-1 focus:ring-primary shadow-sm" type="text" value="Chief Investment Officer"/>
+</div>
+</div>
+<!-- Signature Card Preview & Certificate Actions -->
+<div class="grid grid-cols-1 md:grid-cols-12 gap-space-md items-center">
+<div class="md:col-span-8 p-space-lg rounded-xl bg-surface-container-low flex flex-col justify-between gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface">Verified Stored Signature &amp; Stamp</span>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">verified</span> Encrypted in Secure Enclave
+              </span>
+</div>
+<!-- Simulated Crisp SVG Vector Signature -->
+<div class="h-28 w-full bg-surface-container-lowest rounded-xl flex items-center justify-center p-space-md relative overflow-hidden">
+<svg class="w-full h-full text-primary" fill="none" viewbox="0 0 400 90" xmlns="http://www.w3.org/2000/svg">
+<path d="M20 55C40 25 55 15 70 35C85 55 90 75 110 50C130 25 150 15 170 30C190 45 185 70 210 55C235 40 260 20 280 40C295 55 310 65 330 45C345 30 365 25 385 40" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"></path>
+<path d="M45 68C110 72 240 70 370 65" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"></path>
+</svg>
+<div class="absolute bottom-2 right-3 font-label-sm text-label-sm text-on-surface-variant font-mono">ID: SEC-SIGN-991A</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="px-space-md py-space-xs rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-colors" type="button">Re-draw</button>
+<button class="px-space-md py-space-xs rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md flex items-center gap-1 transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">upload</span>
+                Upload Certificate (.p12 / .pfx)
+              </button>
+</div>
+</div>
+<!-- Timestamp Server URL Configuration -->
+<div class="md:col-span-4 flex flex-col gap-space-xs p-space-lg rounded-xl bg-surface-container-low h-full justify-between">
+<div class="flex flex-col gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">RFC 3161 Qualified TSA</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Hardware Timestamp Authority endpoint for non-repudiation</span>
+<div class="mt-space-xs">
+<input class="w-full h-10 px-space-md rounded-xl bg-surface-container-lowest text-on-surface font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" type="text" value="https://timestamp.sectigo.com"/>
+</div>
+</div>
+<div class="flex items-center gap-space-xs text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>TSA Certificate Validated</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+<!-- Column 3: Connected Storages & System Actions (4 Cols) -->
+<div class="xl:col-span-4 flex flex-col gap-space-xl">
+<!-- SECTION 4: Connected Storage & Providers -->
+<section class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">cloud</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-on-surface">Storage Connectors</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Zero-knowledge mapped sync</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-space-md">
+<!-- Google Drive Card -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">add_to_drive</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Google Drive Workspace</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">alexandra@apexstudio.io</span>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">Active</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-space-2xs">
+<span>14.8 GB Synced (E2EE Vault)</span>
+<button class="text-primary hover:underline font-semibold" type="button">Config</button>
+</div>
+</div>
+<!-- OneDrive 365 Card -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm">
+<span class="material-symbols-outlined text-[20px] text-secondary">cloud_done</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">OneDrive 365 Enterprise</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Connected • Tenant Apex-UK</span>
+</div>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Standby</span>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-space-2xs">
+<span>Auto-save mirror disabled</span>
+<button class="text-primary hover:underline font-semibold" type="button">Enable</button>
+</div>
+</div>
+<!-- Dropbox Card (Disconnected) -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-8 rounded-lg bg-surface-container-lowest flex items-center justify-center shadow-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">folder_shared</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Dropbox Professional</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Not connected</span>
+</div>
+</div>
+</div>
+<button class="w-full mt-space-2xs py-space-xs rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md flex items-center justify-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[16px]">key</span>
+<span>Authorize via OAuth 2.0 PKCE</span>
+</button>
+</div>
+<!-- AWS S3 / BYO Bucket -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface flex items-center gap-1">
+                S3 / BYO Bucket (Enterprise)
+              </span>
+<span class="font-label-sm text-label-sm bg-surface-container-high text-primary px-1.5 py-0.5 rounded font-semibold">KMS</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">ARN: aws:kms:eu-west-1:apex-vault-01</span>
+</div>
+</div>
+</section>
+<!-- SECTION 5: Danger Zone & Local Data Wipe -->
+<section class="bg-surface-container-lowest rounded-xl p-space-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-error-container/40 flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[22px]">warning</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-headline-sm text-headline-sm text-error">Danger Zone &amp; Local Wipe</h2>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Irreversible browser storage destruction</span>
+</div>
+</div>
+<div class="flex flex-col gap-space-md">
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Purge Local Origin Private File System</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Removes all local SQLite metadata, WASM compiled pipelines, and 2.4 GB offline cached buffers.</span>
+<button class="mt-space-xs w-full py-space-sm rounded-xl bg-surface-container text-error hover:bg-error-container hover:text-on-error-container font-label-md text-label-md flex items-center justify-center gap-space-xs transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">delete_forever</span>
+<span>Clear 2.4 GB Local Cache</span>
+</button>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Revoke All Active Enclave Sessions</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Immediately destroys runtime WebCrypto keys and forces session de-authorization across all devices.</span>
+<button class="mt-space-xs w-full py-space-sm rounded-xl bg-error text-on-error hover:opacity-90 font-label-md text-label-md flex items-center justify-center gap-space-xs shadow-sm transition-opacity" type="button">
+<span class="material-symbols-outlined text-[18px]">lock_reset</span>
+<span>Revoke Enclave Vault Sessions</span>
+</button>
+</div>
+</div>
+</section>
+<!-- System Diagnostic Telemetry Card -->
+<div class="p-space-lg rounded-xl bg-surface-container-low flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-bold">Node Telemetry</span>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">STABLE</span>
+</div>
+<div class="space-y-space-2xs font-mono font-body-sm text-body-sm text-on-surface-variant">
+<div class="flex justify-between"><span>Crypto Engine:</span><span class="text-on-surface">WebCrypto / GCM</span></div>
+<div class="flex justify-between"><span>Sandbox Isolation:</span><span class="text-on-surface">Strict Same-Origin</span></div>
+<div class="flex justify-between"><span>Memory Leak Protect:</span><span class="text-on-surface">Active (GC cycle 30s)</span></div>
+<div class="flex justify-between"><span>Local Storage:</span><span class="text-on-surface">OPFS Native High-Speed</span></div>
+</div>
+</div>
+</div>
+</div>
+</div></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>
