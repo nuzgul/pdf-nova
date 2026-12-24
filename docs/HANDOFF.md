@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-24: Protect PDF also locks Word, Excel and PowerPoint — LIVE (`5ab3e26`, tag `deploy-20261224-164549`), rollback image `pdf-nova-app:before-office-protect-20261224-164549`
+## ▶ 2026-12-24: Protect PDF also locks Word, Excel and PowerPoint — LIVE (`beb81c7`, tag `deploy-20261224-175149`), rollback image `pdf-nova-app:before-office-result-link-20261224-175149`
 
 Owner: "protege tool iwth password make also lock excel and word not just pdf and make it quick and deploy u have full permission".
 - **`/protect-pdf` accepts .docx, .xlsx, .pptx (and .docm/.xlsm/.pptm)**: password to open, encrypted in the browser with
@@ -15,8 +15,10 @@ Owner: "protege tool iwth password make also lock excel and word not just pdf an
   `security.spec` "also locks a Word file". PowerPoint and LibreOffice not opened by hand (same container and code path).
 - **Deploy gate:** `npm audit` failed on two advisories in existing packages, so `npm update` moved better-auth 1.7.7 →
   1.7.32 and vite 8.3.5 → 8.4.6 (lock file only). Unit 2080 passed; e2e account, admin, billing-ui, billing-webhook,
-  security pass (two account tests failed once under load and pass alone). Known rough edge: the result card still
-  shows "Use this file in another tool" for an Office file, which the PDF tools cannot open.
+  security pass (two account tests failed once under load and pass alone).
+- Second deploy the same day (`beb81c7`, owner: "Hide it and deploy"): `ResultCard` has `reusable` (default true);
+  Protect passes `false` for an Office result, so there is no "Use this file in another tool" link and no session-file
+  entry (PDF tools cannot open a locked Word file). Checked live: link absent for .docx, present for .pdf.
 - i18n trap: inserting or appending an item to a registry list (`faqs`) makes `npm run i18n:extract` blank every
   translation of that list in all locales, and it also rewrites unrelated generated files with pending changes
   (invoice, resume, create, editor, admin-*): restore the old values from git and commit only your own files.
