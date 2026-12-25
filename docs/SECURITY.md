@@ -122,6 +122,9 @@ object; support attachments without IDOR; secrets only in the server `.env`, non
 - **Connection exhaustion (2026-12-25, server-wide):** at most 40 simultaneous web connections per IPv4 address or IPv6 /64
   (`/etc/hostfw.nft`), TLS handshake limited to 10–20 s and `MaxRequestWorkers 300`
   (`/etc/apache2/conf-available/conn-protect.conf`). Cause, tests and undo: `docs/HANDOFF.md` 2026-12-25.
+- **Automatic scanner bans (2026-12-25, server-wide):** fail2ban jail `web-probes` bans an address from ports 80/443 for 24 h
+  (longer each time, 30 days at most) after 3 requests in a day for secret files (`.env`, `.git`, cloud keys, PHPUnit).
+  Unban: `sudo fail2ban-client set web-probes unbanip <ip>`.
 - Support data retention (audit M3): see docs/SUPPORT_TICKETS.md "Retention and erasure".
 - `/api/health` reads the accounts database; when it fails the answer is 503 `status: "error"` (`database`
   field), which the watchdog reports.

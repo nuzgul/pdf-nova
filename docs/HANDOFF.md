@@ -12,13 +12,23 @@ Owner: "check serveur is not working", then "Block and harden" and "do whatever 
   half-finished handshake cut at 10 s, silent connection at ~42 s without using a slot; all sites 200. IPv6 limit not tested.
 - **Look / undo:** `sudo nft list table inet hostfw` (counters). Backup `/root/conn-protect-before-20261225-000148`:
   copy `hostfw.nft` back to `/etc/` + `nft -f /etc/hostfw.nft`; `a2disconf conn-protect` + `systemctl reload apache2`.
-- **Seen, not changed:** a crawler on `222.141.5.x` (China, "Chrome 99") opens one page every ~2.5 min and inflates
+- **Not the cause, blocked in the second round:** a crawler on `222.141.5.x` (China, "Chrome 99") opens one page every ~2.5 min and inflates
   Admin → Visitors.
 - **`malliq-notifier.service` (another project) fixed the same day:** Google answers 403 to Firestore over IPv6 from this VPS;
   drop-in `/etc/systemd/system/malliq-notifier.service.d/ipv4.conf` makes it use IPv4 first. The watchdog now also emails when that service
   stops or crash-loops (`check_malliq`, `docs/ALERTS.md`; dry-run tested for healthy, crash loop, stopped and recovered;
   previous script `/root/pdf-nova-watchdog.sh.bak-malliq-20261225-002012`).
-**Next:** nothing required.
+- **Second round (owner: "add whatever u think is best for preventing it from crushing again"):** outage window from the logs =
+  23:22–23:55 UTC. Also found: on 2026-12-12 00:12 UTC the kernel ran out of memory and killed the PDF app
+  (24 min after a deploy started, so probably during its build); `dockerd` had
+  grown to 946 MB in 82 days. Added: `/etc/docker/daemon.json` `live-restore` (Docker can restart without stopping the
+  containers) + Docker restarted (946 → 99 MB, available memory 1.4 → 2.3 GB, ~1.5 s of 503); fail2ban jail
+  `web-probes` (`docs/SECURITY.md`; replayed on 2 weeks of logs: 197 scanners, none of the 12 busiest legitimate);
+  Apache `Timeout 60` (was 300); `Restart=on-failure` for apache2 and php8.2-fpm; watchdog checks for memory and
+  web server capacity (`docs/ALERTS.md`); crawler `222.141.5.0/24` blocked in `/etc/hostfw.nft` (470 of the 691 rows of the
+  7-day visitor log were from China, all recent ones from it). Backup `/root/harden-before-20261225-002747`.
+**Next:** nothing required. Owner option: a free outside uptime monitor on `https://pdf-nova.com/api/health` (the watchdog
+runs on the same server, so it cannot mail when the whole VPS is down).
 
 ## ▶ 2026-12-24: Protect PDF also locks Word, Excel and PowerPoint — LIVE (`beb81c7`, tag `deploy-20261224-175149`), rollback image `pdf-nova-app:before-office-result-link-20261224-175149`
 

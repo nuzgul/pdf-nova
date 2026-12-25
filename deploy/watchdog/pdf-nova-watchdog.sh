@@ -1,7 +1,7 @@
 #!/bin/bash
 # PDF NOVA watchdog (docs/ALERTS.md). Runs every 5 minutes from pdf-nova-watchdog.timer, as root, on the VPS.
-# Checks the live site, the app container, the conversion server, disk space, backups, tool failure spikes and the
-# MALLIQ notifier (another project on the same server),
+# Checks the live site, the app container, the conversion server, disk space, memory, web server capacity, backups,
+# tool failure spikes and the MALLIQ notifier (another project on the same server),
 # and emails the owner when a check starts failing (after 2 failed runs in a row), every 24 h while it keeps
 # failing, and once when it is fixed. Mail goes through the site's own SMTP account (SMTP_* in the app's .env);
 # the recipient is ALERT_EMAIL, else ADMIN_BOOTSTRAP_EMAIL, from that .env.
@@ -18,6 +18,8 @@ GOTENBERG_CONTAINER=${GOTENBERG_CONTAINER:-pdf-nova-gotenberg-1}
 MALLIQ_SERVICE=${MALLIQ_SERVICE:-malliq-notifier.service}
 DISK_PATH=${DISK_PATH:-/}
 DISK_MAX_PERCENT=${DISK_MAX_PERCENT:-85}
+MEMORY_MIN_PERCENT=${MEMORY_MIN_PERCENT:-10}
+WEB_MAX_BUSY=${WEB_MAX_BUSY:-200} # of the 300 slots in /etc/apache2/conf-available/conn-protect.conf
 BACKUP_MAX_DAYS=${BACKUP_MAX_DAYS:-8}
 DAILY_BACKUP_MAX_DAYS=${DAILY_BACKUP_MAX_DAYS:-2}
 DRY_RUN=${DRY_RUN:-0}
@@ -64,6 +66,26 @@ check_disk() {
   used=$(df -P "$DISK_PATH" | awk 'NR == 2 { gsub("%", "", $5); print $5 }')
   [ "${used:-0}" -lt "$DISK_MAX_PERCENT" ] && return 0
   echo "Disk $DISK_PATH is ${used}% full (alert at ${DISK_MAX_PERCENT}%)"
+  return 1
+}
+
+# The kernel killed the app on 2026-12-12 when memory ran out: warn before that.
+check_memory() {
+  local free
+  free=$(awk '/^MemTotal/ { t = $2 } /^MemAvailable/ { a = $2 } END { printf "%d", a * 100 / t }' /proc/meminfo)
+  [ "$free" -ge "$MEMORY_MIN_PERCENT" ] && return 0
+  echo "Only $free% of the server memory is free (alert under $MEMORY_MIN_PERCENT%). Biggest: $(ps -eo rss,comm --sort=-rss | awk 'NR > 1 && NR < 5 { printf "%s%s %d MB", (NR > 2 ? ", " : ""), $2, $1 / 1024 }')"
+  return 1
+}
+
+# One client held nearly every Apache slot on 2026-12-24 and all sites timed out.
+check_web() {
+  local busy top
+  busy=$(curl -fsS --max-time 10 'http://127.0.0.1/server-status?auto' 2>/dev/null | awk '/^BusyWorkers/ { print $2 }' | tr -d '\r')
+  [ -n "$busy" ] || return 0 # a dead web server is reported by the site check
+  [ "$busy" -lt "$WEB_MAX_BUSY" ] && return 0
+  top=$(ss -Htn state established '( sport = :80 or sport = :443 )' | awk '{ sub(/:[0-9]+$/, "", $4); print $4 }' | sort | uniq -c | sort -rn | awk 'NR == 1 { print $2 " with " $1 " connections" }')
+  echo "The web server is nearly full: $busy busy slots (alert at $WEB_MAX_BUSY). Busiest client: ${top:-unknown}"
   return 1
 }
 
@@ -218,6 +240,8 @@ run_check site 'Website pdf-nova.com'
 run_check app 'App container'
 run_check conversion 'Conversion server'
 run_check disk 'Server disk space'
+run_check memory 'Server memory'
+run_check web 'Web server capacity'
 run_check backups 'Backups'
 run_check failures 'PDF tools'
 run_check billing 'Payments (Stripe)'

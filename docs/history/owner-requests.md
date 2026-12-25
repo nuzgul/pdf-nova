@@ -2879,3 +2879,10 @@ check serveur is not workingrking
 "do hatever u need to block cause from happening again")
 
 → Scanner IP blocked, connection limits added on the VPS (`docs/HANDOFF.md` 2026-12-25).
+
+### 2026-12-25 (server: prevent another crash)
+
+back to server add whatever u think is best for preventing it from crushing again and again visite
+https://pdf-nova.com/admin/visitors may give u clue
+
+→ Automatic scanner bans, Docker memory fix, crash restarts, memory and capacity alerts (`docs/HANDOFF.md` 2026-12-25).
