@@ -119,6 +119,9 @@ object; support attachments without IDOR; secrets only in the server `.env`, non
   Location; the server-wide default stays `body=10,minrate=500` for the other sites). Backup
   `/root/pdf-nova.com-le-ssl.conf.bak-reqtimeout-20261019-003551`; restore = copy back + `apache2ctl configtest` +
   `systemctl reload apache2`.
+- **Connection exhaustion (2026-12-25, server-wide):** at most 40 simultaneous web connections per IPv4 address or IPv6 /64
+  (`/etc/hostfw.nft`), TLS handshake limited to 10–20 s and `MaxRequestWorkers 300`
+  (`/etc/apache2/conf-available/conn-protect.conf`). Cause, tests and undo: `docs/HANDOFF.md` 2026-12-25.
 - Support data retention (audit M3): see docs/SUPPORT_TICKETS.md "Retention and erasure".
 - `/api/health` reads the accounts database; when it fails the answer is 503 `status: "error"` (`database`
   field), which the watchdog reports.

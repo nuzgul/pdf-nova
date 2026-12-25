@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-25: sites timed out (one scanner held the web server) — server hardened, no app change
+
+Owner: "check serveur is not working", then "Block and harden" and "do whatever u need to block cause from happening again".
+- **Cause (most likely):** `91.202.233.192`, probing for `.env`-type files (only 301/403/404/408 answers), held 131 idle
+  connections; Apache had 132 of 150 slots busy and logged `MaxRequestWorkers` reached at 23:14 UTC. App healthy throughout.
+- **Fix, on the shared VPS (all sites):** `/etc/hostfw.nft` blocks that IP (`blocked4`) and refuses more than 40 simultaneous
+  web connections per IPv4 address or IPv6 /64; `/etc/apache2/conf-available/conn-protect.conf` sets a TLS handshake
+  limit (10–20 s, was none) and `MaxRequestWorkers 300` (was 150). Apache reloaded.
+- **Tested:** 60 stalled connections from one PC → 40 accepted, 20 refused, other clients still served in < 0.04 s;
+  half-finished handshake cut at 10 s, silent connection at ~42 s without using a slot; all sites 200. IPv6 limit not tested.
+- **Look / undo:** `sudo nft list table inet hostfw` (counters). Backup `/root/conn-protect-before-20261225-000148`:
+  copy `hostfw.nft` back to `/etc/` + `nft -f /etc/hostfw.nft`; `a2disconf conn-protect` + `systemctl reload apache2`.
+- **Seen, not changed:** a crawler on `222.141.5.x` (China, "Chrome 99") opens one page every ~2.5 min and inflates
+  Admin → Visitors; `malliq-notifier.service` (another project) crash-loops (> 10 000 restarts, "Exceeded maximum number of
+  retries allowed").
+**Next:** nothing required.
+
 ## ▶ 2026-12-24: Protect PDF also locks Word, Excel and PowerPoint — LIVE (`beb81c7`, tag `deploy-20261224-175149`), rollback image `pdf-nova-app:before-office-result-link-20261224-175149`
 
 Owner: "protege tool iwth password make also lock excel and word not just pdf and make it quick and deploy u have full permission".

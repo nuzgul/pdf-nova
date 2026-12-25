@@ -2870,3 +2870,12 @@ protege tool iwth password make also lock excel and word not just pdf and make i
 (asked in the `lab` chat; the owner then chose "pdf-nova website")
 
 → `/protect-pdf` locks .docx / .xlsx / .pptx with a password, live `5ab3e26` (`docs/HANDOFF.md` 2026-12-24).
+
+### 2026-12-25 (server not working)
+
+check serveur is not workingrking
+
+(then: "Block and harden: block the IP, add a TLS handshake timeout and per-IP connection limit, reload Apache" and
+"do hatever u need to block cause from happening again")
+
+→ Scanner IP blocked, connection limits added on the VPS (`docs/HANDOFF.md` 2026-12-25).
