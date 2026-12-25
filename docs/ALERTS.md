@@ -31,5 +31,6 @@ Commands (on the VPS):
 Install / update: copy the script to `/usr/local/sbin/` (mode 700) and the two units to `/etc/systemd/system/`, then
 `systemctl daemon-reload && systemctl enable --now pdf-nova-watchdog.timer`.
 
-Limits: it runs on the same server, so if the whole VPS is down no mail is sent (an outside monitor such as a free
-uptime service would cover that). Thresholds are variables at the top of the script.
+Limits: it runs on the same server, so if the whole VPS is down no mail is sent. That case is covered from outside since
+2026-12-25 by UptimeRobot (free plan, Hanoon Labs Google account; dashboard.uptimerobot.com): every 5 min it checks
+`pdf-nova.com/api/health`, `hanoon-labs.com/en/`, `hanoon-labs.com/kachouri/` and `mwt-services.fr`. Thresholds are variables at the top of the script.

@@ -27,8 +27,10 @@ Owner: "check serveur is not working", then "Block and harden" and "do whatever 
   Apache `Timeout 60` (was 300); `Restart=on-failure` for apache2 and php8.2-fpm; watchdog checks for memory and
   web server capacity (`docs/ALERTS.md`); crawler `222.141.5.0/24` blocked in `/etc/hostfw.nft` (470 of the 691 rows of the
   7-day visitor log were from China, all recent ones from it). Backup `/root/harden-before-20261225-002747`.
-**Next:** nothing required. Owner option: a free outside uptime monitor on `https://pdf-nova.com/api/health` (the watchdog
-runs on the same server, so it cannot mail when the whole VPS is down).
+- **Outside monitor (owner: "create one with hanoonlabs"):** UptimeRobot, free plan, signed up with the Hanoon Labs Google
+  account; every 5 min, email alerts to that address: `pdf-nova.com/api/health`, `hanoon-labs.com/en/`,
+  `hanoon-labs.com/kachouri/`, `mwt-services.fr`. It covers what the watchdog cannot: the whole VPS being down.
+**Next:** nothing required.
 
 ## ▶ 2026-12-24: Protect PDF also locks Word, Excel and PowerPoint — LIVE (`beb81c7`, tag `deploy-20261224-175149`), rollback image `pdf-nova-app:before-office-result-link-20261224-175149`
 
