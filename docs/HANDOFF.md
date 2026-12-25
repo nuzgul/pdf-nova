@@ -32,6 +32,12 @@ Owner: "check serveur is not working", then "Block and harden" and "do whatever 
   `hanoon-labs.com/kachouri/`, `mwt-services.fr`. It covers what the watchdog cannot: the whole VPS being down.
 **Next:** nothing required.
 
+## ▶ 2026-12-25: AdSense — owner chose to wait for indexing (nothing sent)
+
+AdSense still shows "Votre compte n'a pas été approuvé" (4 rejections, no reason given); sample guides indexed 0/3 on 2026-12-24.
+Owner: "Send nothing now; keep the daily check and resubmit when 20 guides are indexed". The daily task `pdf-nova-indexing`
+(active, 11:08) reports "Ready". **Then:** ask the owner to confirm the policy checkbox before clicking "Renvoyer".
+
 ## ▶ 2026-12-24: Protect PDF also locks Word, Excel and PowerPoint — LIVE (`beb81c7`, tag `deploy-20261224-175149`), rollback image `pdf-nova-app:before-office-result-link-20261224-175149`
 
 Owner: "protege tool iwth password make also lock excel and word not just pdf and make it quick and deploy u have full permission".
