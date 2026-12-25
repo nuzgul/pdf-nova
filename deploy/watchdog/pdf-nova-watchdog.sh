@@ -1,6 +1,7 @@
 #!/bin/bash
 # PDF NOVA watchdog (docs/ALERTS.md). Runs every 5 minutes from pdf-nova-watchdog.timer, as root, on the VPS.
-# Checks the live site, the app container, the conversion server, disk space, backups and tool failure spikes,
+# Checks the live site, the app container, the conversion server, disk space, backups, tool failure spikes and the
+# MALLIQ notifier (another project on the same server),
 # and emails the owner when a check starts failing (after 2 failed runs in a row), every 24 h while it keeps
 # failing, and once when it is fixed. Mail goes through the site's own SMTP account (SMTP_* in the app's .env);
 # the recipient is ALERT_EMAIL, else ADMIN_BOOTSTRAP_EMAIL, from that .env.
@@ -14,6 +15,7 @@ BACKUP_DIR=${BACKUP_DIR:-/root/backups/pdf-nova}
 STATE_DIR=${STATE_DIR:-/var/lib/pdf-nova-watchdog}
 APP_CONTAINER=${APP_CONTAINER:-pdf-nova-app-1}
 GOTENBERG_CONTAINER=${GOTENBERG_CONTAINER:-pdf-nova-gotenberg-1}
+MALLIQ_SERVICE=${MALLIQ_SERVICE:-malliq-notifier.service}
 DISK_PATH=${DISK_PATH:-/}
 DISK_MAX_PERCENT=${DISK_MAX_PERCENT:-85}
 BACKUP_MAX_DAYS=${BACKUP_MAX_DAYS:-8}
@@ -131,6 +133,22 @@ check_billing() {
   return 1
 }
 
+# systemd restarts the notifier 5 s after a crash, so a crash loop still reads "active": what gives it away is that
+# the service is always freshly started. One normal restart fails a single run at most, and mail needs two in a row.
+check_malliq() {
+  [ "$(systemctl show "$MALLIQ_SERVICE" -p LoadState --value 2>/dev/null)" = loaded ] || return 0 # not on this server
+  local state since up
+  state=$(systemctl show "$MALLIQ_SERVICE" -p ActiveState --value)
+  since=$(date -d "$(systemctl show "$MALLIQ_SERVICE" -p ActiveEnterTimestamp --value)" +%s 2>/dev/null) || since=0
+  up=$(($(date +%s) - since))
+  [ "$state" = active ] && [ "$up" -ge 240 ] && return 0
+  if [ "$state" = active ]; then
+    state="restarting again and again ($(systemctl show "$MALLIQ_SERVICE" -p NRestarts --value) restarts, last start ${up}s ago)"
+  fi
+  echo "MALLIQ notifier is $state: partners get no notifications for shared lists. Log: journalctl -u $MALLIQ_SERVICE -n 20"
+  return 1
+}
+
 # ---------------------------------------------------------------------------------------------- mail
 
 send_mail() {
@@ -203,4 +221,5 @@ run_check disk 'Server disk space'
 run_check backups 'Backups'
 run_check failures 'PDF tools'
 run_check billing 'Payments (Stripe)'
+run_check malliq 'MALLIQ notifications'
 exit 0
