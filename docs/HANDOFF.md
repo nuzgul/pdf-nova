@@ -13,8 +13,9 @@ Owner: "check serveur is not working", then "Block and harden" and "do whatever 
 - **Look / undo:** `sudo nft list table inet hostfw` (counters). Backup `/root/conn-protect-before-20261225-000148`:
   copy `hostfw.nft` back to `/etc/` + `nft -f /etc/hostfw.nft`; `a2disconf conn-protect` + `systemctl reload apache2`.
 - **Seen, not changed:** a crawler on `222.141.5.x` (China, "Chrome 99") opens one page every ~2.5 min and inflates
-  Admin → Visitors; `malliq-notifier.service` (another project) crash-loops (> 10 000 restarts, "Exceeded maximum number of
-  retries allowed").
+  Admin → Visitors.
+- **`malliq-notifier.service` (another project) fixed the same day:** Google answers 403 to Firestore over IPv6 from this VPS;
+  drop-in `/etc/systemd/system/malliq-notifier.service.d/ipv4.conf` makes it use IPv4 first.
 **Next:** nothing required.
 
 ## ▶ 2026-12-24: Protect PDF also locks Word, Excel and PowerPoint — LIVE (`beb81c7`, tag `deploy-20261224-175149`), rollback image `pdf-nova-app:before-office-result-link-20261224-175149`
