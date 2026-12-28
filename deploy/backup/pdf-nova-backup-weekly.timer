@@ -1,8 +1,8 @@
 [Unit]
-Description=PDF NOVA weekly database backup (Sunday 02:00 Paris time)
+Description=PDF NOVA database backup, 1st and 15th (02:00 Paris time)
 
 [Timer]
-OnCalendar=Sun *-*-* 02:00:00 Europe/Paris
+OnCalendar=*-*-01,15 02:00:00 Europe/Paris
 Persistent=true
 Unit=pdf-nova-backup@weekly.service
 

@@ -4,8 +4,8 @@ Set up 2026-10-15 (owner request). Scope: PDF NOVA only (the other sites on the 
 
 | What | When | Contents | Kept on the VPS |
 | --- | --- | --- | --- |
-| Daily (since 2026-10-26, owner decision) | every day 03:15 Paris time | accounts database | newest 7 (older deleted) |
-| Weekly | Sunday 02:00 Paris time | accounts database (`auth.sqlite`: users, sign-ins, sessions, two-factor) | newest 3 (older deleted) |
+| Daily | **switched off 2026-12-28** (owner decision) | | |
+| Weekly | 1st and 15th, 02:00 Paris time (folder still `weekly`) | accounts database (`auth.sqlite`: users, sign-ins, sessions, two-factor) | newest 3 (older deleted) |
 | Monthly | last day of the month 02:30 Paris time | database + `/var/www/pdf-nova` (code **and `.env`**) + Apache vhosts / redirect conf | newest 2 (older deleted) |
 
 PDF NOVA has no uploads or themes: files are processed in the browser (or by Gotenberg in memory) and never stored.

@@ -4090,3 +4090,8 @@ Next prioritized work: reduce measured mobile LCP (2.8–3.0 s) without redesign
 comparisons and functional-tool work. Keep the Resize selection race, OCR initialization/cancellation,
 cloud cancellation and provider-output validation gaps visible in the reliability backlog. Public launch
 also needs the real canonical domain and actual provider/account decisions.
+
+## Backups: new plan (2026-12-28, owner)
+
+Database on the 1st and 15th (02:00), full monthly. The daily timer is disabled.
+Full plan for all sites: `E:\BACKUP WEBSITES\BACKUP-PLAN.md`. This replaces older schedule notes above.
