@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-30: Edit Text keeps the style while typing (Chromium fonts, real background, tight rows) — NOT DEPLOYED yet
+## ▶ 2026-12-30: Edit Text keeps the style while typing (Chromium fonts, real background, tight rows) — LIVE (`c05d6d5`, tag `deploy-20261230-123216`), rollback image `pdf-nova-app:before-edit-style-20261230-123216`
 
 Owner (a broker report and a Chromium-printed product plan; client data, never commit them): "the bg changed, and
 doesnt even add text or edit in same font family ... DONT CLAIM ITS FIXED UNTIL ITS ACTUALY IS".
@@ -14,8 +14,9 @@ doesnt even add text or edit in same font family ... DONT CLAIM ITS FIXED UNTIL 
   `growFrom`). Limit: with no room left in the row it still touches (flagged); two more digits do not fit the report's row.
 - Also: no hover tint on other lines while typing. Details and limits: `docs/EDIT_PDF_PRECISION.md` section 14 and 7.
 - Verified: 2,091 unit tests, typecheck, lint, knip, production build, 79 editor e2e (desktop) incl. the new
-  `editor-true-background.spec.ts`; the owner's two files replayed in the editor (dev build) and their downloads rendered.
-**Next:** deploy (`bash scripts/deploy.sh edit-style`) after the owner's OK.
+  `editor-true-background.spec.ts`; the owner's two files replayed in the editor and their downloads rendered. On the
+  live site after the deploy: `editor-true-background`, `editor-report-cells` and both of the owner's edits.
+**Next:** nothing required. Deployed from a clean worktree (another session's uncommitted file was in the main checkout).
 **Dev gotcha:** `npm run dev` with the default `AUTH_DB_PATH` (inside the project) reloads the page endlessly; start it
 with `AUTH_DB_PATH` and `E2E_MAIL_OUTBOX` in `%TEMP%` (and `AUTH_SECRET`, `FREE_DAILY_LIMITS=off`).
 
