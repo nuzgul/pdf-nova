@@ -12,6 +12,7 @@ import { exportEdits } from '@/lib/pdf/edit';
 import type { EmbeddedFont, TextObject } from '@/lib/pdf/editor-model';
 import { scanPage } from '@/lib/pdf/scan-page';
 import { changedPixels, inspectPdf, renderPage } from '../../../tests/support/pdf-inspect';
+import { chromiumType3 } from '../../../tests/support/type3-font';
 import { FONT_REGISTRY, libraryFontUrl } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { liftRun, normalizeObject, sourceChoices } from './lift';
@@ -225,6 +226,14 @@ const CASES: Case[] = [
     to: 'acb cab',
     make: () => ({ content: (t) => `BT /T3 20 Tf 40 200 Td (${esc(t)}) Tj ET` }),
     extra: type3,
+  },
+  {
+    // A letter the line does not hold is written with the font's own glyph for it.
+    name: 'type3-chromium',
+    from: 'abc cab',
+    to: 'abd cadb',
+    make: () => ({ content: (t) => `BT /T3 20 Tf 40 200 Td (${esc(t)}) Tj ET` }),
+    extra: async (doc) => ({ T3: chromiumType3(doc) }),
   },
   {
     name: 'rise-small',

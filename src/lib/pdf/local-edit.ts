@@ -258,6 +258,8 @@ function splitLines(lines: readonly string[], after: string): string[] | null {
 
 /** A word gap absorbs a change of width up to this share of the line's natural word gap. */
 const GAP_ABSORB = 0.5;
+/** The space (em, a word space) a longer cell leaves to the next one on its row while the row has room for it. */
+const ROOM_MARGIN = 0.25;
 /** A gap this many natural word gaps wide or more is positioned (a tab stop, a column), not a word gap. */
 const POSITIONED = 2;
 
@@ -585,12 +587,21 @@ export function localLayout(
             : begin;
     const shift = begin + width - removedEnd;
     const changes = Math.abs(shift) >= 1e-6;
-    const anchor = changes ? (shift > 0 && src.growFrom) || src.anchor || 'start' : 'start';
+    let anchor = changes ? src.anchor || 'start' : 'start';
     // How far the text before the change and the text after it move, and which of it does: nothing when the width
     // is the same. A line gives way on the side it is not aligned on: only up to the next word gap when that gap
     // can take the difference, else to the end of the line on that side.
-    const [pre, post] =
+    let [pre, post] =
       anchor === 'end' ? [-shift, 0] : anchor === 'center' ? [-shift / 2, shift / 2] : [0, shift];
+    // A longer cell of a row whose cells nearly touch: it grows where the row has room, as near to its own edge
+    // as that allows; with no room left on either side it runs over both by the same amount.
+    if (shift > 0 && src.room) {
+      const spare = o.size * ROOM_MARGIN;
+      const [lo, hi] = [shift - src.room[0] + spare, src.room[1] - spare];
+      post = Math.min(shift, Math.max(0, lo <= hi ? Math.min(hi, Math.max(lo, post)) : (lo + hi) / 2));
+      pre = post - shift;
+      anchor = !post ? 'end' : !pre ? 'start' : 'center';
+    }
     let start = c;
     let to = d;
     // A word gap takes the difference while it is at most half the line's natural word gap (its space glyph and

@@ -24,7 +24,7 @@ import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { standardFamily } from './font-resolver';
-import { unicodeFace, type PdfJsFont } from './pdf-face';
+import { programFace, unicodeFace, type PdfJsFont } from './pdf-face';
 import {
   saneMetrics,
   separateNumbers,
@@ -392,6 +392,16 @@ function siblingRef(scan: PageScan, id: string, faces: ReadonlyMap<string, strin
   };
 }
 
+/**
+ * A Type 3 font made from a variable font carries the family's default name whatever its weight or optical size:
+ * two of them are one face only when the letters they share are equally wide.
+ */
+function sameInstance(a: ReturnType<typeof glyphsOf>, b: ReturnType<typeof glyphsOf>): boolean {
+  if (!a || !b) return false;
+  const shared = Object.keys(a).filter((ch) => ch.trim() && b[ch]);
+  return shared.length >= 2 && shared.every((ch) => Math.abs(a[ch][1] - b[ch][1]) < 0.002);
+}
+
 /** The most other subsets of a typeface a text keeps for letters its own font lacks. */
 const MAX_SIBLINGS = 3;
 
@@ -414,7 +424,8 @@ function siblingFonts(scan: PageScan, id: string): string[] {
         o.baseFont.family.toLowerCase() === family &&
         (o.weight ?? 400) === (d.weight ?? 400) &&
         !!o.italic === !!d.italic &&
-        !!glyphsOf(o)
+        !!glyphsOf(o) &&
+        (d.subtype !== 'Type3' || sameInstance(glyphsOf(d), glyphsOf(o)))
       );
     })
     .slice(0, MAX_SIBLINGS);
@@ -548,7 +559,7 @@ function spacedGlyphs(scan: PageScan): SpacedGlyphs {
  * "S P A C E D" where the page shows "SPACED" with wide tracking. A space stays when the page has a space glyph
  * there or a gap between the glyphs (words placed apart). Unchanged when the glyphs do not match the text.
  */
-export function trueSpaces(it: Pick<TextItem, 'str' | 'transform' | 'width'>, rows: SpacedGlyphs): string {
+function trueSpaces(it: Pick<TextItem, 'str' | 'transform' | 'width'>, rows: SpacedGlyphs): string {
   const [a, b, c, , x0, y0] = it.transform;
   if (!it.str.includes(' ') || Math.abs(b) > 1e-6 || Math.abs(c) > 1e-6 || !(a > 0)) return it.str;
   const size = Math.abs(it.transform[3]) || 1;
@@ -688,7 +699,8 @@ function segmentOf(
             path: show.path,
             label: fontLabel,
             glyphs: glyphsOf(descriptor),
-            face: unicodeFace(font, glyphsOf(descriptor)),
+            // A Type 3 font's outlines (pdf.js has no program for it), else pdf.js's program of the font.
+            face: programFace(descriptor.program) ?? unicodeFace(font, glyphsOf(descriptor)),
             pdfjsName: pdfjsName || undefined,
           }
         : undefined,

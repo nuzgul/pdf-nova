@@ -102,10 +102,10 @@ export interface TextSource {
    */
   anchor?: LineAnchor;
   /**
-   * The edge to keep instead when an edit makes the line longer: the next cell of the row touches it on the side
-   * `anchor` would let it grow to, and there is more room on the other.
+   * A cell of a row whose cells nearly touch: the free space to the nearest text on its left and on its right
+   * (points). A longer line then grows where that room is, as near to `anchor` as it allows (local-edit.ts).
    */
-  growFrom?: 'start' | 'end';
+  room?: [number, number];
 }
 
 export type LineAnchor = 'start' | 'end' | 'center';

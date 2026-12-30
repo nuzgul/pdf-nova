@@ -70,6 +70,7 @@ import {
   type EditorObject,
   type EmbeddedFont,
   type ImageObject,
+  type RemovalTarget,
   type TextObject,
   type WhiteoutObject,
 } from '@/lib/pdf/editor-model';
@@ -83,7 +84,14 @@ import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
 import { liftRun, sourceChoices, normalizeObject as normalize, patchObject } from './lift';
 import { keptPictureReason, keptReason, type EditorMessages } from './messages';
-import { pagePictureAt, pagePictures, pageWithout, picturePixels, pictureZones } from './page-pictures';
+import {
+  pagePictureAt,
+  pagePictures,
+  pagePlate,
+  pageWithout,
+  picturePixels,
+  pictureZones,
+} from './page-pictures';
 import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
@@ -353,6 +361,57 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         : null,
     [liftedKey, without, baseSource, page],
   );
+  // Texts whose original glyphs leave the page when it is saved: under their edits the page shows what the saved
+  // file shows there, its own background without them (the plate, page-pictures.ts), not a flat colour.
+  const plateSpec = useMemo(
+    () =>
+      JSON.stringify(
+        pageObjects.flatMap((o) =>
+          o.type === 'text' && o.coverId && o.removal?.method === 'content' && o.removal.target
+            ? [[o.coverId, o.removal.target]]
+            : [],
+        ),
+      ),
+    [pageObjects],
+  );
+  const [plate, setPlate] = useState<{
+    file: Blob;
+    page: number;
+    pictures: string;
+    blob: Blob;
+    covers: string[];
+  } | null>(null);
+  useEffect(() => {
+    const spec = JSON.parse(plateSpec) as [string, RemovalTarget][];
+    if (!baseSource || !spec.length) return;
+    let cancelled = false;
+    void pagePlate(
+      baseSource,
+      page,
+      liftedKey ? liftedKey.split(',').map(Number) : [],
+      spec.map(([, target]) => target),
+    ).then((made) => {
+      if (cancelled || !made) return;
+      const covers = spec.filter((_, i) => made.removed[i]).map(([id]) => id);
+      setPlate({ file: baseSource, page, pictures: liftedKey, blob: made.blob, covers });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseSource, page, liftedKey, plateSpec]);
+  useEffect(
+    () => () => {
+      if (plate) void closePdf(plate.blob);
+    },
+    [plate],
+  );
+  // An older plate still holds for the texts it was made without, until the next one is ready.
+  const pagePlateNow = useMemo(() => {
+    if (!plate || plate.file !== baseSource || plate.page !== page || plate.pictures !== liftedKey)
+      return null;
+    const wanted = new Set((JSON.parse(plateSpec) as [string, RemovalTarget][]).map(([id]) => id));
+    return { file: plate.blob, covers: plate.covers.filter((id) => wanted.has(id)) };
+  }, [plate, baseSource, page, liftedKey, plateSpec]);
   const selected = objects.find((o) => o.id === selectedId) ?? null;
 
   // Read only the current page; large documents must not preload every page.
@@ -1682,6 +1741,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       onLiftRun={onLiftRun}
                       onPickPicture={(point) => void onPickPicture(point)}
                       base={pageBase}
+                      plate={pagePlateNow}
                     />
                   </div>
                 ) : (

@@ -192,8 +192,18 @@ one minute.
   half a natural gap per word gap; a larger change moves the rest of the line (its right edge then moves).
 - **Pen moves**: a show an edit empties is dropped when the text after it is placed by Td (Skia); where the text after
   it is placed relative to the pen, it stays as a bare `[n] TJ` (no glyph, no font).
-- **Subsets without a ToUnicode map** (some LaTeX Type 1 subsets) and **Type 3 fonts**: kept glyphs stay exact, new
-  letters come from the paragraph's own glyphs or a look-alike.
+- **Subsets without a ToUnicode map** (some LaTeX Type 1 subsets) and **Type 3 fonts whose glyphs are not plain
+  outlines** (their own colours, pictures, strokes, clips): kept glyphs stay exact, new letters come from the
+  paragraph's own glyphs or a look-alike. Type 3 fonts that only fill outlines are reused like any font (section 14).
+- **A letter the file's font does not hold** cannot be exact in any font: Chromium keeps only the glyphs a page
+  uses. It is written in the closest library face (serif for a serif, the weight the file records) and named in the
+  Inspector. On the owner's product plan, " pro" typed after "& tutorial studio" has its r and o from the PDF's
+  Fraunces and its p from Noto Serif.
+- **A row with no room left** (section 14): a cell that grows past the free space on both its sides runs over both
+  by the same amount and is flagged in the Inspector. The owner's report has 8.9 pt between three amounts: one more
+  digit (5 pt) fits, two do not at the original size.
+- **The editor's background layer** (section 14) is not used for turned text (its cover keeps a flat colour) or for
+  text the export cannot take out of the content (covered, as before).
 - **Overflow** that overlaps the next text reads as one line with it after saving: editing it back does not restore
   the original spacing (V1 skips the round trip for that reason).
 - **Alignment** of a single line is a judgement from the page (section 3); an ambiguous line stays left-anchored.
@@ -509,3 +519,34 @@ the whole round with the scenario list: `docs/doc-engines/RESULTS.md`.
 - Limits: not in Firefox, Safari or on phones (no such API: the action is hidden). The first reading of the font
   list took 15 to 40 s in a fresh browser profile on this PC. Bold or italic parts of a paragraph already open
   keep their look-alike until it is opened again.
+
+## 14. Style kept while typing: Chromium's fonts, the real background, tight rows (2026-12-30)
+
+The owner sent a broker report and a product plan printed by Chromium: a number edited on a yellow row got a white
+box and ran into the next number; a heading turned into a bold sans from the changed letter on. The saved file was
+right in both cases except for the collision; the editor's picture of it was wrong. Three causes, three fixes.
+
+- **Type 3 fonts as real fonts** (`lib/pdf/type3-face.ts`). Chromium (Skia) writes every variable web font (Fraunces,
+  DM Sans, Inter) as Type 3 fonts: one small content stream per glyph. pdf.js gives no font program for them, so the
+  editor had no face to draw them with, and they were not reused for new text. Glyph procedures that only fill
+  outlines (`d0`/`d1`, a path, `f`) are now turned into a TrueType program (cubics to quadratics within 0.0008 em): the
+  editor loads it as a web font, and the font is reused with its own codes (`pdf-fonts.ts` `program`, `reuseIssue`).
+  A Type 3 font whose glyphs do anything else is left alone. Such fonts are named after the family's default instance
+  ("Fraunces-9ptBlack" for a regular heading): the weight is the descriptor's `FontWeight`, an optical size is not
+  part of the family name, and two of them are one face only when the letters they share are equally wide.
+- **The page's real background under an edit** (`page-image-tasks.ts` `pagePlateTask`, `PageStage` `plate`). The
+  editor hid the changed part of a line under a flat colour read around its box: white on a highlight band no taller
+  than the line, and wrong on any gradient or picture. It now draws a second copy of the page from which the lifted
+  texts' glyphs are removed by the export's own `removeText`, shown only inside what the edit hides: what the saved
+  file shows there. The flat colour (now the most common colour inside the box, `background.ts`) is used until that
+  copy is drawn, and stays the saved cover of text that cannot be taken out of the content.
+- **A longer cell shares its row's room** (`TextSource.room`, `local-edit.ts`). A cell that nearly touches its
+  neighbour (less than 0.75 em) grew to one side only. It now grows where the row has room, as near to its own edge
+  as that allows, keeping a word space (0.25 em) to each neighbour while there is one; with none left it runs over
+  both sides equally.
+
+Proof: `type3-face.test.ts` (outlines, curves, refusals, the program read back by fontkit), `style-fidelity.test.ts`
+`type3-chromium` (a letter the line lacks, pixel-identical to a native rendering), `exact-export.test.ts` "a longer
+amount shares the room", `background.test.ts`, e2e `editor-true-background.spec.ts` (a band of two colours under an
+edited line, on screen and in the saved file; a Chromium font drawn in its own face). The owner's two files were
+replayed in the editor and their downloads rendered (not committed: client data).

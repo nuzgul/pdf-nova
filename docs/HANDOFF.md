@@ -1,5 +1,24 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-30: Edit Text keeps the style while typing (Chromium fonts, real background, tight rows) — NOT DEPLOYED yet
+
+Owner (a broker report and a Chromium-printed product plan; client data, never commit them): "the bg changed, and
+doesnt even add text or edit in same font family ... DONT CLAIM ITS FIXED UNTIL ITS ACTUALY IS".
+- **White box on a coloured row:** the editor hid the edited span under a flat colour read around the box. It now shows
+  the page itself without the lifted text's glyphs there (`pagePlateTask`, `PageStage` `plate`); the flat colour is
+  read inside the box and only used until that copy is drawn.
+- **Heading turned bold sans:** fonts Chromium writes as Type 3 had no browser face and were not reused. `type3-face.ts`
+  builds a TrueType font from their outlines; they are now drawn and reused as their own font. A letter the file does
+  not hold uses a serif look-alike at the weight the file records (was Noto Sans ExtraBold) and is named in the Inspector.
+- **Number ran into the next:** a longer cell now shares the free space on both sides (`TextSource.room`, replaces
+  `growFrom`). Limit: with no room left in the row it still touches (flagged); two more digits do not fit the report's row.
+- Also: no hover tint on other lines while typing. Details and limits: `docs/EDIT_PDF_PRECISION.md` section 14 and 7.
+- Verified: 2,091 unit tests, typecheck, lint, knip, production build, 79 editor e2e (desktop) incl. the new
+  `editor-true-background.spec.ts`; the owner's two files replayed in the editor (dev build) and their downloads rendered.
+**Next:** deploy (`bash scripts/deploy.sh edit-style`) after the owner's OK.
+**Dev gotcha:** `npm run dev` with the default `AUTH_DB_PATH` (inside the project) reloads the page endlessly; start it
+with `AUTH_DB_PATH` and `E2E_MAIL_OUTBOX` in `%TEMP%` (and `AUTH_SECRET`, `FREE_DAILY_LIMITS=off`).
+
 ## ▶ 2026-12-29: Edit Text on tables whose columns touch — LIVE (`9ad57f5`, tag `deploy-20261230-074917`), rollback image `pdf-nova-app:before-touching-cells-20261230-074917`
 
 Owner (with a two-page broker report, Microsoft Print to PDF): "cant modify text on this file without ruin the text next

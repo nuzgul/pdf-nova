@@ -2895,3 +2895,13 @@ to some othe rplace
 (then) if i wanna even edit 2 032 500,00 to 2 0332 500,00 doesnt work properly !!!
 
 → Touching table cells are edited one by one, and the cursor goes where you click (`docs/HANDOFF.md` 2026-12-29).
+
+### 2026-12-30 (Edit Text: background and font change)
+
+(with two PDFs and four screenshots) edit text on editable pdf doesnt work, like i cant even edit simple text without
+ruin it , the bg changed , and doesnt even add text or edit in same font family ,
+FIX IT SO IT CAN EDIT SO PERFECTLY , WHICH TO THE PERFECT LIKE WHEN EDIT TEXT IT WILL KEEP ORIGINAL STYLE FROM COLORS TO
+SIZE TO FONT FAMILY
+DONT CLAIR ITS FIXED UNTIL ITS ACTUALY IS
+
+→ Real background under edits, Chromium's fonts kept, tight rows share their room (`docs/HANDOFF.md` 2026-12-30).

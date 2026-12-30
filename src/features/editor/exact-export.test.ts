@@ -711,6 +711,28 @@ describe('a report whose columns touch (Microsoft Print to PDF)', () => {
     }
   });
 
+  it('a longer amount shares the room its row has on both sides', async () => {
+    const { runs, width } = await detect(bytes, 0);
+    const before = await glyphs(bytes);
+    const [cell, x, y] = CELLS[8];
+    const run = runs.find((r) => r.text === cell)!;
+    const { cover, text } = lift(run, runs, width, 0);
+    const out = await applyEdits(bytes, [cover, normalizeObject({ ...text, text: `${cell}5` })]);
+    const others = without(before, x, y, run.x + run.w).filter((g) => Math.abs(g.y - y) < 0.01);
+    const own = (await glyphs(out))
+      .filter(
+        (g) => Math.abs(g.y - y) < 0.01 && !others.some((o) => o.ch === g.ch && Math.abs(o.x - g.x) < 0.01),
+      )
+      .sort((a, b) => a.x - b.x);
+    expect(own.map((g) => g.ch).join('')).toBe(`${cell}5`);
+    const left = own[0].x - Math.max(...others.filter((o) => o.x < own[0].x).map((o) => o.end));
+    const right = Math.min(...others.filter((o) => o.x > own[0].x).map((o) => o.x)) - own.at(-1)!.end;
+    // 3.5 pt and 5.3 pt of room for a digit 5 pt wide: what is left is shared, the cell touches neither side.
+    expect(left).toBeGreaterThan(1.5);
+    expect(right).toBeGreaterThan(1.5);
+    expect(Math.abs(left - right)).toBeLessThan(0.5);
+  });
+
   it('moving a cell away leaves every digit of the cell touching it', async () => {
     const { runs, width } = await detect(bytes, 0);
     const before = await glyphs(bytes);

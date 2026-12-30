@@ -13,7 +13,9 @@ import {
   popGraphicsState,
   pushGraphicsState,
 } from 'pdf-lib';
+import type { RemovalTarget } from './editor-model';
 import { changeImages, pageImages, type PageImage } from './page-images';
+import { removeText } from './remove-text';
 import { cachedDoc } from './scan-page';
 
 async function pageOf(token: string, pageIndex: number, bytes: Uint8Array | null) {
@@ -49,6 +51,40 @@ export async function pageWithoutImagesTask(
     indices.map((index) => ({ index, action: 'remove' as const })),
   );
   return done.ok ? out.save() : null;
+}
+
+/**
+ * A one-page PDF: the page without the glyphs of the given texts (the removal the export does, remove-text.ts) and
+ * without the given image draws, and which of the texts are gone. It is what the editor shows under an edited text:
+ * the page's real background there (a highlight band, a gradient, a picture), not a flat colour. Null when no text
+ * could be taken out.
+ */
+export async function pagePlateTask(
+  token: string,
+  pageIndex: number,
+  indices: number[],
+  targets: RemovalTarget[],
+  bytes: Uint8Array | null,
+): Promise<{ pdf: Uint8Array; removed: boolean[] } | null> {
+  const doc = await pageOf(token, pageIndex, bytes);
+  if (!doc) return null;
+  try {
+    const out = await PDFDocument.create();
+    const [page] = await out.copyPages(doc, [pageIndex]);
+    out.addPage(page);
+    if (indices.length) {
+      const done = await changeImages(
+        out,
+        0,
+        indices.map((index) => ({ index, action: 'remove' as const })),
+      );
+      if (!done.ok) return null;
+    }
+    const removed = removeText(out, out.getPage(0), targets).map((reason) => reason === null);
+    return removed.some(Boolean) ? { pdf: await out.save(), removed } : null;
+  } catch {
+    return null;
+  }
 }
 
 /** The most pixels a picture is shown at in the editor (its file keeps every pixel: the XObject is not touched). */

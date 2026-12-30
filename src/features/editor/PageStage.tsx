@@ -12,13 +12,20 @@ import {
   type TextObject,
 } from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
-import { caretAt, coverShift, cutBoxes, type CutBox, type LocalLayout } from '@/lib/pdf/local-edit';
+import {
+  caretAt,
+  coverShift,
+  cutBoxes,
+  cutCorners,
+  type CutBox,
+  type LocalLayout,
+} from '@/lib/pdf/local-edit';
 import { fittedText, localLayoutOf, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
-import { backgroundAround } from './background';
+import { backgroundUnder } from './background';
 import { useScanPatches, type ShownPatch } from './scan-text';
 import type { TextRun } from './text-runs';
 
@@ -147,6 +154,11 @@ export interface StageProps {
    * (page-pictures.ts). Objects, text and scan patches still refer to `file` and `pageIndex`.
    */
   base?: { file: Blob; pageIndex: number } | null;
+  /**
+   * The page without the original glyphs of the texts behind `covers` (page-pictures.ts pagePlate): shown inside
+   * what those covers hide, so an edited text sits on the page's real background.
+   */
+  plate?: { file: Blob; covers: string[] } | null;
   pageSize: { w: number; h: number };
   zoom: number;
   objects: EditorObject[];
@@ -210,9 +222,13 @@ function typingBox(o: TextObject, layout: LocalLayout | null): { left: number; w
 
 export function PageStage(props: StageProps) {
   const t = useWorkspaceMessages('editor', en).stage;
-  const { file, pageIndex, base, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } =
+  const { file, pageIndex, base, plate, pageSize, zoom, objects, selectedId, editingId, tool, textRuns } =
     props;
+  const { onCancel } = props;
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const plateRef = useRef<HTMLCanvasElement>(null);
+  /** The covers whose texts are gone from what the plate canvas shows now. */
+  const [plated, setPlated] = useState<string[]>([]);
   const svgRef = useRef<SVGSVGElement>(null);
   const [gesture, setGestureState] = useState<Gesture | null>(null);
   const gestureRef = useRef<Gesture | null>(null);
@@ -302,7 +318,7 @@ export function PageStage(props: StageProps) {
     if (editingId) placeCaret();
   }, [editingId]);
   const sample = (run: TextRun) =>
-    backgroundAround(canvasRef.current, run, (canvasRef.current?.width ?? 0) / pageSize.w);
+    backgroundUnder(canvasRef.current, run, (canvasRef.current?.width ?? 0) / pageSize.w);
   // A scanned line's picture is made again once a drag or a resize ends, not on every frame of it.
   const patches = useScanPatches(
     file,
@@ -341,6 +357,66 @@ export function PageStage(props: StageProps) {
       task?.cancel();
     };
   }, [file, pageIndex, zoom, base?.file, base?.pageIndex]);
+
+  // The plate, drawn aside and shown once whole: what it showed before stays until then (no flash of flat colour).
+  const plateFile = plate?.file;
+  const plateCovers = plate?.covers.join(' ') ?? '';
+  useEffect(() => {
+    if (!plateFile) return;
+    let cancelled = false;
+    let task: { cancel: () => void; promise: Promise<void> } | null = null;
+    (async () => {
+      const r = await openPdf(plateFile);
+      if (!r.ok || cancelled) return;
+      const pdfPage = await r.doc.getPage(1);
+      if (cancelled) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const viewport = pdfPage.getViewport({ scale: zoom * dpr });
+      const aside = document.createElement('canvas');
+      aside.width = Math.floor(viewport.width);
+      aside.height = Math.floor(viewport.height);
+      task = pdfPage.render({ canvas: aside, viewport });
+      try {
+        await task.promise;
+        pdfPage.cleanup();
+        const shown = plateRef.current;
+        if (cancelled || !shown) return;
+        shown.width = aside.width;
+        shown.height = aside.height;
+        shown.getContext('2d')?.drawImage(aside, 0, 0);
+        setPlated(plateCovers ? plateCovers.split(' ') : []);
+      } catch {
+        // Cancelled by a newer render.
+      }
+    })();
+    return () => {
+      cancelled = true;
+      task?.cancel();
+    };
+  }, [plateFile, plateCovers, zoom]);
+  // What the plate shows through: the spans its covers hide (a turned cover keeps its flat colour).
+  const wanted = new Set(plate?.covers);
+  const onPlate = new Set(plated.filter((id) => wanted.has(id)));
+  const platePath = objects
+    .flatMap((o) =>
+      o.type === 'whiteout' && onPlate.has(o.id) && !o.rotation
+        ? (cuts.get(o.id) ?? [o]).map(
+            (b) =>
+              ('skew' in b && b.skew
+                ? cutCorners(b)
+                : [
+                    [b.x, b.y],
+                    [b.x + b.w, b.y],
+                    [b.x + b.w, b.y + b.h],
+                    [b.x, b.y + b.h],
+                  ]
+              )
+                .map(([px, py], i) => `${i ? 'L' : 'M'}${(px * zoom).toFixed(2)} ${(py * zoom).toFixed(2)}`)
+                .join('') + 'Z',
+          )
+        : [],
+    )
+    .join('');
 
   const point = (e: { clientX: number; clientY: number }) => {
     const r = svgRef.current!.getBoundingClientRect();
@@ -547,7 +623,10 @@ export function PageStage(props: StageProps) {
         }
         className={
           editMode
-            ? 'fill-primary/0 stroke-primary/40 hover:fill-primary/15'
+            ? // No tint while a text is typed in: opening it can scroll the next line under a pointer at rest.
+              editingId
+              ? 'fill-primary/0 stroke-primary/40'
+              : 'fill-primary/0 stroke-primary/40 hover:fill-primary/15'
             : 'fill-transparent stroke-transparent hover:stroke-primary/50'
         }
         strokeWidth={0.6 / zoom}
@@ -604,6 +683,13 @@ export function PageStage(props: StageProps) {
         className="absolute inset-0 h-full w-full"
         style={{ opacity: rendering ? 0.4 : 1 }}
       />
+      <canvas
+        ref={plateRef}
+        aria-hidden="true"
+        data-plate={platePath ? '' : undefined}
+        className="pointer-events-none absolute inset-0 h-full w-full"
+        style={platePath ? { clipPath: `path('${platePath}')` } : { display: 'none' }}
+      />
       <svg
         ref={svgRef}
         tabIndex={0}
@@ -641,7 +727,10 @@ export function PageStage(props: StageProps) {
           >
             {/* A replaced scanned line is the picture laid over the scan (scan-text.ts), as it is saved. */}
             {/* The place of an image taken off the page: the page is drawn without it (props.base). */}
-            {o.type === 'whiteout' && o.pdfImage ? null : patches.has(o.id) ? (
+            {/* A cover on the plate hides nothing itself: the page shows there without its text. */}
+            {o.type === 'whiteout' && (o.pdfImage || (onPlate.has(o.id) && !o.rotation)) ? null : patches.has(
+                o.id,
+              ) ? (
               <ScanPatchImage id={o.id} patch={patches.get(o.id)!} />
             ) : (
               <ObjectShape o={o} hideText={o.id === editingId && !typingLocal} cut={cuts.get(o.id)} />

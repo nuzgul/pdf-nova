@@ -1,4 +1,5 @@
 import fontkit from '@pdf-lib/fontkit';
+import { cmapTable } from '@/lib/pdf/type3-face';
 
 /** A font as pdf.js's page.commonObjs holds it once the document is opened with fontExtraProperties. */
 export interface PdfJsFont {
@@ -60,46 +61,24 @@ export function unicodeFace(
   return family;
 }
 
-/** A cmap with a (3,1) format 4 subtable for the Basic Multilingual Plane and a (3,10) format 12 for all. */
-function cmapTable(map: [number, number][]): Uint8Array {
-  const bmp = map.filter(([cp]) => cp < 0xffff);
-  const segs = bmp.length + 1;
-  const f4Len = 16 + segs * 8;
-  const f12Len = 16 + map.length * 12;
-  const out = new DataView(new ArrayBuffer(20 + f4Len + f12Len));
-  out.setUint16(2, 2); // version 0, two subtables
-  out.setUint16(4, 3);
-  out.setUint16(6, 1);
-  out.setUint32(8, 20);
-  out.setUint16(12, 3);
-  out.setUint16(14, 10);
-  out.setUint32(16, 20 + f4Len);
-  // Format 4: one segment per character, then the closing 0xFFFF segment.
-  let at = 20;
-  const pow = 2 ** Math.floor(Math.log2(segs));
-  for (const v of [4, f4Len, 0, segs * 2, pow * 2, Math.log2(pow), segs * 2 - pow * 2]) {
-    out.setUint16(at, v);
-    at += 2;
-  }
-  const ends = at;
-  const starts = ends + segs * 2 + 2;
-  const deltas = starts + segs * 2;
-  [...bmp, [0xffff, 0] as const].forEach(([cp, gid], i) => {
-    out.setUint16(ends + i * 2, cp);
-    out.setUint16(starts + i * 2, cp);
-    out.setUint16(deltas + i * 2, cp === 0xffff ? 1 : (gid - cp) & 0xffff);
-  });
-  // idRangeOffset stays 0.
-  at = 20 + f4Len;
-  out.setUint16(at, 12);
-  out.setUint32(at + 4, f12Len);
-  out.setUint32(at + 12, map.length);
-  map.forEach(([cp, gid], i) => {
-    out.setUint32(at + 16 + i * 12, cp);
-    out.setUint32(at + 20 + i * 12, cp);
-    out.setUint32(at + 24 + i * 12, gid);
-  });
-  return new Uint8Array(out.buffer);
+/**
+ * CSS family of a browser face for a font program that is already mapped by Unicode: a Type 3 font's outlines as
+ * TrueType (lib/pdf/type3-face.ts), for which pdf.js has no program. The same program gives the same face however
+ * often its document is opened. Undefined outside a browser.
+ */
+export function programFace(program: Uint8Array | undefined): string | undefined {
+  if (!program?.length || typeof FontFace === 'undefined') return undefined;
+  // FNV-1a over the program: its identity.
+  let hash = 0x811c9dc5;
+  for (const byte of program) hash = Math.imul(hash ^ byte, 0x01000193) >>> 0;
+  const key = `t3-${program.length}-${hash.toString(36)}`;
+  if (faces.has(key)) return faces.get(key);
+  const family = `nova-${key}`;
+  const face = new FontFace(family, program as Uint8Array<ArrayBuffer>);
+  document.fonts.add(face);
+  face.load().catch(() => document.fonts.delete(face));
+  faces.set(key, family);
+  return family;
 }
 
 const checksum = (b: Uint8Array) => {

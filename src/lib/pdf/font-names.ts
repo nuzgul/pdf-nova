@@ -225,6 +225,11 @@ function readStyle(tokens: string[]): Style {
       word += next;
       i++;
     }
+    // An optical size ("Fraunces-9ptBlack", "72pt") says nothing of the family or the weight.
+    if (/^\d+$/.test(word) && next === 'pt') {
+      i++;
+      continue;
+    }
     if (word === 'w' && next && /^\d$/.test(next)) {
       // Japanese weight codes: W3 = 300, W6 = 600.
       style.numeric = Math.max(100, Number(next) * 100);

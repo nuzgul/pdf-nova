@@ -4,7 +4,7 @@
  * removes the page's own image draw instead of embedding those pixels (edit.ts), so the picture is never
  * re-compressed. While it is off the page, the page is drawn from a one-page copy without that draw.
  */
-import type { Box } from '@/lib/pdf/editor-model';
+import type { Box, RemovalTarget } from '@/lib/pdf/editor-model';
 import type { PageImage } from '@/lib/pdf/page-images';
 import { runPdfTask } from '@/lib/pdf/client';
 import { closePdf, openPdf } from '@/lib/pdf/render';
@@ -112,4 +112,22 @@ export async function pageWithout(file: Blob, pageIndex: number, indices: number
     runPdfTask('pageWithoutImages', token, pageIndex, indices, bytes),
   ).catch(() => null);
   return pdf ? new Blob([pdf as BlobPart], { type: 'application/pdf' }) : null;
+}
+
+/**
+ * The page without the glyphs of some of its texts (and some of its image draws), as a one-page PDF: what shows
+ * under an edited text. `removed` tells which of the texts are gone from it. Null when it cannot be made.
+ */
+export async function pagePlate(
+  file: Blob,
+  pageIndex: number,
+  indices: number[],
+  targets: RemovalTarget[],
+): Promise<{ blob: Blob; removed: boolean[] } | null> {
+  const made = await withDocument(file, (token, bytes) =>
+    runPdfTask('pagePlate', token, pageIndex, indices, targets, bytes),
+  ).catch(() => null);
+  return made
+    ? { blob: new Blob([made.pdf as BlobPart], { type: 'application/pdf' }), removed: made.removed }
+    : null;
 }

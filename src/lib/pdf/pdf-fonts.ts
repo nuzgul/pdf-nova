@@ -34,6 +34,7 @@ import {
   type PdfStringToken,
 } from './content-stream';
 import { parseFontName, type ParsedFontName } from './font-names';
+import { type3Program, type Type3Glyph } from './type3-face';
 
 export type FontSubtype = 'Type1' | 'MMType1' | 'TrueType' | 'Type3' | 'Type0' | 'unknown';
 type EncodingKind =
@@ -96,6 +97,11 @@ export interface PdfFontDescriptor {
   /** Best evidence: name, then /FontWeight, then the embedded OS/2 table, then ForceBold. */
   weight: number;
   italic: boolean;
+  /**
+   * A Type 3 font whose glyphs are plain outlines: those glyphs as a TrueType program mapped by Unicode
+   * (type3-face.ts), which the editor previews the font with. Only such a Type 3 font is reused.
+   */
+  program?: Uint8Array;
   /** Whether new text may be written with this font resource (see reuseIssue). */
   reusable: boolean;
   reuseIssue: string | null;
@@ -571,8 +577,14 @@ export function readFontDescriptor(
   const inWidths = (code: number) =>
     !widths.length || (code >= firstChar && code < firstChar + widths.length);
   // A subset only holds the glyphs it was made for; its ToUnicode map lists exactly those.
+  const procs = subtype === 'Type3' ? dictOf(lookup(font, 'CharProcs')) : undefined;
+  const procOf = (code: number) => (glyphNames[code] ? lookup(procs, glyphNames[code]!) : undefined);
   const eligible = (code: number) =>
-    subtype === 'Type0' || isSubset ? !!toUnicode?.has(code) : inWidths(code) || !!toUnicode?.has(code);
+    subtype === 'Type3'
+      ? inWidths(code) && procOf(code) instanceof PDFStream
+      : subtype === 'Type0' || isSubset
+        ? !!toUnicode?.has(code)
+        : inWidths(code) || !!toUnicode?.has(code);
   const fromUnicode = new Map<string, number>();
   for (const [code, text] of [...codeToUnicode].sort((a, b) => a[0] - b[0]))
     if (eligible(code) && !fromUnicode.has(text)) fromUnicode.set(text, code);
@@ -596,7 +608,12 @@ export function readFontDescriptor(
     const bytes = streamBytes(program, MAX_FONT_PROGRAM);
     os2 = bytes ? sfntStyle(bytes) : null;
   }
-  const rawWeight = nameWeight ?? validFontWeight ?? os2?.weight ?? (flags & (1 << 18) ? 700 : 400);
+  // A Type 3 font Chromium made from a variable font is named after the family's default instance
+  // ("Fraunces-9ptBlack" for a regular heading); its descriptor holds the weight really drawn.
+  const rawWeight =
+    (subtype === 'Type3' ? (validFontWeight ?? nameWeight) : (nameWeight ?? validFontWeight)) ??
+    os2?.weight ??
+    (flags & (1 << 18) ? 700 : 400);
   const weight = Math.min(900, Math.max(100, rawWeight));
   const italic = baseFont.italic || Math.abs(italicAngle) > 0.5 || !!(flags & (1 << 6)) || !!os2?.italic;
 
@@ -650,14 +667,35 @@ export function readFontDescriptor(
     reusable: false,
     reuseIssue: null,
   };
+  if (subtype === 'Type3') {
+    if (!type3Programs.has(font)) {
+      const glyphs: Type3Glyph[] = [];
+      let readable = true;
+      for (const [text, code] of fromUnicode) {
+        const proc = streamBytes(procOf(code), MAX_TYPE3_PROC);
+        if (!proc) readable = false;
+        else glyphs.push({ text, width: widths[code - firstChar] ?? missingWidth, proc });
+      }
+      type3Programs.set(font, readable ? type3Program(glyphs, fontMatrix) : null);
+    }
+    const built = type3Programs.get(font);
+    if (built) descriptor.program = built;
+  }
   descriptor.reuseIssue = reuseIssue(descriptor);
   descriptor.reusable = descriptor.reuseIssue === null;
   return descriptor;
 }
 
+/** The TrueType program of each Type 3 font read so far (null when its glyphs are not plain outlines). */
+const type3Programs = new WeakMap<PDFDict, Uint8Array | null>();
+const MAX_TYPE3_PROC = 1 << 20;
+
 function reuseIssue(d: PdfFontDescriptor): string | null {
   if (d.subtype === 'unknown') return 'Unknown font type.';
-  if (d.subtype === 'Type3') return 'Type 3 fonts draw glyphs as procedures and are not reused.';
+  // A Type 3 font is reused only when the editor can show its glyphs (plain outlines, type3-face.ts): what is
+  // typed then looks in the editor as it will in the file.
+  if (d.subtype === 'Type3' && !d.program)
+    return 'Type 3 fonts whose glyphs are not plain outlines are not reused.';
   if (d.vertical) return 'Vertical writing is not supported.';
   if (d.subtype === 'Type0') {
     if (d.encoding !== 'identity-h') return 'Only Identity-H CID fonts can be reused.';

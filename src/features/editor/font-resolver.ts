@@ -58,7 +58,7 @@ function scriptsFor(text: string): FontScript[] {
 }
 
 const SERIF_NAME =
-  /serif|times|georgia|garamond|cambria|baskerville|minion|book ?antiqua|palatino|bodoni|didot|caslon|bookman|constantia|century ?schoolbook|nimbus ?roman|tinos|caladea|gelasio|merriweather|lora|playfair|charter|sabon|bembo|perpetua|rockwell|clarendon/;
+  /serif|times|georgia|garamond|cambria|baskerville|minion|book ?antiqua|palatino|bodoni|didot|caslon|bookman|constantia|century ?schoolbook|nimbus ?roman|tinos|caladea|gelasio|merriweather|lora|playfair|charter|sabon|bembo|perpetua|rockwell|clarendon|fraunces|newsreader|literata|spectral|crimson|cormorant|alegreya|vollkorn|cardo|bitter|slab|arvo|domine|libertin|gentium|charis|utopia|stix|antiqua|old ?standard|frank ?ruhl|quattrocento|recoleta|canela|tiempos/;
 const SANS_NAME =
   /helvetica|arial|verdana|tahoma|calibri|segoe|trebuchet|gotham|proxima|futura|avenir|frutiger|univers|myriad|franklin|gothic|grotesk|grotesque|roboto|lato|montserrat|poppins|nunito|raleway|ubuntu|barlow|lexend|gilroy|corbel|candara|geneva|lucida ?grande|manrope|rubik|karla|mulish|heebo|oswald|archivo|figtree|klavika|aptos|bahnschrift|eurostile|akzidenz|neue ?haas|graphik|optima|arimo|carlito|open ?sans|work ?sans|\b(din|inter|sf ?pro)\b/;
 

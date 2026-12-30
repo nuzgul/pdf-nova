@@ -121,7 +121,7 @@ const ALIGNED = 0.75;
  * enough evidence.
  */
 const EXACT = 0.05;
-/** Room (em) for a new digit and a space: with less on one side, a longer line grows to the other (growFrom). */
+/** Room (em) for a new digit and a space: with less on a side, a longer line grows where the row has room. */
 const DIGIT_ROOM = 0.75;
 /** Room given to a turned line on either side (points): finite, as the source is stored as JSON. */
 const ROOM_UNKNOWN = 1e4;
@@ -262,12 +262,15 @@ export function liftRun(
   const gapLeft = nearest(beside.map((r) => run.x - (r.x + r.w)));
   const gapRight = nearest(beside.map((r) => r.x - (run.x + run.w)));
   const tight = run.size * DIGIT_ROOM;
-  const growFrom =
-    anchor !== 'start' && gapLeft < tight && gapRight > gapLeft
-      ? 'start'
-      : anchor !== 'end' && gapRight < tight && gapLeft > gapRight && NUMERIC.test(run.text)
-        ? 'end'
-        : undefined;
+  // A cell that nearly touches the next one on the side it would grow to: a longer line shares the room the row
+  // has on both sides (a label keeps its left edge: only numbers give theirs up).
+  const room: [number, number] | undefined =
+    (anchor !== 'start' && gapLeft < tight) ||
+    (anchor !== 'end' && gapRight < tight && NUMERIC.test(run.text))
+      ? [Math.min(gapLeft, ROOM_UNKNOWN), Math.min(gapRight, ROOM_UNKNOWN)]
+      : undefined;
+  // Such a cell is too wide for its row only once it touches the next one.
+  const spare = room ? 0.5 : 6;
   // How far right the text may grow: the page margin or the next text on the same rows.
   const limit =
     pageWidth && !rotation
@@ -275,7 +278,7 @@ export function liftRun(
           pageWidth - 18,
           ...pageRuns
             .filter((r) => r !== run && r.x >= run.x + run.w && r.y < run.y + run.h && r.y + r.h > run.y)
-            .map((r) => r.x - 6),
+            .map((r) => r.x - spare),
         )
       : // A turned line: its room along the turned baseline is not known, so no overflow is reported.
         rotation
@@ -288,7 +291,7 @@ export function liftRun(
           18,
           ...pageRuns
             .filter((r) => r !== run && r.x + r.w <= run.x && r.y < run.y + run.h && r.y + r.h > run.y)
-            .map((r) => r.x + r.w + 6),
+            .map((r) => r.x + r.w + spare),
         )
       : rotation
         ? run.x - ROOM_UNKNOWN
@@ -321,8 +324,8 @@ export function liftRun(
       style: styleKey(text),
       limit: Math.max(limit, run.x + run.w),
       ...(anchor !== 'start' ? { anchor } : {}),
-      ...(growFrom ? { growFrom } : {}),
-      ...(anchor !== 'start' || growFrom ? { limitLeft: Math.min(limitLeft, run.x) } : {}),
+      ...(room ? { room } : {}),
+      ...(anchor !== 'start' || room ? { limitLeft: Math.min(limitLeft, run.x) } : {}),
     };
   if (rotation) {
     // Objects turn about their own centre; the paragraph's frame turns about the paragraph's. Shift the box by
