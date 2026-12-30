@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-30: Edit PDF selects several items at once — being deployed
+## ▶ 2026-12-30: Edit PDF selects several items at once — LIVE (`1500067`, tag `deploy-20261230-165140`), rollback image `pdf-nova-app:before-multi-select-20261230-165140`
 
 Owner: "i cant select multiple items at once , so add that i can with mouse select items in bulk by passing my mouse or i
 can select just 2 or 3".
@@ -14,6 +14,9 @@ can select just 2 or 3".
 - **Limits:** on a phone, a finger drag in Select & Move still scrolls (Edit Text draws the box). On scans the box takes
   texts already read and added objects; the scan's pictures join by Shift+click only.
 - Tests: `selection.test.ts` (5), e2e `editor-multi-select.spec.ts` (4, read from the saved PDF).
+- Verified: 2,095 unit tests, typecheck, lint, production build, 93 editor/form/sign e2e (2 failed on a busy PC, page did not
+  open; each passes twice alone). On the live site: box, group move, undo, Shift+click, Delete. The saved PDF was only
+  checked on the local production build: live e2e that download stop at the 3 free downloads a day of one address.
 **Next:** another session had uncommitted Edit Text caret work in the main checkout, touching `PageStage.tsx` and
 `EditorWorkspace.tsx`: it must be rebased on this commit before it deploys.
 
