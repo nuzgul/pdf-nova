@@ -5,6 +5,7 @@
  * 1. Pieces on the same baseline that sit close together form a line, even
  *    when their styles differ (a bold word inside a sentence). Right-to-left
  *    lines join their pieces right to left, so the text is in reading order.
+ *    Neighbouring table cells stay apart (separateCells), however narrow the gap.
  * 2. Consecutive lines with the same font, size, weight and colour that share
  *    a left edge, centre or right edge and follow each other at an even pitch
  *    form a paragraph. A list marker, or a short line ending a sentence,
@@ -109,6 +110,33 @@ const LIST_MARKER = /^\s*([•●▪◦‣■□–-]|\(?\d{1,3}[.)]|\(?[a-z][.)
 const ASCENT = 0.92;
 const DESCENT = -0.26;
 
+/** An amount, a date, a number with its unit or currency: what a column sets flush right. */
+export const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
+/** Text ending with a number that has its decimals: nothing more of that number can follow. */
+const ENDS_DECIMAL = /\d[.,]\d+\)?\s?[%€$£¥]?$/;
+/** Text starting with a number that has decimals ("2 032 500,000"). */
+const STARTS_DECIMAL = /^[(+\-−€$£¥]*\s?\d[\d\s.'’,]*[.,]\d/;
+/** Two numbers further apart than this (em) are two cells: a thousands separator is an ordinary space (0.25 em). */
+const CELL_GAP = 0.3;
+
+/** Whether `left` and `right`, `gap` em apart on one baseline, are two numbers of a table row and not one text. */
+export const separateNumbers = (left: string, right: string, gap: number) =>
+  gap > CELL_GAP && ENDS_DECIMAL.test(left.trim()) && STARTS_DECIMAL.test(right.trim());
+
+/**
+ * Neighbours on a row that are separate fields, so an edit of one must not move the other: two decimal numbers, or
+ * pieces of one size set on baselines of their own (a report's cells sit a point apart) that a gap separates or that
+ * are both decimal numbers ("8,130" touching "2 032 500,000"). A superscript is smaller, or touches its word.
+ */
+function separateCells(left: TextSegment, right: TextSegment): boolean {
+  const size = Math.max(left.size, right.size);
+  const gap = (right.x - (left.x + left.w)) / size;
+  if (separateNumbers(left.text, right.text, gap)) return true;
+  if (Math.abs(left.size - right.size) > 0.5 || Math.abs(left.baseline - right.baseline) <= size * 0.05)
+    return false;
+  return gap > 0.5 || separateNumbers(left.text, right.text, Infinity);
+}
+
 const fontKey = (name: string) => name.replace(/^[A-Z]{6}\+/, '').toLowerCase();
 const weightOf = (s: Style) => s.weight ?? (s.bold ? 700 : 400);
 
@@ -180,7 +208,8 @@ function buildEditorLines(segments: TextSegment[], blanks: readonly Blank[] = []
       last &&
       Math.abs(s.baseline - last.baseline) <= size * 0.3 &&
       s.x - (last.x + last.w) <= size * 1.5 &&
-      s.x - (last.x + last.w) >= -size
+      s.x - (last.x + last.w) >= -size &&
+      !separateCells(last, s)
     )
       group.push(s);
     else groups.push([s]);
@@ -278,7 +307,13 @@ function accepts(block: Block, line: Line): boolean {
   if (gap < line.size * 0.95 || gap > line.size * 1.8) return false;
   if (block.pitch !== null && Math.abs(gap - block.pitch) > line.size * 0.15) return false;
   const tol = line.size * 0.6;
-  if (block.align === null) return alignment(first, line, tol) !== null;
+  if (block.align === null) {
+    const align = alignment(first, line, tol);
+    // A name and the number under it that only happen to end at the same place are two cells.
+    if (align === 'right' && line.dir === 'ltr' && NUMERIC.test(first.text) !== NUMERIC.test(line.text))
+      return false;
+    return align !== null;
+  }
   if (block.align === 'left') return Math.abs(first.x - line.x) <= tol;
   if (block.align === 'center') return Math.abs(center(first) - center(line)) <= tol;
   return Math.abs(first.x + first.w - (line.x + line.w)) <= tol;

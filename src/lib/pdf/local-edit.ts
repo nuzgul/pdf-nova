@@ -585,7 +585,7 @@ export function localLayout(
             : begin;
     const shift = begin + width - removedEnd;
     const changes = Math.abs(shift) >= 1e-6;
-    const anchor = changes ? (src.anchor ?? 'start') : 'start';
+    const anchor = changes ? (shift > 0 && src.growFrom) || src.anchor || 'start' : 'start';
     // How far the text before the change and the text after it move, and which of it does: nothing when the width
     // is the same. A line gives way on the side it is not aligned on: only up to the next word gap when that gap
     // can take the difference, else to the end of the line on that side.
@@ -686,6 +686,27 @@ export function localLayout(
     });
   }
   return { lines, edits };
+}
+
+/**
+ * The place in a text's characters nearest a point of the page (visual points): where a click on it puts the cursor.
+ * The end of the text when its glyphs' places are not known one by one (laid out as a paragraph, right to left).
+ */
+export function caretAt(o: TextObject, l: LocalLayout | null, x: number, y: number): number {
+  const lines = l?.lines;
+  if (!lines?.length || o.source?.lines.some((s) => s.visual !== undefined)) return o.text.length;
+  if (o.rotation) [x, y] = turn(x, y, -o.rotation, o.x + o.w / 2, o.y + o.h / 2);
+  // The middle of the letters, a third of an em above the baseline.
+  const off = (i: number) => Math.abs(lines[i].baseline - o.size / 3 - y);
+  const i = lines.reduce((best, _, k) => (off(k) < off(best) ? k : best), 0);
+  const { xs, text, glyphs } = lines[i];
+  // Before a character when the point is left of its middle.
+  const last = xs.length - 1;
+  const endOf = (k: number) => (k < last ? xs[k + 1] : xs[k] + (glyphs[k]?.[2] ?? o.size / 2));
+  let k = xs.findIndex((at, n) => x < (at + endOf(n)) / 2);
+  if (k < 0) k = text.length;
+  // Lines are joined by one space.
+  return Math.min(o.text.length, lines.slice(0, i).reduce((n, { text: t }) => n + t.length + 1, 0) + k);
 }
 
 /**

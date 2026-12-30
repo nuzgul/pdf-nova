@@ -101,6 +101,11 @@ export interface TextSource {
    * (right-aligned text, amounts in a column) or its centre (centred titles).
    */
   anchor?: LineAnchor;
+  /**
+   * The edge to keep instead when an edit makes the line longer: the next cell of the row touches it on the side
+   * `anchor` would let it grow to, and there is more room on the other.
+   */
+  growFrom?: 'start' | 'end';
 }
 
 export type LineAnchor = 'start' | 'end' | 'center';

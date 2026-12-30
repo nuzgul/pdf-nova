@@ -25,7 +25,14 @@ import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { standardFamily } from './font-resolver';
 import { unicodeFace, type PdfJsFont } from './pdf-face';
-import { saneMetrics, toParagraphs, type Blank, type TextParagraph, type TextSegment } from './paragraphs';
+import {
+  saneMetrics,
+  separateNumbers,
+  toParagraphs,
+  type Blank,
+  type TextParagraph,
+  type TextSegment,
+} from './paragraphs';
 
 /**
  * An editable paragraph of existing page text, in visual page points (top-left origin), with what saving a
@@ -179,10 +186,39 @@ export async function textRunsFromPage(
       .map((id) => siblingRef(scan!, id, faces));
     const p = more.length ? { ...found, otherFonts: [...(found.otherFonts ?? []), ...more] } : found;
     const removal = removalOf(p, scan);
+    // Next to another cell, exactly this text's glyphs: the usual tolerance would take the neighbour's first digit.
+    if (removal.target)
+      removal.target.lines = removal.target.lines.map((l) =>
+        crowded(p, l, paragraphs, found) ? { ...l, cut: true } : l,
+      );
     const glyphLines =
-      scan && removal.method === 'content' ? glyphLinesOf(p, glyphs, scan, faces) : undefined;
+      scan && removal.method === 'content'
+        ? glyphLinesOf(p, glyphs, scan, faces, removal.target?.lines)
+        : undefined;
     return { ...p, removal, ...(glyphLines ? { glyphLines } : {}) };
   });
+}
+
+/**
+ * Whether other text lies within the line tolerance (0.3 em, see onTarget) of one end of a line of `p`.
+ * ponytail: upright text only; rotated paragraphs each have a frame of their own, compare them on the page if needed.
+ */
+function crowded(
+  p: TextParagraph,
+  l: { x: number; baseline: number; w: number },
+  paragraphs: readonly TextParagraph[],
+  self: TextParagraph,
+): boolean {
+  if (p.rotation) return false;
+  const tol = p.size * 0.3;
+  return paragraphs.some(
+    (q) =>
+      q !== self &&
+      !q.rotation &&
+      q.lines.some(
+        (m) => Math.abs(m.baseline - l.baseline) <= tol && m.x <= l.x + l.w + tol && m.x + m.w >= l.x - tol,
+      ),
+  );
 }
 
 /** A glyph of the page: where it starts and its advance ends (visual points), its code and the show drawing it. */
@@ -253,6 +289,8 @@ function glyphLinesOf(
   glyphs: readonly PageGlyph[],
   scan: PageScan,
   faces: ReadonlyMap<string, string>,
+  /** The removal target's lines, in the paragraph's order: `cut` ones hold only glyphs centred on them. */
+  targets: RemovalTarget['lines'] = [],
 ) {
   const tol = p.size * 0.3;
   // A rotated paragraph's lines are upright in its own frame, turned about its centre (paragraphs.ts).
@@ -313,9 +351,13 @@ function glyphLinesOf(
     return index;
   };
   const lines: { xs: number[]; end: number; glyphs: SourceGlyph[]; visual?: string }[] = [];
-  for (const l of p.lines) {
+  for (const [i, l] of p.lines.entries()) {
+    const pad = targets[i]?.cut ? 0 : tol;
+    const place = (g: LineGlyph) => (pad ? g.x : (g.x + g.end) / 2);
     let on = upright
-      .filter((g) => Math.abs(g.y - l.baseline) <= tol && g.x >= l.x - tol && g.x <= l.x + l.w + tol)
+      .filter(
+        (g) => Math.abs(g.y - l.baseline) <= tol && place(g) >= l.x - pad && place(g) <= l.x + l.w + pad,
+      )
       .sort((a, b) => a.x - b.x);
     // Right-to-left text: the glyphs lie in the order the line is SEEN in (bidi.ts), and a font may name them by
     // their presentation forms where pdf.js reads plain letters.
@@ -426,8 +468,10 @@ export async function textSegmentsFromPage(
 
   const segments: TextSegment[] = [];
   let spaced: SpacedGlyphs | undefined;
-  for (const it of content.items) {
-    if (!('str' in it) || !it.str) continue;
+  const items = content.items.flatMap((it) =>
+    !('str' in it) || !it.str ? [] : scan ? splitNumbers(it, (spaced ??= spacedGlyphs(scan))) : [it],
+  );
+  for (const it of items) {
     // Text matrix in viewport space (y down): [a b c d e f]. Upright text has a negative determinant there.
     const [a, b, c, d, e, f] = pdfjsTransform(viewport.transform, it.transform);
     const det = a * d - b * c;
@@ -481,7 +525,7 @@ export async function textSegmentsFromPage(
 const plainArabic = (text: string) => text.replace(/[ﭐ-﷿ﹰ-﻾]/g, (ch) => ch.normalize('NFKC'));
 
 /** The page's glyphs on upright baselines, by baseline (user space): their text, start and end (Tc included). */
-type SpacedGlyphs = Map<number, { ch: string; x: number; end: number }[]>;
+type SpacedGlyphs = Map<number, { ch: string; x: number; y: number; end: number }[]>;
 
 function spacedGlyphs(scan: PageScan): SpacedGlyphs {
   const rows: SpacedGlyphs = new Map();
@@ -492,7 +536,7 @@ function spacedGlyphs(scan: PageScan): SpacedGlyphs {
       if (!(s.ends[k] >= x)) continue;
       const key = Math.round(y * 10);
       if (!rows.has(key)) rows.set(key, []);
-      rows.get(key)!.push({ ch: glyphText(s.chars[k]), x, end: s.ends[k] });
+      rows.get(key)!.push({ ch: glyphText(s.chars[k]), x, y, end: s.ends[k] });
     }
   }
   for (const row of rows.values()) row.sort((a, b) => a.x - b.x);
@@ -531,6 +575,45 @@ export function trueSpaces(it: Pick<TextItem, 'str' | 'transform' | 'width'>, ro
     i += text.length;
     g++;
   }
+  return out;
+}
+
+/**
+ * An item pdf.js joined from two cells of a table row as one item per number, by where the page's glyphs are:
+ * "11 384,601 2 163,074" (the second number half an em further on), "8,1302 032 500,000" (it touches the first one,
+ * on a baseline a point higher). Unchanged when the glyphs do not match the text.
+ */
+function splitNumbers(it: TextItem, rows: SpacedGlyphs): TextItem[] {
+  const [a, b, c, d, x0, y0] = it.transform;
+  if (!/\d[.,]\d.*\d[.,]\d/.test(it.str) || Math.abs(b) > 1e-6 || Math.abs(c) > 1e-6 || !(a > 0)) return [it];
+  const size = Math.abs(d) || 1;
+  const on = [...rows]
+    .filter(([key]) => Math.abs(key / 10 - y0) <= size * 0.3)
+    .flatMap(([, row]) => row)
+    .filter((g) => g.x >= x0 - 0.5 && g.x <= x0 + it.width + 0.5)
+    .sort((g, h) => g.x - h.x);
+  const line = alignGlyphs(it.str, on);
+  if (!line) return [it];
+  const out: TextItem[] = [];
+  let from = 0;
+  const push = (to: number, end: number) => {
+    const x = line.xs[from];
+    const y = on[line.at[from]].y;
+    out.push({ ...it, str: it.str.slice(from, to), transform: [a, b, c, d, x, y], width: end - x });
+  };
+  // `last`: the last character before `k` that is not a space.
+  for (let k = 1, last = 0; k < it.str.length; k++) {
+    if (!it.str[k].trim()) continue;
+    const [left, right] = [on[line.at[last]], on[line.at[k]]];
+    const apart = Math.abs(left?.y - right.y) > size * 0.05 ? Infinity : (right.x - left?.end) / size;
+    if (left && separateNumbers(it.str.slice(from, last + 1), it.str.slice(k), apart)) {
+      push(last + 1, left.end);
+      from = k;
+    }
+    last = k;
+  }
+  if (!out.length) return [it];
+  push(it.str.length, line.end);
   return out;
 }
 

@@ -4,6 +4,7 @@
  * then REOPEN the bytes and check font, size, colour (space and value), position and the pixels around.
  */
 import { readFileSync } from 'node:fs';
+import fontkit from '@pdf-lib/fontkit';
 import { PDFDict, PDFDocument, PDFName } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { applyEdits, exportEdits } from '@/lib/pdf/edit';
@@ -643,4 +644,90 @@ describe('the owner’s CV: a bold 12 pt label and a regular 11.04 pt value on o
       // The other line is untouched.
       expect(read(line(items, other.y))).toBe(other.text);
     });
+});
+
+describe('a report whose columns touch (Microsoft Print to PDF)', () => {
+  /** Made-up amounts, placed as in the owner's report: cells of one row up to 1.4 pt off each other's baseline. */
+  const CELLS: [string, number, number][] = [
+    ['ACME INT BANK', 32, 341.64],
+    ['410 000', 79.56, 326.64],
+    ['7,250', 138.72, 325.08],
+    ['5 017 300,000', 161.64, 326.52],
+    ['4 128,935', 225.6, 326.52],
+    ['1 306,410', 273.7, 326.52],
+    ['9 351,870', 332.87, 326.52],
+    // The totals, under them: 0.35 em, then half an em apart (pdf.js reads the last two as one item).
+    ['8 640 215,730', 161.64, 246.72],
+    ['12 473,508', 223.05, 246.72],
+    ['3 291,046', 273.7, 246.72],
+  ];
+  const SIZE = 9.96;
+  let bytes: Uint8Array;
+  beforeAll(async () => {
+    const doc = await PDFDocument.create();
+    doc.registerFontkit(fontkit);
+    const font = await doc.embedFont(readFileSync('public/fonts/library/tinos/tinos-700-normal.woff'));
+    const page = doc.addPage([595.32, 841.92]);
+    for (const [text, x, y] of CELLS) page.drawText(text, { x, y, size: SIZE, font });
+    bytes = await doc.save();
+  });
+
+  /** Every glyph drawn on the page: its character, start and end. */
+  const glyphs = async (pdf: Uint8Array) =>
+    scanPage(await PDFDocument.load(pdf), 0).shows.flatMap((s) =>
+      [...(s.chars ?? [])].map((ch, k) => ({
+        ch,
+        x: s.points[2 * k],
+        y: s.points[2 * k + 1],
+        end: s.ends![k],
+      })),
+    );
+  const without = <T extends { x: number; y: number }>(all: T[], x: number, y: number, end: number) =>
+    all.filter((g) => !(Math.abs(g.y - y) < 0.01 && g.x > x - 0.01 && g.x < end - 0.01));
+
+  it('offers each cell on its own', async () => {
+    const { runs } = await detect(bytes, 0);
+    expect(runs.map((r) => r.text).sort()).toEqual(CELLS.map(([text]) => text).sort());
+    expect(runs.every((r) => r.glyphLines)).toBe(true);
+  });
+
+  it('a digit typed at the end of any amount moves and covers no other cell', async () => {
+    const { runs, width } = await detect(bytes, 0);
+    const before = await glyphs(bytes);
+    for (const [cell, x, y] of CELLS.slice(1)) {
+      const run = runs.find((r) => r.text === cell)!;
+      const { cover, text } = lift(run, runs, width, 0);
+      const out = await applyEdits(bytes, [cover, normalizeObject({ ...text, text: `${cell}5` })]);
+      const after = await glyphs(out);
+      const others = without(before, x, y, run.x + run.w);
+      const isOther = (g: (typeof after)[number]) =>
+        others.some((o) => o.ch === g.ch && Math.abs(o.x - g.x) < 0.01 && Math.abs(o.y - g.y) < 0.01);
+      expect(after.filter(isOther), cell).toHaveLength(others.length);
+      const own = after.filter((g) => !isOther(g)).sort((a, b) => a.x - b.x);
+      expect(own.map((g) => g.ch).join(''), cell).toBe(`${cell}5`);
+      const [from, to] = [own[0].x, own.at(-1)!.end];
+      const hit = others.filter((o) => Math.abs(o.y - y) < SIZE && o.x < to - 0.01 && o.end > from + 0.01);
+      expect(hit.map((o) => o.ch).join(''), `${cell} over its neighbour`).toBe('');
+    }
+  });
+
+  it('moving a cell away leaves every digit of the cell touching it', async () => {
+    const { runs, width } = await detect(bytes, 0);
+    const before = await glyphs(bytes);
+    for (const [cell, x, y] of CELLS.slice(2, 4)) {
+      const run = runs.find((r) => r.text === cell)!;
+      const { cover, text } = lift(run, runs, width, 0);
+      const neighbours = runs.filter((r) => r !== run && Math.abs(r.baseline - run.baseline) < 3);
+      expect(neighbours.some((r) => r.x < cover.x + cover.w - 0.01 && r.x + r.w > cover.x + 0.01)).toBe(
+        false,
+      );
+      const out = await applyEdits(bytes, [cover, { ...text, y: text.y + 200 }]);
+      const after = await glyphs(out);
+      for (const o of without(before, x, y, run.x + run.w))
+        expect(
+          after.some((g) => g.ch === o.ch && Math.abs(g.x - o.x) < 0.01 && Math.abs(g.y - o.y) < 0.01),
+          `${o.ch} at ${o.x} beside ${cell}`,
+        ).toBe(true);
+    }
+  });
 });

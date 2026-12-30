@@ -2886,3 +2886,12 @@ back to server add whatever u think is best for preventing it from crushing agai
 https://pdf-nova.com/admin/visitors may give u clue
 
 → Automatic scanner bans, Docker memory fix, crash restarts, memory and capacity alerts (`docs/HANDOFF.md` 2026-12-25).
+
+### 2026-12-29 (Edit Text: numbers next to each other)
+
+(with a PDF report) cant modify text on this file without ruin the text next to it , like if i wanna 5 next to 5 it add
+to some othe rplace
+
+(then) if i wanna even edit 2 032 500,00 to 2 0332 500,00 doesnt work properly !!!
+
+→ Touching table cells are edited one by one, and the cursor goes where you click (`docs/HANDOFF.md` 2026-12-29).

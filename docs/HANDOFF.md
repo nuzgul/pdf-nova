@@ -1,5 +1,19 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-29: Edit Text on tables whose columns touch — fixed locally, NOT committed, NOT deployed
+
+Owner (with a two-page broker report, Microsoft Print to PDF): "cant modify text on this file without ruin the text next
+to it", then "edit 2 032 500,00 to 2 0332 500,00 doesnt work properly". The report holds client data: never commit it.
+- **Columns merged:** neighbouring amounts became one text ("8,1302 032 500,000 3 353,625"), so an edit moved them all.
+  `separateCells` / `separateNumbers` (`paragraphs.ts`) and `splitNumbers` (`text-runs.ts`, items pdf.js joined) keep them
+  apart: two decimal numbers more than 0.3 em apart, or on baselines of their own.
+- **Cursor:** a click that opened a text left the cursor before its first character, so typing went there. It now goes
+  where the click was (`caretAt`, `local-edit.ts`), and a single line's typing box sits on its glyphs without wrapping.
+- **Neighbour's digits:** next to another cell only the text's own glyphs are removed (`cut`), and a number with no room
+  on its side grows to the other (`growFrom`). In a very tight table a longer number can still end up touching the next.
+- Tests: `exact-export.test.ts` "a report whose columns touch" (made-up amounts), e2e `editor-report-cells.spec.ts`.
+**Next:** commit and deploy when the owner says so.
+
 ## ▶ 2026-12-25: sites timed out (one scanner held the web server) — server hardened, no app change
 
 Owner: "check serveur is not working", then "Block and harden" and "do whatever u need to block cause from happening again".

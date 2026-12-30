@@ -1,12 +1,18 @@
 'use client';
 
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { fmt } from '@/i18n/format';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { useWorkspaceMessages } from '@/i18n/workspace';
-import { inkBounds, type Box, type EditorObject } from '@/lib/pdf/editor-model';
+import {
+  inkBounds,
+  TEXT_PADDING,
+  type Box,
+  type EditorObject,
+  type TextObject,
+} from '@/lib/pdf/editor-model';
 import { openPdf } from '@/lib/pdf/render';
-import { coverShift, cutBoxes, type CutBox } from '@/lib/pdf/local-edit';
+import { caretAt, coverShift, cutBoxes, type CutBox, type LocalLayout } from '@/lib/pdf/local-edit';
 import { fittedText, localLayoutOf, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
@@ -191,6 +197,17 @@ function ScanPatchImage({ id, patch }: { id: string; patch: ShownPatch }) {
   );
 }
 
+/**
+ * Where the box of a single line typed in place starts and how wide it is: on the line's own glyphs, so the cursor
+ * stays on them whichever way the line grows. Null for any other text (its box is the object's).
+ */
+function typingBox(o: TextObject, layout: LocalLayout | null): { left: number; width: number } | null {
+  const line = layout?.lines.length === 1 ? layout.lines[0] : undefined;
+  if (!line?.xs.length || o.rotation || o.source?.lines[0].visual !== undefined) return null;
+  const glyphs = line.xs[line.xs.length - 1] - line.xs[0] + o.size + TEXT_PADDING * 2;
+  return { left: line.xs[0] - TEXT_PADDING, width: Math.max(o.align === 'left' ? o.w : 0, glyphs) };
+}
+
 export function PageStage(props: StageProps) {
   const t = useWorkspaceMessages('editor', en).stage;
   const { file, pageIndex, base, pageSize, zoom, objects, selectedId, editingId, tool, textRuns, onCancel } =
@@ -212,6 +229,9 @@ export function PageStage(props: StageProps) {
     pointer.current = e.pointerId;
     svgRef.current?.setPointerCapture(e.pointerId);
   }
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  /** Where the click that opens a text for typing was made (page points), until its box is open. */
+  const caretPoint = useRef<{ x: number; y: number } | null>(null);
   const lastRunPress = useRef<{ run: TextRun; at: number } | null>(null);
   const lastObjectPress = useRef<{ id: string; at: number } | null>(null);
   /** A press on the page itself, until it is released (a click) or becomes something else (a scroll). */
@@ -250,7 +270,7 @@ export function PageStage(props: StageProps) {
   // in: the page keeps its own glyphs and the rewritten characters are drawn in their own fonts and weights, under
   // a text box whose text is invisible. A paragraph that re-wraps is typed over its whole cover.
   const cuts = new Map<string, CutBox[]>();
-  let typingLocal = false;
+  let typingLocal: LocalLayout | null = null;
   for (const o of objects) {
     if (o.type !== 'text' || !o.coverId || !o.source) continue;
     const layout = localLayoutOf(o);
@@ -267,8 +287,20 @@ export function PageStage(props: StageProps) {
           ...(b.baseline !== undefined ? { baseline: b.baseline - sy } : {}),
         })),
       );
-    if (layout && o.id === editingId) typingLocal = true;
+    if (layout && o.id === editingId) typingLocal = layout;
   }
+  const typed = editing?.type === 'text' ? typingBox(editing, typingLocal) : null;
+  // A click that opens a text puts the cursor where it was made, not before the first character.
+  const placeCaret = useEffectEvent(() => {
+    const at = caretPoint.current;
+    caretPoint.current = null;
+    if (!at || editing?.type !== 'text') return;
+    const k = caretAt(editing, localLayoutOf(editing), at.x, at.y);
+    textareaRef.current?.setSelectionRange(k, k);
+  });
+  useEffect(() => {
+    if (editingId) placeCaret();
+  }, [editingId]);
   const sample = (run: TextRun) =>
     backgroundAround(canvasRef.current, run, (canvasRef.current?.width ?? 0) / pageSize.w);
   // A scanned line's picture is made again once a drag or a resize ends, not on every frame of it.
@@ -451,13 +483,17 @@ export function PageStage(props: StageProps) {
       return;
     }
     if (gesture.kind === 'lift') {
-      if (gesture.editOnClick) props.onPickRun(gesture.run, gesture.background);
-      else {
+      if (gesture.editOnClick) {
+        caretPoint.current = gesture.start;
+        props.onPickRun(gesture.run, gesture.background);
+      } else {
         props.onSelect(null);
         if (editingId) props.onStopEdit();
       }
-    } else if (gesture.kind === 'move' && gesture.editOnClick) props.onStartEdit(gesture.id);
-    else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
+    } else if (gesture.kind === 'move' && gesture.editOnClick) {
+      caretPoint.current = gesture.start;
+      props.onStartEdit(gesture.id);
+    } else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
     else if (gesture.kind === 'create') {
       const { start, current } = gesture;
       if (gesture.tool === 'line' || gesture.tool === 'arrow') {
@@ -531,6 +567,7 @@ export function PageStage(props: StageProps) {
           lastRunPress.current = { run, at: now };
           if (!editMode && last?.run === run && now - last.at < 450) {
             lastRunPress.current = null;
+            caretPoint.current = point(e);
             props.onPickRun(run, sample(run));
             return;
           }
@@ -726,6 +763,7 @@ export function PageStage(props: StageProps) {
       )}
       {editing && editing.type === 'text' && (
         <textarea
+          ref={textareaRef}
           autoFocus
           aria-label={t.textBox}
           dir="auto"
@@ -743,21 +781,21 @@ export function PageStage(props: StageProps) {
           }}
           className="absolute resize-none overflow-hidden bg-white/60 outline-1 outline-primary-container outline-dashed"
           style={{
-            left: editing.x * zoom,
+            left: (typed?.left ?? editing.x) * zoom,
             top: editing.y * zoom,
-            width: editing.w * zoom,
+            width: (typed?.width ?? editing.w) * zoom,
             height: editing.h * zoom,
             padding: 2 * zoom,
             // The outline takes no room from the text (a border did, and wrapped a box sized to its text);
             // an Expand box never wraps: its lines are the typed ones.
-            whiteSpace: editing.overflow === 'expand' ? 'pre' : undefined,
+            whiteSpace: typed || editing.overflow === 'expand' ? 'pre' : undefined,
             ...textCss(editing),
             fontSize: fittedText(editing).size * zoom,
             lineHeight: editing.lineHeight ?? 1.25,
             letterSpacing: (editing.letterSpacing ?? 0) * zoom,
             wordSpacing: (editing.wordSpacing ?? 0) * zoom || undefined,
             opacity: editing.opacity ?? 1,
-            textAlign: editing.align,
+            textAlign: typed ? 'left' : editing.align,
             color: editing.outline?.mode === 1 ? 'transparent' : editing.color,
             ...(editing.outline
               ? {

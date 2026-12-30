@@ -18,6 +18,7 @@ import { fontState, resolveFont, type FontChoice } from './font-resolver';
 import { textMeasure } from './fonts';
 import { styleKey } from '@/lib/pdf/local-edit';
 import { scanStyle } from '@/lib/pdf/scan-look';
+import { NUMERIC } from './paragraphs';
 import type { TextRun } from './text-runs';
 
 /**
@@ -32,9 +33,10 @@ export function normalizeObject(o: EditorObject): EditorObject {
   const measure = textMeasure(t);
   if ((t.overflow === 'fit' || t.overflow === 'auto') && t.h > 0) return t;
   // A turned text edited inside its own lines keeps them (local-edit.ts) and so its box: it turns about the box's
-  // centre, and a box grown by wrapping would move every line of it (the preview and the export alike).
+  // centre, and a box grown by wrapping would move every line of it (the preview and the export alike). A single
+  // line never wraps either: a table cell outgrowing its narrow box stays one line high.
   if (
-    t.rotation &&
+    (t.rotation || (t.source?.lines.length === 1 && t.source.lines[0].visual === undefined)) &&
     t.h > 0 &&
     t.source &&
     t.layoutMode !== 'reflow' &&
@@ -119,10 +121,10 @@ const ALIGNED = 0.75;
  * enough evidence.
  */
 const EXACT = 0.05;
+/** Room (em) for a new digit and a space: with less on one side, a longer line grows to the other (growFrom). */
+const DIGIT_ROOM = 0.75;
 /** Room given to a turned line on either side (points): finite, as the source is stored as JSON. */
 const ROOM_UNKNOWN = 1e4;
-/** An amount, a date, a number with its unit or currency: what a column sets flush right. */
-const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
 /** A money amount (two decimals, optional thousands separators, sign, currency): right-aligned by convention. */
 const AMOUNT = /^\(?[-+−]?\s?[€$£¥]?\s?\d{1,3}(?:[ \u00a0,.'’]?\d{3})*[.,]\d{2}\)?\s?(?:%|[A-Z]{3}|[€$£¥])?$/;
 
@@ -252,6 +254,20 @@ export function liftRun(
       : align === 'right'
         ? run.x + run.w + TEXT_PADDING - w
         : run.x - TEXT_PADDING;
+  // The space to the nearest text on the same rows, on either side.
+  const beside = rotation
+    ? []
+    : pageRuns.filter((r) => r !== run && !r.rotation && r.y < run.y + run.h && r.y + r.h > run.y);
+  const nearest = (gaps: number[]) => Math.min(Infinity, ...gaps.filter((g) => g >= 0));
+  const gapLeft = nearest(beside.map((r) => run.x - (r.x + r.w)));
+  const gapRight = nearest(beside.map((r) => r.x - (run.x + run.w)));
+  const tight = run.size * DIGIT_ROOM;
+  const growFrom =
+    anchor !== 'start' && gapLeft < tight && gapRight > gapLeft
+      ? 'start'
+      : anchor !== 'end' && gapRight < tight && gapLeft > gapRight && NUMERIC.test(run.text)
+        ? 'end'
+        : undefined;
   // How far right the text may grow: the page margin or the next text on the same rows.
   const limit =
     pageWidth && !rotation
@@ -304,7 +320,9 @@ export function liftRun(
       fonts: run.glyphLines.fonts.map((f, i) => (sourceFaces[i] ? { ...f, standIn: sourceFaces[i] } : f)),
       style: styleKey(text),
       limit: Math.max(limit, run.x + run.w),
-      ...(anchor !== 'start' ? { anchor, limitLeft: Math.min(limitLeft, run.x) } : {}),
+      ...(anchor !== 'start' ? { anchor } : {}),
+      ...(growFrom ? { growFrom } : {}),
+      ...(anchor !== 'start' || growFrom ? { limitLeft: Math.min(limitLeft, run.x) } : {}),
     };
   if (rotation) {
     // Objects turn about their own centre; the paragraph's frame turns about the paragraph's. Shift the box by
@@ -329,13 +347,15 @@ export function liftRun(
         style: styleKey(text),
       };
   }
+  // A point of margin around the original, less where the next cell of its row is closer than that.
+  const [padLeft, padRight] = [Math.min(1, gapLeft), Math.min(1, gapRight)];
   const cover: WhiteoutObject = {
     id: ids.cover,
     type: 'whiteout',
     page,
-    x: run.x - 1,
+    x: run.x - padLeft,
     y: run.y - 1,
-    w: run.w + 2,
+    w: run.w + padLeft + padRight,
     h: run.h + 2,
     color: run.scan?.paper ?? background,
     ...(rotation ? { rotation } : {}),
