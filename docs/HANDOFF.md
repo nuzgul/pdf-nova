@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-30: Edit PDF selects several items at once — being deployed
+
+Owner: "i cant select multiple items at once , so add that i can with mouse select items in bulk by passing my mouse or i
+can select just 2 or 3".
+- **Box:** in Select & Move and Edit Text, a mouse or pen drag from an empty place of the page selects every page text, page
+  picture and added object it touches (Shift/Ctrl/Cmd adds to the selection). **One by one:** Shift, Ctrl or Cmd+click adds
+  or takes out. A plain click in Select & Move now selects a page text. **Select All** takes the page's own texts and
+  pictures too. The selection moves by drag or arrows, and is deleted, duplicated and aligned as one undo step.
+- **Selecting is not an edit:** page texts and pictures stay on the page (`Picked`, `selection.ts`) until the first change,
+  which takes them all off it (`liftPicked`, `EditorWorkspace.tsx`). A picture the box was drawn inside of is not taken.
+- **Fixed on the way:** Select All also took the hidden covers of edited texts; moving the lot could show the originals.
+- **Limits:** on a phone, a finger drag in Select & Move still scrolls (Edit Text draws the box). On scans the box takes
+  texts already read and added objects; the scan's pictures join by Shift+click only.
+- Tests: `selection.test.ts` (5), e2e `editor-multi-select.spec.ts` (4, read from the saved PDF).
+**Next:** another session had uncommitted Edit Text caret work in the main checkout, touching `PageStage.tsx` and
+`EditorWorkspace.tsx`: it must be rebased on this commit before it deploys.
+
 ## ▶ 2026-12-30: Edit Text keeps the style while typing (Chromium fonts, real background, tight rows) — LIVE (`c05d6d5`, tag `deploy-20261230-123216`), rollback image `pdf-nova-app:before-edit-style-20261230-123216`
 
 Owner (a broker report and a Chromium-printed product plan; client data, never commit them): "the bg changed, and

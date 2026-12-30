@@ -1,6 +1,13 @@
 'use client';
 
-import { useEffect, useEffectEvent, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
+import {
+  useEffect,
+  useEffectEvent,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type RefObject,
+} from 'react';
 import { fmt } from '@/i18n/format';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { useWorkspaceMessages } from '@/i18n/workspace';
@@ -26,6 +33,7 @@ import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { backgroundUnder } from './background';
+import { dragBox, itemsIn, uncoveredRuns, type Picked } from './selection';
 import { useScanPatches, type ShownPatch } from './scan-text';
 import type { TextRun } from './text-runs';
 
@@ -56,14 +64,35 @@ type Gesture =
       origins: EditorObject[];
       /** Edit Text on a text box: released without dragging, it opens the text for typing instead. */
       editOnClick?: boolean;
+      /** Page items selected with it, still on the page: taken off it once the drag starts. */
+      picked?: Picked[];
     }
   | { kind: 'resize'; id: string; handle: Handle; origin: EditorObject }
   | { kind: 'create'; tool: Tool; start: { x: number; y: number }; current: { x: number; y: number } }
   | { kind: 'ink'; points: { x: number; y: number }[] }
   /** Pressed on existing text: a click edits it, a drag lifts it off the page and moves it. */
-  | { kind: 'lift'; run: TextRun; start: { x: number; y: number }; background: string; editOnClick: boolean };
+  | {
+      kind: 'lift';
+      run: TextRun;
+      start: { x: number; y: number };
+      background: string;
+      editOnClick: boolean;
+      /** What moves with it when it is part of the selection. */
+      origins: EditorObject[];
+      picked: Picked[];
+    }
+  /** Dragged from an empty place of the page: selects what the box touches. */
+  | {
+      kind: 'area';
+      start: { x: number; y: number };
+      current: { x: number; y: number };
+      additive: boolean;
+    };
 
 const BOX_HANDLES: Handle[] = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+/** Shift, Ctrl or Cmd held on a press: add to the selection, or take out of it. */
+const additiveKey = (e: { shiftKey: boolean; ctrlKey: boolean; metaKey: boolean }) =>
+  e.shiftKey || e.ctrlKey || e.metaKey;
 const rad = (deg: number) => (deg * Math.PI) / 180;
 
 /** Offset of a handle from the box centre, in local (unrotated) units of half-size. */
@@ -181,17 +210,24 @@ export interface StageProps {
   onStopEdit: (keep?: boolean) => void;
   /** Click on existing text: replace it and start typing. */
   onPickRun: (run: TextRun, background: string) => void;
-  /** Drag on existing text: replace it (as a preview, committed with the move) and return the new text object. */
-  onLiftRun?: (run: TextRun, background: string) => EditorObject;
-  /** A click on the page itself (Select & Move, Edit Text), in page points: a picture of a scan may be there. */
-  onPickPicture?: (point: { x: number; y: number }) => void;
-}
-
-const area = (b: Box) => Math.max(0, b.w) * Math.max(0, b.h);
-function overlap(a: Box, b: Box): number {
-  const w = Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x);
-  const h = Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y);
-  return w > 0 && h > 0 ? w * h : 0;
+  /**
+   * Drag on existing text or on page items of the selection: replace them (as a preview, committed with the move)
+   * and return the new objects. `ids` are the selected objects that move with them.
+   */
+  onLift?: (items: Picked[], ids: string[]) => EditorObject[];
+  /**
+   * A click on the page itself (Select & Move, Edit Text), in page points: a picture of a scan may be there.
+   * `additive` (Shift, Ctrl, Cmd): it joins the selection.
+   */
+  onPickPicture?: (point: { x: number; y: number }, additive: boolean) => void;
+  /** The page's own texts and pictures in the selection, still on the page (selection.ts). */
+  picked?: Picked[];
+  /** Selects one text of the page. */
+  onSelectRun?: (run: TextRun, additive: boolean) => void;
+  /** Selects what a dragged box touches. */
+  onSelectArea?: (area: Box, additive: boolean) => void;
+  /** The canvas the page is drawn on. */
+  canvasRef?: RefObject<HTMLCanvasElement | null>;
 }
 
 function ScanPatchImage({ id, patch }: { id: string; patch: ShownPatch }) {
@@ -225,7 +261,8 @@ export function PageStage(props: StageProps) {
   const { file, pageIndex, base, plate, pageSize, zoom, objects, selectedId, editingId, tool, textRuns } =
     props;
   const { onCancel } = props;
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const ownCanvas = useRef<HTMLCanvasElement>(null);
+  const canvasRef = props.canvasRef ?? ownCanvas;
   const plateRef = useRef<HTMLCanvasElement>(null);
   /** The covers whose texts are gone from what the plate canvas shows now. */
   const [plated, setPlated] = useState<string[]>([]);
@@ -241,7 +278,7 @@ export function PageStage(props: StageProps) {
   const pointer = useRef<number | null>(null);
   const otherPointer = (e: { pointerId: number }) =>
     gestureRef.current !== null && e.pointerId !== pointer.current;
-  function capture(e: ReactPointerEvent) {
+  function capture(e: { pointerId: number }) {
     pointer.current = e.pointerId;
     svgRef.current?.setPointerCapture(e.pointerId);
   }
@@ -251,9 +288,15 @@ export function PageStage(props: StageProps) {
   const lastRunPress = useRef<{ run: TextRun; at: number } | null>(null);
   const lastObjectPress = useRef<{ id: string; at: number } | null>(null);
   /** A press on the page itself, until it is released (a click) or becomes something else (a scroll). */
-  const pagePress = useRef<{ clientX: number; clientY: number; point: { x: number; y: number } } | null>(
-    null,
-  );
+  const pagePress = useRef<{
+    clientX: number;
+    clientY: number;
+    point: { x: number; y: number };
+    pointerId: number;
+    additive: boolean;
+    /** A finger on the page in Select & Move scrolls it; anything else dragged there selects. */
+    selects: boolean;
+  } | null>(null);
   const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   useEffect(() => {
@@ -271,17 +314,10 @@ export function PageStage(props: StageProps) {
   const [rendering, setRendering] = useState(true);
   const selected = objects.find((o) => o.id === selectedId) ?? null;
   const editing = objects.find((o) => o.id === editingId && o.type === 'text');
-  // Text already replaced (covered) or under a text box stays out of the way.
-  const covers = objects.filter(
-    (o): o is Extract<EditorObject, { type: 'whiteout' | 'text' }> =>
-      (o.type === 'whiteout' && !o.pdfImage) || o.type === 'text',
-  );
-  const liftable =
-    tool === 'edit-text' || tool === 'select'
-      ? textRuns.filter(
-          (run) => !covers.some((o) => overlap(o, run) >= area(run) * (o.type === 'whiteout' ? 0.6 : 0.3)),
-        )
-      : [];
+  const liftable = tool === 'edit-text' || tool === 'select' ? uncoveredRuns(textRuns, objects) : [];
+  const picked = props.picked ?? [];
+  const selectedCount = (props.selectedIds?.length ?? (selectedId ? 1 : 0)) + picked.length;
+  const inSelection = () => objects.filter((o) => props.selectedIds?.includes(o.id));
   // Locally edited paragraphs (local-edit.ts) hide only what they replace, as the export does, also while typed
   // in: the page keeps its own glyphs and the rewritten characters are drawn in their own fonts and weights, under
   // a text box whose text is invisible. A paragraph that re-wraps is typed over its whole cover.
@@ -356,7 +392,7 @@ export function PageStage(props: StageProps) {
       cancelled = true;
       task?.cancel();
     };
-  }, [file, pageIndex, zoom, base?.file, base?.pageIndex]);
+  }, [file, pageIndex, zoom, base?.file, base?.pageIndex, canvasRef]);
 
   // The plate, drawn aside and shown once whole: what it showed before stays until then (no flash of flat colour).
   const plateFile = plate?.file;
@@ -430,10 +466,19 @@ export function PageStage(props: StageProps) {
     if (e.button !== 0 || otherPointer(e)) return;
     const p = point(e);
     if (tool === 'select' || tool === 'edit-text' || tool === 'image' || tool === 'signature') {
-      props.onSelect(null);
-      if (editingId) props.onStopEdit();
+      const additive = !!props.onSelectArea && additiveKey(e);
+      if (!additive) props.onSelect(null);
+      // Added to: an opened text stays open, to join the selection.
+      if (editingId) props.onStopEdit(additive);
       if (tool === 'select' || tool === 'edit-text')
-        pagePress.current = { clientX: e.clientX, clientY: e.clientY, point: p };
+        pagePress.current = {
+          clientX: e.clientX,
+          clientY: e.clientY,
+          point: p,
+          pointerId: e.pointerId,
+          additive,
+          selects: !!props.onSelectArea && (tool === 'edit-text' || e.pointerType !== 'touch'),
+        };
       return;
     }
     capture(e);
@@ -447,7 +492,7 @@ export function PageStage(props: StageProps) {
     e.stopPropagation();
     if (editingId === o.id) return;
     svgRef.current?.focus();
-    const additive = e.shiftKey || e.ctrlKey || e.metaKey;
+    const additive = additiveKey(e);
     // Select & Move: a second press on the same text box edits it. (Pointer capture sends the click events
     // to the surface, so a dblclick handler on the box would never fire.)
     const last = lastObjectPress.current;
@@ -474,6 +519,7 @@ export function PageStage(props: StageProps) {
       origins: props.selectedIds?.includes(o.id)
         ? objects.filter((item) => props.selectedIds!.includes(item.id))
         : [o],
+      picked: props.selectedIds?.includes(o.id) ? picked : [],
       // Edit Text: a click on a text box (an edited paragraph included) edits it; a drag still moves it.
       editOnClick: o.type === 'text' && tool === 'edit-text',
     });
@@ -498,14 +544,31 @@ export function PageStage(props: StageProps) {
   }
   function processMove(e: { clientX: number; clientY: number; shiftKey: boolean }) {
     const gesture = gestureRef.current;
-    if (!gesture) return;
     const p = point(e);
-    if (gesture.kind === 'lift') {
-      if (!props.onLiftRun || Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) < 3 / zoom) return;
-      const lifted = props.onLiftRun(gesture.run, gesture.background);
-      const moved = translate(lifted, p.x - gesture.start.x, p.y - gesture.start.y);
-      setGesture({ kind: 'move', id: lifted.id, start: gesture.start, origin: lifted, origins: [lifted] });
-      props.onPreview(moved);
+    if (!gesture) {
+      const press = pagePress.current;
+      if (!press?.selects || Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < 4) return;
+      pagePress.current = null;
+      capture(press);
+      setGesture({ kind: 'area', start: press.point, current: p, additive: press.additive });
+      return;
+    }
+    if (gesture.kind === 'area') {
+      setGesture({ ...gesture, current: p });
+      return;
+    }
+    if (gesture.kind === 'lift' || (gesture.kind === 'move' && gesture.picked?.length)) {
+      if (!props.onLift || Math.hypot(p.x - gesture.start.x, p.y - gesture.start.y) < 3 / zoom) return;
+      const lifted = props.onLift(
+        gesture.picked!,
+        gesture.origins.map((o) => o.id),
+      );
+      const origins = [...gesture.origins, ...lifted];
+      if (!origins.length) return;
+      setGesture({ kind: 'move', id: origins[0].id, start: gesture.start, origin: origins[0], origins });
+      const moved = origins.map((o) => translate(o, p.x - gesture.start.x, p.y - gesture.start.y));
+      if (props.onMultiPreview) props.onMultiPreview(moved);
+      else props.onPreview(moved[0]);
       return;
     }
     if (gesture.kind === 'move') {
@@ -555,7 +618,13 @@ export function PageStage(props: StageProps) {
     if (!gesture) {
       // A click on the page itself, not the start of a scroll or a drag.
       if (press && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < 4)
-        props.onPickPicture?.(press.point);
+        props.onPickPicture?.(press.point, press.additive);
+      return;
+    }
+    if (gesture.kind === 'area') {
+      svgRef.current?.focus({ preventScroll: true });
+      props.onSelectArea?.(dragBox(gesture.start, gesture.current), gesture.additive);
+      setGesture(null);
       return;
     }
     if (gesture.kind === 'lift') {
@@ -563,8 +632,9 @@ export function PageStage(props: StageProps) {
         caretPoint.current = gesture.start;
         props.onPickRun(gesture.run, gesture.background);
       } else {
-        props.onSelect(null);
         if (editingId) props.onStopEdit();
+        if (props.onSelectRun) props.onSelectRun(gesture.run, false);
+        else props.onSelect(null);
       }
     } else if (gesture.kind === 'move' && gesture.editOnClick) {
       caretPoint.current = gesture.start;
@@ -592,6 +662,9 @@ export function PageStage(props: StageProps) {
   }
 
   const handleSize = 9 / zoom;
+  const dragged = gesture?.kind === 'area' ? dragBox(gesture.start, gesture.current) : null;
+  // Shown while the box is dragged: what letting go would select.
+  const reached = dragged ? itemsIn(dragged, objects, textRuns) : null;
   const draft =
     gesture?.kind === 'create'
       ? gesture.tool === 'line' || gesture.tool === 'arrow'
@@ -639,6 +712,11 @@ export function PageStage(props: StageProps) {
           // preventDefault keeps focus in the text box that opens on click (mousedown would blur it).
           e.preventDefault();
           e.stopPropagation();
+          if (additiveKey(e) && props.onSelectRun) {
+            svgRef.current?.focus({ preventScroll: true });
+            props.onSelectRun(run, true);
+            return;
+          }
           // Select & Move: a second press on the same text edits it. (Pointer capture sends the
           // click events to the surface, so a dblclick handler here would never fire.)
           const now = e.timeStamp;
@@ -653,7 +731,18 @@ export function PageStage(props: StageProps) {
           // Typing kept going in the open text box is recorded first: cancelling the drag must not undo it.
           props.onCommit();
           capture(e);
-          setGesture({ kind: 'lift', run, start: point(e), background: sample(run), editOnClick: editMode });
+          // The keys of the selection (Delete, arrows) work after a press on it.
+          if (!editingId) svgRef.current?.focus({ preventScroll: true });
+          const grouped = picked.some((q) => 'run' in q && q.run === run);
+          setGesture({
+            kind: 'lift',
+            run,
+            start: point(e),
+            background: sample(run),
+            editOnClick: editMode,
+            origins: grouped ? inSelection() : [],
+            picked: grouped ? picked : [{ run }],
+          });
         }}
       >
         <title>{editMode ? (run.lines.length > 1 ? t.editParagraph : t.editLine) : t.dragToMove}</title>
@@ -711,6 +800,37 @@ export function PageStage(props: StageProps) {
           setGesture(null);
         }}
       >
+        {/* A selected picture still on the page: pressed, it moves with the rest of the selection. */}
+        {picked.map((q) =>
+          'run' in q ? null : (
+            <rect
+              key={q.image.id}
+              data-picked-picture
+              {...{ x: q.image.x, y: q.image.y, width: q.image.w, height: q.image.h }}
+              fill="transparent"
+              transform={
+                q.image.rotation
+                  ? `rotate(${q.image.rotation} ${q.image.x + q.image.w / 2} ${q.image.y + q.image.h / 2})`
+                  : undefined
+              }
+              style={{ cursor: 'move', touchAction: 'none' }}
+              onPointerDown={(e) => {
+                // With Shift or Ctrl the press reaches the page, which takes the picture out of the selection.
+                if (e.button !== 0 || additiveKey(e) || otherPointer(e)) return;
+                e.stopPropagation();
+                capture(e);
+                setGesture({
+                  kind: 'move',
+                  id: q.image.id,
+                  start: point(e),
+                  origin: q.image,
+                  origins: inSelection(),
+                  picked,
+                });
+              }}
+            />
+          ),
+        )}
         {tool === 'select' && runOverlays}
         {objects.map((o) => (
           <g
@@ -793,15 +913,41 @@ export function PageStage(props: StageProps) {
           />
         )}
 
-        {(props.selectedIds?.length ?? 0) > 1 &&
+        {dragged && (
+          <rect
+            data-select-area
+            {...{ x: dragged.x, y: dragged.y, width: dragged.w, height: dragged.h }}
+            className="fill-primary/10 stroke-primary"
+            strokeWidth={1 / zoom}
+            pointerEvents="none"
+          />
+        )}
+        {[...picked.map((q) => ('run' in q ? q.run : q.image)), ...(reached?.runs ?? [])].map((b, i) => (
+          <rect
+            key={`picked-${i}`}
+            data-picked
+            {...{ x: b.x, y: b.y, width: b.w, height: b.h }}
+            transform={b.rotation ? `rotate(${b.rotation} ${b.x + b.w / 2} ${b.y + b.h / 2})` : undefined}
+            className="fill-primary/10 stroke-primary"
+            strokeWidth={1.5 / zoom}
+            pointerEvents="none"
+          />
+        ))}
+        {(selectedCount > 1 || reached) &&
           objects
-            .filter((o) => props.selectedIds!.includes(o.id))
+            .filter((o) => props.selectedIds?.includes(o.id) || reached?.ids.includes(o.id))
             .map((o) => (
               <g key={`selection-${o.id}`} pointerEvents="none">
-                <SelectionFrame o={o} handleSize={0} zoom={zoom} onHandleDown={() => {}} />
+                <SelectionFrame
+                  o={o}
+                  handleSize={0}
+                  zoom={zoom}
+                  allowRotation={false}
+                  onHandleDown={() => {}}
+                />
               </g>
             ))}
-        {selected && !editing && (props.selectedIds?.length ?? 1) <= 1 && (
+        {selected && !editing && selectedCount <= 1 && !reached && (
           <SelectionFrame
             o={selected}
             handleSize={handleSize}

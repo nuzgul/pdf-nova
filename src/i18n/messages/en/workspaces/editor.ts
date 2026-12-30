@@ -10,10 +10,13 @@ import type { Plural } from '@/i18n/format';
 const editor = {
   /** Tool buttons above the page: `label` on the button, `hint` as its tooltip and the line above the page. */
   tools: {
-    select: { label: 'Select & Move', hint: 'Select, move and resize objects' },
+    select: {
+      label: 'Select & Move',
+      hint: 'Click to select. Drag a box or Shift+click to select several, then drag to move them',
+    },
     editText: {
       label: 'Edit Text',
-      hint: 'Click existing text to edit the paragraph, or drag it to move it',
+      hint: 'Click text to edit it or drag it to move it. Drag a box from an empty spot, or Shift+click, to select several',
     },
     text: { label: 'Add Text', hint: 'Click or drag to add a text box' },
     highlight: { label: 'Highlight', hint: 'Drag over text to highlight it' },

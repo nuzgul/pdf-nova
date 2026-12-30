@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import {
   ic_add_comment,
   ic_shield,
@@ -76,6 +76,7 @@ import {
 } from '@/lib/pdf/editor-model';
 import { closePdf, openPdf } from '@/lib/pdf/render';
 import { verifyTextExport } from './verify-export';
+import type { PageImage } from '@/lib/pdf/page-images';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
@@ -87,6 +88,7 @@ import { keptPictureReason, keptReason, type EditorMessages } from './messages';
 import {
   pagePictureAt,
   pagePictures,
+  pagePicturesIn,
   pagePlate,
   pageWithout,
   picturePixels,
@@ -111,7 +113,9 @@ import {
   type RunCache,
   type TextRun,
 } from './text-runs';
+import { backgroundUnder } from './background';
 import { keyBelongsToControl } from './keys';
+import { itemsIn, samePicked, stillPicked, type Picked } from './selection';
 import { sameValue, useHistory } from './useHistory';
 
 type Mode = 'edit' | 'annotate' | 'sign';
@@ -206,6 +210,30 @@ function preloadFace(cache: Map<string, EmbeddedFont>, choice: FontChoice) {
     });
 }
 
+/** An image of the page as the pair of objects that takes it off the page. Null when it cannot be shown alone. */
+async function pagePicturePair(
+  source: File,
+  page: number,
+  found: PageImage,
+): Promise<{ cover: WhiteoutObject; image: ImageObject } | null> {
+  const bytes = await picturePixels(source, page, found.index);
+  if (!bytes) return null;
+  const place = { page, ...found.frame, ...(found.rotation ? { rotation: found.rotation } : {}) };
+  const cover = newId();
+  return {
+    cover: { id: cover, type: 'whiteout', ...place, color: '#ffffff', pdfImage: { index: found.index } },
+    image: {
+      id: newId(),
+      type: 'image',
+      ...place,
+      bytes,
+      mime: 'image/png',
+      coverId: cover,
+      pdfImage: { index: found.index, frame: found.frame, rotation: found.rotation },
+    },
+  };
+}
+
 /**
  * PDF editor — Stitch "Desktop PDF Editor Workspace". Adds text, images,
  * shapes, drawings, highlights, comments, links, whiteout and signatures on top
@@ -262,19 +290,30 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   /** The saved revision (document-session.ts) last downloaded here: Download does not repeat it by accident. */
   const [downloaded, setDownloaded] = useState<number | null>(null);
   const [offerAgain, setOfferAgain] = useState(false);
-  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [selection, setSelectedIds] = useState<string[]>([]);
+  /** Without what an undo took away. */
+  const selectedIds = useMemo(
+    () => selection.filter((id) => objects.some((o) => o.id === id)),
+    [selection, objects],
+  );
   const selectedId = selectedIds[0] ?? null;
-  const setSelectedId = useCallback((id: string | null) => setSelectedIds(id ? [id] : []), []);
+  /** Texts and pictures of the page selected but still on it (selection.ts): taken off it by the first change. */
+  const [pickedItems, setPicked] = useState<Picked[]>([]);
+  const picked = useMemo(() => stillPicked(pickedItems, objects), [pickedItems, objects]);
+  const selectedCount = selectedIds.length + picked.length;
+  const pageCanvas = useRef<HTMLCanvasElement>(null);
+  const setSelectedId = useCallback((id: string | null) => {
+    setSelectedIds(id ? [id] : []);
+    setPicked((items) => (items.length ? [] : items));
+  }, []);
   function selectObject(id: string | null, additive = false) {
+    if (id && additive) return addToSelection([id], [], true);
     if (id) picking.current++;
     if (opened && id !== opened.text.id) dropOpened();
     // A new, empty box left open while it was styled (PageStage) ends, and goes, when another object is picked.
     if (id && editingId && id !== editingId && editingObject?.type === 'text' && !editingObject.text)
       finishEditing();
-    if (!id) setSelectedIds([]);
-    else if (additive)
-      setSelectedIds((ids) => (ids.includes(id) ? ids.filter((v) => v !== id) : [...ids, id]));
-    else if (!selectedIds.includes(id)) setSelectedIds([id]);
+    if (!id || !selectedIds.includes(id)) setSelectedId(id);
   }
   const [editingId, setEditingId] = useState<string | null>(null);
   /**
@@ -282,7 +321,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
    * preview, not an edit: not saved, not unsaved work. It stays selected for the Inspector (Escape, or focus
    * moving there) and is put back when the work moves elsewhere (dropOpened).
    */
-  const [opened, setOpened] = useState<{ text: EditorObject; coverId: string } | null>(null);
+  const [opened, setOpened] = useState<{ text: EditorObject; coverId: string; run?: TextRun } | null>(null);
   const openedNow = opened ? objects.find((o) => o.id === opened.text.id) : undefined;
   const pristine = !!openedNow && sameValue(openedNow, opened?.text);
   const pair = pristine ? [opened?.text.id, opened?.coverId] : null;
@@ -570,19 +609,14 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     [source],
   );
 
-  const update = useCallback(
-    (next: EditorObject, preview = false, mergeKey?: string) => {
-      const n = normalize(next);
-      const fn = (list: EditorObject[]) => list.map((o) => (o.id === n.id ? n : o));
-      if (preview) history.preview(fn);
-      else {
-        // The first change to an opened paragraph: opening it becomes its own step, so undo returns to it.
-        if (pristine) history.commit();
-        history.set(fn, mergeKey);
-      }
-    },
-    [history, pristine],
-  );
+  function update(next: EditorObject, preview = false, mergeKey?: string) {
+    const n = normalize(next);
+    const fn = (list: EditorObject[]) => list.map((o) => (o.id === n.id ? n : o));
+    if (preview) return history.preview(fn);
+    // The first change to an opened paragraph: opening it becomes its own step, so undo returns to it.
+    if (pristine) history.commit();
+    history.set(fn, mergeKey);
+  }
 
   const insert = useCallback(
     (objs: EditorObject[], select?: string, edit = false) => {
@@ -592,31 +626,6 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     },
     [history, setSelectedId],
   );
-
-  const remove = useCallback(
-    (id: string) => {
-      history.set((list) =>
-        list.filter((o) => !(selectedIds.includes(id) ? selectedIds.includes(o.id) : o.id === id)),
-      );
-      setSelectedId(null);
-      setEditingId(null);
-    },
-    [history, selectedIds, setSelectedId],
-  );
-
-  const duplicate = useCallback(() => {
-    if (!selected) return;
-    const copies = objects
-      .filter((o) => selectedIds.includes(o.id))
-      // A copy of a picture taken off the page is a picture of its own, not the page's image a second time.
-      .map((o) => ({
-        ...translate(o, 12, 12),
-        id: newId(),
-        ...(o.type === 'image' ? { pdfImage: undefined, coverId: undefined } : {}),
-      }));
-    insert(copies);
-    setSelectedIds(copies.map((o) => o.id));
-  }, [selected, objects, selectedIds, insert]);
 
   const layer = useCallback(
     (dir: 1 | -1) => {
@@ -827,7 +836,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
    * under it is taken off the page as a picture object over its cleared area. Like an opened paragraph it is a
    * preview until it is moved, resized, replaced or deleted.
    */
-  async function onPickPicture(point: { x: number; y: number }) {
+  async function onPickPicture(point: { x: number; y: number }, additive = false) {
     const source = file?.file;
     if (!source || file.status !== 'ready') return;
     const token = ++picking.current;
@@ -867,39 +876,15 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       } else {
         // A page with real content: one of its own images (page-pictures.ts), shown as pdf.js draws it.
         const found = await pagePictureAt(source, p, point);
-        const bytes = found && (await picturePixels(source, p, found.index));
-        if (found && bytes) {
-          const turn = found.rotation ? { rotation: found.rotation } : {};
-          pair = {
-            cover: {
-              id: ids.cover,
-              type: 'whiteout',
-              page: p,
-              ...found.frame,
-              ...turn,
-              color: '#ffffff',
-              pdfImage: { index: found.index },
-            },
-            image: {
-              id: ids.image,
-              type: 'image',
-              page: p,
-              ...found.frame,
-              ...turn,
-              bytes,
-              mime: 'image/png',
-              coverId: ids.cover,
-              pdfImage: { index: found.index, frame: found.frame, rotation: found.rotation },
-            },
-            notice: t.notices.pagePicture,
-          };
-        }
+        const own = found && (await pagePicturePair(source, p, found));
+        if (own) pair = { ...own, notice: t.notices.pagePicture };
       }
     } catch {
       pair = null;
     }
     if (!pair || token !== picking.current || p !== pageNow.current) return;
     const { cover, image } = pair;
+    if (additive) return addToSelection([], [{ cover, image }], true);
     // A picture taken from the page stays under everything added on it (text typed over a scan or an image).
     history.preview((list) => [cover, image, ...list]);
     setOpened({ text: image, coverId: cover.id });
@@ -1003,6 +988,66 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
           reason: text.removal?.reason ? keptReason(text.removal.reason, t.kept) : t.notices.noReason,
         });
 
+  /**
+   * Page items of the selection taken off the page: `place` adds them to the objects (pictures under everything
+   * added on the page, texts over it), `objects` are the ones that move.
+   */
+  function liftPicked(items: Picked[]) {
+    const [under, covers, texts]: [EditorObject[], EditorObject[], TextObject[]] = [[], [], []];
+    for (const item of items) {
+      if ('run' in item) {
+        const choice = choiceFor(item.run);
+        const canvas = pageCanvas.current;
+        const colour = backgroundUnder(canvas, item.run, (canvas?.width ?? 0) / (pageSize?.w ?? 1));
+        const { cover, text } = lift(item.run, colour, choice, loadedFace(choice));
+        covers.push(cover);
+        texts.push(normalize(text) as TextObject);
+      } else under.push(item.cover, item.image);
+    }
+    // One original that cannot leave the file is what there is to say.
+    const said = texts.find((o) => o.removal?.method !== 'content') ?? texts[0];
+    if (said) setNotice(replaceNotice(said));
+    return {
+      place: (list: EditorObject[]) => (items.length ? [...under, ...list, ...covers, ...texts] : list),
+      objects: [...under.filter((o) => o.type === 'image'), ...texts] as EditorObject[],
+    };
+  }
+
+  /** One change to everything selected, as one step: page items in it are taken off the page first. */
+  function editSelection(change: (list: EditorObject[], ids: string[]) => EditorObject[]) {
+    picking.current++;
+    const lifted = liftPicked(picked);
+    const ids = [...selectedIds, ...lifted.objects.map((o) => o.id)];
+    history.set((list) => change(lifted.place(list), ids));
+    setSelectedIds(ids);
+    setPicked([]);
+  }
+
+  function removeSelected() {
+    editSelection((list, ids) => list.filter((o) => !ids.includes(o.id)));
+    setSelectedId(null);
+    setEditingId(null);
+  }
+
+  function duplicate() {
+    if (!selectedCount) return;
+    picking.current++;
+    const lifted = liftPicked(picked);
+    const copies = [...objects.filter((o) => selectedIds.includes(o.id)), ...lifted.objects]
+      // A copy of a picture taken off the page is a picture of its own, not the page's image a second time.
+      .map((o) =>
+        normalize({
+          ...translate(o, 12, 12),
+          id: newId(),
+          ...(o.type === 'image' ? { pdfImage: undefined, coverId: undefined } : {}),
+        }),
+      );
+    history.set((list) => [...lifted.place(list), ...copies]);
+    setSelectedIds(copies.map((o) => o.id));
+    setPicked([]);
+    setEditingId(null);
+  }
+
   /** The text opened from the page and not yet changed: put back when left as it was (finishEditing). */
 
   /** Put back a paragraph opened and left unchanged: the page text shows again and no change is recorded. */
@@ -1025,7 +1070,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     } else {
       setOpened(null);
       history.commit();
-      if (editingObject?.type === 'text' && !editingObject.text.trim()) remove(editingObject.id);
+      if (editingObject?.type === 'text' && !editingObject.text.trim()) {
+        history.set((list) => list.filter((o) => o.id !== editingObject.id));
+        setSelectedId(null);
+      }
     }
     setEditingId(null);
   }
@@ -1034,6 +1082,72 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   function leaveText() {
     if (editingId) finishEditing();
     else if (opened) dropOpened();
+  }
+
+  /** What is opened from the page and unchanged, as an item of the selection: it goes back to the page. */
+  function openedItem(): Picked | null {
+    if (!pristine || !opened) return null;
+    if (opened.run) return { run: opened.run };
+    const cover = objects.find((o) => o.id === opened.coverId);
+    return opened.text.type === 'image' && cover?.type === 'whiteout' ? { cover, image: opened.text } : null;
+  }
+
+  /** Adds to the selection; with `toggle`, what is already in it is taken out instead. */
+  function addToSelection(ids: string[], items: Picked[], toggle: boolean) {
+    picking.current++;
+    const own = pristine && opened ? [opened.text.id, opened.coverId] : [];
+    const again = ids.some((id) => own.includes(id));
+    const item = again ? null : openedItem();
+    const had = selectedIds.filter((id) => !own.includes(id));
+    const hadItems = item ? [...picked, item] : picked;
+    leaveText();
+    const join = <T,>(before: T[], next: T[], same: (a: T, b: T) => boolean) => [
+      ...(toggle ? before.filter((a) => !next.some((b) => same(a, b))) : before),
+      ...next.filter((b) => !before.some((a) => same(a, b))),
+    ];
+    setSelectedIds(join(had, again ? [] : ids, (a, b) => a === b));
+    setPicked(join(hadItems, items, samePicked));
+  }
+
+  /** Selects one text of the page (a click in Select & Move, a press with Shift or Ctrl). */
+  function selectRun(run: TextRun, additive: boolean) {
+    if (additive) return addToSelection([], [{ run }], true);
+    leaveText();
+    setSelectedId(null);
+    setPicked([{ run }]);
+  }
+
+  /** Selects what a dragged box touches, or all of the page: objects, texts, and the page's own pictures. */
+  async function selectArea(box: Box, additive: boolean) {
+    const found = itemsIn(box, pageObjects, pageRuns ?? []);
+    const runs = found.runs.map((run) => ({ run }));
+    if (additive) addToSelection(found.ids, runs, false);
+    else {
+      leaveText();
+      setSelectedIds(found.ids);
+      setPicked(runs);
+    }
+    const source = file?.file;
+    if (!source) return;
+    const token = ++picking.current;
+    const p = page;
+    let pictures: Picked[] = [];
+    try {
+      if ((await scanKind(source, p)) !== 'native') return;
+      const off = pageObjects.flatMap((o) => (o.type === 'whiteout' && o.pdfImage ? [o.pdfImage.index] : []));
+      const images = (await pagePicturesIn(source, p, box)).filter((i) => !off.includes(i.index));
+      pictures = (await Promise.all(images.map((i) => pagePicturePair(source, p, i)))).flatMap(
+        (q) => q ?? [],
+      );
+    } catch {
+      return;
+    }
+    if (!pictures.length || token !== picking.current || p !== pageNow.current) return;
+    setPicked((items) => [...items, ...pictures.filter((q) => !items.some((o) => samePicked(o, q)))]);
+  }
+
+  function selectAll() {
+    if (pageSize) void selectArea({ x: 0, y: 0, ...pageSize }, false);
   }
 
   /** Open a text box for typing (Edit Text click, a second press in Select & Move). */
@@ -1057,23 +1171,21 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     const added = [cover, text].map(normalize);
     // A preview until the text changes: finishEditing drops it when nothing did.
     history.preview((list) => [...list, ...added]);
-    setOpened({ text: added[1], coverId: added[0].id });
+    setOpened({ text: added[1], coverId: added[0].id, run });
     setSelectedId(text.id);
     setEditingId(text.id);
     setNotice(replaceNotice(text));
   }
 
-  /** Drag on existing text: replace it as a preview; the move that follows commits both as one step. */
-  function onLiftRun(run: TextRun, background: string): EditorObject {
+  /** Drag on existing text or on a selection with page items: a preview; the move that follows commits it all. */
+  function onLift(items: Picked[], ids: string[]): EditorObject[] {
     picking.current++;
     leaveText();
-    const choice = choiceFor(run);
-    const face = choice.source === 'upload' ? choice.upload : faces.current.get(faceKey(choice));
-    const { cover, text } = lift(run, background, choice, face);
-    history.preview((list) => [...list, cover, text]);
-    setSelectedId(text.id);
-    setNotice(replaceNotice(text));
-    return text;
+    const lifted = liftPicked(items);
+    history.preview(lifted.place);
+    setSelectedIds([...ids, ...lifted.objects.map((o) => o.id)]);
+    setPicked([]);
+    return lifted.objects;
   }
 
   function placeImage(
@@ -1164,45 +1276,45 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   }
 
   // Keyboard shortcuts.
+  const onKey = useEffectEvent((e: KeyboardEvent) => {
+    if (keyBelongsToControl(e)) return;
+    const mod = e.ctrlKey || e.metaKey;
+    if (mod && e.key.toLowerCase() === 'a' && viewport.current?.contains(e.target as Node)) {
+      e.preventDefault();
+      selectAll();
+    } else if (mod && e.key.toLowerCase() === 'z') {
+      e.preventDefault();
+      if (e.shiftKey) history.redo();
+      else history.undo();
+    } else if (mod && e.key.toLowerCase() === 'y') {
+      e.preventDefault();
+      history.redo();
+    } else if (mod && e.key.toLowerCase() === 'd' && selectedCount) {
+      e.preventDefault();
+      duplicate();
+    } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedCount) {
+      e.preventDefault();
+      removeSelected();
+    } else if (e.key === 'Escape') {
+      setSelectedId(null);
+      // Escape ends a drawing tool; Edit Text stays until another tool is chosen.
+      if (tool !== 'edit-text') setTool('select');
+    } else if (selectedCount && e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      const step = e.shiftKey ? 10 : 1;
+      const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
+      const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+      editSelection((list, ids) => list.map((o) => (ids.includes(o.id) ? translate(o, dx, dy) : o)));
+    } else if (e.key === 'Enter' && selected?.type === 'text' && selectedCount === 1) {
+      e.preventDefault();
+      setEditingId(selected.id);
+    }
+  });
   useEffect(() => {
     if (!file) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (keyBelongsToControl(e)) return;
-      const mod = e.ctrlKey || e.metaKey;
-      if (mod && e.key.toLowerCase() === 'a' && viewport.current?.contains(e.target as Node)) {
-        e.preventDefault();
-        setSelectedIds(pageObjects.map((o) => o.id));
-      } else if (mod && e.key.toLowerCase() === 'z') {
-        e.preventDefault();
-        if (e.shiftKey) history.redo();
-        else history.undo();
-      } else if (mod && e.key.toLowerCase() === 'y') {
-        e.preventDefault();
-        history.redo();
-      } else if (mod && e.key.toLowerCase() === 'd' && selected) {
-        e.preventDefault();
-        duplicate();
-      } else if ((e.key === 'Delete' || e.key === 'Backspace') && selected) {
-        e.preventDefault();
-        remove(selected.id);
-      } else if (e.key === 'Escape') {
-        setSelectedId(null);
-        // Escape ends a drawing tool; Edit Text stays until another tool is chosen.
-        if (tool !== 'edit-text') setTool('select');
-      } else if (selected && e.key.startsWith('Arrow')) {
-        e.preventDefault();
-        const step = e.shiftKey ? 10 : 1;
-        const dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0;
-        const dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
-        history.set((list) => list.map((o) => (selectedIds.includes(o.id) ? translate(o, dx, dy) : o)));
-      } else if (e.key === 'Enter' && selected?.type === 'text') {
-        e.preventDefault();
-        setEditingId(selected.id);
-      }
-    };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [file, tool, selected, selectedIds, pageObjects, history, duplicate, remove, setSelectedId]);
+  }, [file]);
 
   /**
    * Write the edits into a new revision of the document, kept on this device (document-session.ts): Save. Download
@@ -1659,19 +1771,19 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   type="button"
                   className="text-primary"
                   onClick={() => {
-                    setSelectedIds(pageObjects.map((o) => o.id));
+                    selectAll();
                     viewport.current?.querySelector<SVGSVGElement>('svg[role="application"]')?.focus();
                   }}
                 >
                   {t.hintBar.selectAll}
                 </button>
-                {selectedIds.length > 1 && (
+                {(selectedCount > 1 || picked.length > 0) && (
                   <span>
-                    {plural(locale, t.hintBar.selected, selectedIds.length)}{' '}
+                    {plural(locale, t.hintBar.selected, selectedCount)}{' '}
                     <button type="button" className="ms-2 text-primary" onClick={duplicate}>
                       {t.hintBar.duplicate}
                     </button>
-                    <button type="button" className="ms-2 text-error" onClick={() => remove(selectedId!)}>
+                    <button type="button" className="ms-2 text-error" onClick={removeSelected}>
                       {t.hintBar.delete}
                     </button>
                   </span>
@@ -1738,8 +1850,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       }}
                       onStopEdit={(keep) => editingId && finishEditing(keep)}
                       onPickRun={onPickRun}
-                      onLiftRun={onLiftRun}
-                      onPickPicture={(point) => void onPickPicture(point)}
+                      onLift={onLift}
+                      onPickPicture={(point, additive) => void onPickPicture(point, additive)}
+                      picked={picked}
+                      onSelectRun={selectRun}
+                      onSelectArea={(area, additive) => void selectArea(area, additive)}
+                      canvasRef={pageCanvas}
                       base={pageBase}
                       plate={pagePlateNow}
                     />
@@ -1757,13 +1873,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               aria-label={t.inspector.title}
             >
               <StudioPanel title={t.inspector.title} icon={ic_tune}>
-                {selectedIds.length > 1 ? (
+                {selectedCount > 1 ? (
                   <div className="space-y-2 text-label-md">
-                    <p>{plural(locale, t.inspector.multi.summary, selectedIds.length)}</p>
+                    <p>{plural(locale, t.inspector.multi.summary, selectedCount)}</p>
                     <button type="button" className="block text-primary" onClick={duplicate}>
                       {t.inspector.multi.duplicate}
                     </button>
-                    <button type="button" className="block text-error" onClick={() => remove(selectedId!)}>
+                    <button type="button" className="block text-error" onClick={removeSelected}>
                       {t.inspector.multi.delete}
                     </button>
                     {(['left', 'center', 'top', 'distribute'] as const).map((alignment) => (
@@ -1771,35 +1887,37 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                         key={alignment}
                         type="button"
                         className="me-2 rounded bg-surface-container-low px-2 py-1"
-                        disabled={alignment === 'distribute' && selectedIds.length < 3}
+                        disabled={alignment === 'distribute' && selectedCount < 3}
                         onClick={() => {
-                          const items = objects
-                            .filter((o) => selectedIds.includes(o.id))
-                            .sort((a, b) => objectBox(a).x - objectBox(b).x);
-                          const boxes = items.map(objectBox),
-                            minX = Math.min(...boxes.map((b) => b.x)),
-                            maxX = Math.max(...boxes.map((b) => b.x + b.w)),
-                            minY = Math.min(...boxes.map((b) => b.y));
-                          const gap =
-                            (maxX - minX - boxes.reduce((sum, b) => sum + b.w, 0)) /
-                            Math.max(1, items.length - 1);
-                          let x = minX;
-                          const moved = items.map((o) => {
-                            const b = objectBox(o);
-                            const target =
-                              alignment === 'left'
-                                ? minX
-                                : alignment === 'center'
-                                  ? (minX + maxX - b.w) / 2
-                                  : x;
-                            x += b.w + gap;
-                            return translate(
-                              o,
-                              alignment === 'top' ? 0 : target - b.x,
-                              alignment === 'top' ? minY - b.y : 0,
-                            );
+                          editSelection((list, ids) => {
+                            const items = list
+                              .filter((o) => ids.includes(o.id))
+                              .sort((a, b) => objectBox(a).x - objectBox(b).x);
+                            const boxes = items.map(objectBox),
+                              minX = Math.min(...boxes.map((b) => b.x)),
+                              maxX = Math.max(...boxes.map((b) => b.x + b.w)),
+                              minY = Math.min(...boxes.map((b) => b.y));
+                            const gap =
+                              (maxX - minX - boxes.reduce((sum, b) => sum + b.w, 0)) /
+                              Math.max(1, items.length - 1);
+                            let x = minX;
+                            const moved = items.map((o) => {
+                              const b = objectBox(o);
+                              const target =
+                                alignment === 'left'
+                                  ? minX
+                                  : alignment === 'center'
+                                    ? (minX + maxX - b.w) / 2
+                                    : x;
+                              x += b.w + gap;
+                              return translate(
+                                o,
+                                alignment === 'top' ? 0 : target - b.x,
+                                alignment === 'top' ? minY - b.y : 0,
+                              );
+                            });
+                            return list.map((o) => moved.find((m) => m.id === o.id) ?? o);
                           });
-                          history.set((list) => list.map((o) => moved.find((m) => m.id === o.id) ?? o));
                         }}
                       >
                         {t.inspector.multi[ALIGN_LABEL[alignment]]}
@@ -1831,7 +1949,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       if (pristine) history.commit();
                       history.set((list) => patchObject(list, selected.id, patch), mergeKey);
                     }}
-                    onDelete={() => selected && remove(selected.id)}
+                    onDelete={removeSelected}
                     onDuplicate={duplicate}
                     onLayer={layer}
                     onReplacePicture={() => {

@@ -2905,3 +2905,11 @@ SIZE TO FONT FAMILY
 DONT CLAIR ITS FIXED UNTIL ITS ACTUALY IS
 
 → Real background under edits, Chromium's fonts kept, tight rows share their room (`docs/HANDOFF.md` 2026-12-30).
+
+### 2026-12-30 (Edit PDF: select several items)
+
+in edit pdf tool , when try to select and move item or text or anything , i just found out i cant select multiple items
+at once , so add that i can with mouse select items in bulk by passing my mouse or i can select just 2 or 3
+deploy after u finish , u have full permission
+
+→ A dragged box or Shift/Ctrl+click selects several texts, pictures and objects (`docs/HANDOFF.md` 2026-12-30).

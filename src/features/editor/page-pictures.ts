@@ -8,6 +8,7 @@ import type { Box, RemovalTarget } from '@/lib/pdf/editor-model';
 import type { PageImage } from '@/lib/pdf/page-images';
 import { runPdfTask } from '@/lib/pdf/client';
 import { closePdf, openPdf } from '@/lib/pdf/render';
+import { touches } from './selection';
 import { withDocument } from './text-runs';
 
 /** Larger files are not read in the worker (as for text detection). */
@@ -66,6 +67,19 @@ export async function pagePictureAt(
   for (let i = images.length - 1; i >= 0; i--)
     if (liftable(images[i]) && inside(images[i], point)) return images[i];
   return null;
+}
+
+/** The pictures a dragged box touches that can be taken off the page, not the one it was drawn inside of. */
+export async function pagePicturesIn(file: Blob, pageIndex: number, box: Box): Promise<PageImage[]> {
+  const corners = [
+    { x: box.x, y: box.y },
+    { x: box.x + box.w, y: box.y },
+    { x: box.x, y: box.y + box.h },
+    { x: box.x + box.w, y: box.y + box.h },
+  ];
+  return (await pagePictures(file, pageIndex)).filter(
+    (i) => liftable(i) && touches(box, i.frame, i.rotation) && !corners.every((c) => inside(i, c)),
+  );
 }
 
 /** The parts of a page (boxes in points) that are pictures large enough to hold text of their own. */
