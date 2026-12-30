@@ -262,6 +262,26 @@ html:has(dialog[data-scroll-lock]:modal) {
 }
 
 /* Indeterminate progress bar (features/workspace/Feedback.tsx). */
+/* The cursor of a text typed in place on the page (editor PageStage). */
+@keyframes nova-caret {
+  0%,
+  55% {
+    opacity: 1;
+  }
+  56%,
+  100% {
+    opacity: 0;
+  }
+}
+.nova-caret {
+  animation: nova-caret 1.06s steps(1) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .nova-caret {
+    animation: none;
+  }
+}
+
 @keyframes progress {
   0% {
     transform: translateX(-100%);

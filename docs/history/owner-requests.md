@@ -2905,3 +2905,21 @@ SIZE TO FONT FAMILY
 DONT CLAIR ITS FIXED UNTIL ITS ACTUALY IS
 
 → Real background under edits, Chromium's fonts kept, tight rows share their room (`docs/HANDOFF.md` 2026-12-30).
+
+### 2026-12-30 (Edit Text: a typed letter lands on the other line)
+
+(with two screenshots of the heading "Avis d'Opéré" / "d'achat de Titres en Bourse": "O" typed beside the "O" of line
+one became "Od'achat de Titres en Bourse") and a long brief, "FABLE 5.2 EXTRA — PDF NOVA: COMPLETE PDF TEXT EDITING
+ENGINE REPAIR — Eliminate Character Misplacement, Incorrect Line Breaks, Font Changes, Cursor Errors & Document Layout
+Corruption". Its points: do not fix only this example; find the real cause and remove the whole class of
+wrong-position errors (a character on another line, the wrong character replaced, text that jumps on opening or
+saving, spaces or line breaks changed, wrong selection, one run changing another, zoom dependence, rotated text);
+make the cursor, selection, Backspace, Delete and arrows natural at 50–300% zoom; keep the layout locked and report
+overflow; Unicode and right-to-left correct; the saved PDF must match the preview; build a large automated suite
+(the screenshot bug as a permanent test, 100+ cases, seeded random tests, picture differences), check several
+browsers, then deploy through the usual workflow and verify. No paid PDF SDKs, no cloud processing, no fake results,
+no claim that every PDF is perfectly editable, keep a rollback. Closing lines: "DO NOT JUST FIX THE LETTER “O”."
+"FIX THE ENGINEERING REASONS WHY ANY CHARACTER COULD EVER BE INSERTED INTO THE WRONG POSITION."
+
+→ The cursor, clicks, selection and cursor keys go by the page's own lines; each line keeps what is typed on it
+(`docs/HANDOFF.md` 2026-12-30, `docs/EDIT_PDF_PRECISION.md` section 15).

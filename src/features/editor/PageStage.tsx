@@ -14,13 +14,18 @@ import {
 import { openPdf } from '@/lib/pdf/render';
 import {
   caretAt,
+  caretMove,
+  caretPlace,
   coverShift,
   cutBoxes,
   cutCorners,
+  lineStarts,
+  selectionSpans,
+  wordAt,
   type CutBox,
   type LocalLayout,
 } from '@/lib/pdf/local-edit';
-import { fittedText, localLayoutOf, textCss } from './fonts';
+import { fittedText, localLayoutOf, slantAt, textCss } from './fonts';
 import { ObjectShape } from './ObjectShape';
 import { ic_drag_indicator } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
@@ -176,7 +181,8 @@ export interface StageProps {
   toolDefaults?: EditorObject;
   onCreate: (tool: Tool, box: Box, points?: { x: number; y: number }[]) => void;
   onStartEdit: (id: string) => void;
-  onEditText: (id: string, text: string) => void;
+  /** `caret`: where the edit left the cursor (it tells which line a character typed between two lines is in). */
+  onEditText: (id: string, text: string, caret?: number) => void;
   /** `keep`: an unchanged opened paragraph stays selected (Escape, focus moving to another control). */
   onStopEdit: (keep?: boolean) => void;
   /** Click on existing text: replace it and start typing. */
@@ -218,6 +224,63 @@ function typingBox(o: TextObject, layout: LocalLayout | null): { left: number; w
   if (!line?.xs.length || o.rotation || o.source?.lines[0].visual !== undefined) return null;
   const glyphs = line.xs[line.xs.length - 1] - line.xs[0] + o.size + TEXT_PADDING * 2;
   return { left: line.xs[0] - TEXT_PADDING, width: Math.max(o.align === 'left' ? o.w : 0, glyphs) };
+}
+
+/**
+ * The cursor and the selection of a text typed in its original lines, drawn on the glyphs' own places (local-edit.ts
+ * caretPlace): the text box that takes the typing is invisible, and a browser lays the same characters out
+ * differently (it wraps and centres them itself), so its own cursor would stand somewhere else.
+ */
+function TypingCaret({
+  o,
+  layout,
+  sel,
+  zoom,
+}: {
+  o: TextObject;
+  layout: LocalLayout;
+  sel: readonly [number, number];
+  zoom: number;
+}) {
+  const at = caretPlace(o, layout, sel[0]);
+  const [up, down] = [o.size * 0.86, o.size * 0.22];
+  return (
+    <g
+      data-typing-caret={sel[0] === sel[1] ? sel[0] : `${sel[0]}-${sel[1]}`}
+      data-caret-line={at.line}
+      pointerEvents="none"
+      transform={o.rotation ? `rotate(${o.rotation} ${o.x + o.w / 2} ${o.y + o.h / 2})` : undefined}
+    >
+      {sel[0] === sel[1] ? (
+        <line
+          // Keyed by its place: the blink starts again (shown) each time it moves.
+          key={`${at.line}:${at.x}`}
+          className="nova-caret"
+          x1={at.x}
+          x2={at.x}
+          y1={at.baseline - up}
+          y2={at.baseline + down}
+          transform={slantAt(o, at.baseline)}
+          stroke={o.outline?.color ?? o.color}
+          strokeWidth={Math.max(0.6, 1.2 / zoom)}
+        />
+      ) : (
+        selectionSpans(o, layout, sel[0], sel[1]).map((span) => (
+          <rect
+            key={`${span.line}:${span.x}`}
+            data-selection-line={span.line}
+            x={span.x}
+            y={span.baseline - up}
+            width={span.w}
+            height={up + down}
+            transform={slantAt(o, span.baseline)}
+            fill="Highlight"
+            fillOpacity={0.4}
+          />
+        ))
+      )}
+    </g>
+  );
 }
 
 export function PageStage(props: StageProps) {
@@ -305,14 +368,49 @@ export function PageStage(props: StageProps) {
       );
     if (layout && o.id === editingId) typingLocal = layout;
   }
-  const typed = editing?.type === 'text' ? typingBox(editing, typingLocal) : null;
+  /** The layout of the text typed in its original lines, when it is one: its cursor goes by this, not the box. */
+  const typing: LocalLayout | null = typingLocal;
+  const typed = editing?.type === 'text' ? typingBox(editing, typing) : null;
+  /** The text box's selection (start, end), as the cursor drawn on the page shows it. */
+  const [sel, setSel] = useState<readonly [number, number] | null>(null);
+  const syncSel = () => {
+    const el = textareaRef.current;
+    setSel((was) =>
+      !el
+        ? null
+        : was && was[0] === el.selectionStart && was[1] === el.selectionEnd
+          ? was
+          : [el.selectionStart, el.selectionEnd],
+    );
+  };
+  /** The horizontal place a run of Up and Down keys keeps; the press that may become a drag; the click count. */
+  const goalX = useRef<number | null>(null);
+  const dragAnchor = useRef<number | null>(null);
+  const press = useRef<{ touch: boolean; pointer: number } | null>(null);
+  /** Puts the cursor (or a selection from `anchor`) of the text typed in place. */
+  function select(el: HTMLTextAreaElement, focus: number, anchor = focus) {
+    el.setSelectionRange(
+      Math.min(anchor, focus),
+      Math.max(anchor, focus),
+      focus < anchor ? 'backward' : 'forward',
+    );
+    syncSel();
+  }
+  /** The two ends of the text box's selection: the one that stays and the one that moves. */
+  const ends = (el: HTMLTextAreaElement): [anchor: number, focus: number] =>
+    el.selectionDirection === 'backward'
+      ? [el.selectionEnd, el.selectionStart]
+      : [el.selectionStart, el.selectionEnd];
   // A click that opens a text puts the cursor where it was made, not before the first character.
   const placeCaret = useEffectEvent(() => {
     const at = caretPoint.current;
     caretPoint.current = null;
-    if (!at || editing?.type !== 'text') return;
-    const k = caretAt(editing, localLayoutOf(editing), at.x, at.y);
-    textareaRef.current?.setSelectionRange(k, k);
+    goalX.current = null;
+    if (at && editing?.type === 'text') {
+      const k = caretAt(editing, localLayoutOf(editing), at.x, at.y);
+      textareaRef.current?.setSelectionRange(k, k);
+    }
+    syncSel();
   });
   useEffect(() => {
     if (editingId) placeCaret();
@@ -801,6 +899,9 @@ export function PageStage(props: StageProps) {
                 <SelectionFrame o={o} handleSize={0} zoom={zoom} onHandleDown={() => {}} />
               </g>
             ))}
+        {editing?.type === 'text' && typing && sel && (
+          <TypingCaret o={editing} layout={typing} sel={sel} zoom={zoom} />
+        )}
         {selected && !editing && (props.selectedIds?.length ?? 1) <= 1 && (
           <SelectionFrame
             o={selected}
@@ -857,7 +958,53 @@ export function PageStage(props: StageProps) {
           aria-label={t.textBox}
           dir="auto"
           value={editing.text}
-          onChange={(e) => props.onEditText(editing.id, e.target.value)}
+          onChange={(e) => {
+            props.onEditText(editing.id, e.target.value, e.target.selectionStart);
+            syncSel();
+          }}
+          onSelect={syncSel}
+          // A text typed in its original lines: a press goes to the glyph under it on the page. The box's own
+          // (invisible) text is wrapped and centred by the browser, so its own hit test finds other characters.
+          onPointerDown={(e) => {
+            if (!typing || e.button !== 0) return;
+            press.current = { touch: e.pointerType === 'touch', pointer: e.pointerId };
+            goalX.current = null;
+            dragAnchor.current = null;
+          }}
+          onMouseDown={(e) => {
+            // A finger: the browser handles the tap itself (it brings the keyboard up); the cursor is put right
+            // on the click that follows.
+            if (!typing || e.button !== 0 || !press.current || press.current.touch) return;
+            // The browser's own cursor placing, drag selection and double-click word are replaced here.
+            e.preventDefault();
+            const el = e.currentTarget;
+            const p = point(e);
+            const k = caretAt(editing, typing, p.x, p.y);
+            // (detail: the click count, by the system's own double-click speed and distance.)
+            if (e.detail === 2) select(el, wordAt(editing.text, k)[1], wordAt(editing.text, k)[0]);
+            else if (e.detail > 2) {
+              const line = caretPlace(editing, typing, k).line;
+              const start = lineStarts(typing)[line];
+              select(el, start + typing.lines[line].text.length, start);
+            } else {
+              dragAnchor.current = e.shiftKey ? ends(el)[0] : k;
+              select(el, k, dragAnchor.current);
+              el.setPointerCapture(press.current.pointer);
+            }
+          }}
+          onPointerMove={(e) => {
+            if (!typing || dragAnchor.current === null || !e.currentTarget.hasPointerCapture(e.pointerId))
+              return;
+            const p = point(e);
+            select(e.currentTarget, caretAt(editing, typing, p.x, p.y), dragAnchor.current);
+          }}
+          onPointerUp={() => (dragAnchor.current = null)}
+          onPointerCancel={() => (dragAnchor.current = null)}
+          onClick={(e) => {
+            if (!typing || !press.current?.touch) return;
+            const p = point(e);
+            select(e.currentTarget, caretAt(editing, typing, p.x, p.y));
+          }}
           onBlur={(e) => {
             // A new, empty box styled before typing (focus moved into the Inspector) stays open; clicking the page
             // elsewhere, Escape or another tool still ends it (and removes it while empty).
@@ -867,8 +1014,34 @@ export function PageStage(props: StageProps) {
           onKeyDown={(e) => {
             if (e.key === 'Escape') props.onStopEdit(true);
             e.stopPropagation();
+            if (!typing) return;
+            // Up, Down, Home and End go by the page's lines, not by the lines of the invisible box.
+            const line = !e.ctrlKey && !e.altKey;
+            const move =
+              line && !e.metaKey && e.key === 'ArrowUp'
+                ? 'up'
+                : line && !e.metaKey && e.key === 'ArrowDown'
+                  ? 'down'
+                  : line && (e.key === 'Home' || (e.metaKey && e.key === 'ArrowLeft'))
+                    ? 'home'
+                    : line && (e.key === 'End' || (e.metaKey && e.key === 'ArrowRight'))
+                      ? 'end'
+                      : null;
+            if (!move) {
+              if (e.key !== 'Shift') goalX.current = null;
+              return;
+            }
+            e.preventDefault();
+            const el = e.currentTarget;
+            const [anchor, focus] = ends(el);
+            if (move === 'up' || move === 'down') goalX.current ??= caretPlace(editing, typing, focus).x;
+            else goalX.current = null;
+            const k = caretMove(editing, typing, focus, move, goalX.current ?? undefined);
+            select(el, k, e.shiftKey ? anchor : k);
           }}
-          className="absolute resize-none overflow-hidden bg-white/60 outline-1 outline-primary-container outline-dashed"
+          className={`absolute resize-none overflow-hidden bg-white/60 outline-1 outline-primary-container outline-dashed ${
+            typing ? 'selection:bg-transparent selection:text-transparent' : ''
+          }`}
           style={{
             left: (typed?.left ?? editing.x) * zoom,
             top: editing.y * zoom,
@@ -899,9 +1072,8 @@ export function PageStage(props: StageProps) {
               ]
                 .filter(Boolean)
                 .join(' ') || undefined,
-            ...(typingLocal
-              ? { color: 'transparent', caretColor: editing.color, background: 'transparent' }
-              : {}),
+            // Typed in its original lines: the page shows the glyphs, the cursor and the selection (TypingCaret).
+            ...(typing ? { color: 'transparent', caretColor: 'transparent', background: 'transparent' } : {}),
           }}
         />
       )}

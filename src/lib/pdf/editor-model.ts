@@ -342,6 +342,12 @@ export interface TextObject extends Base, Box {
   source?: TextSource;
   /** Layout Lock (default) or Controlled Reflow, for a text with a `source`. */
   layoutMode?: LayoutMode;
+  /**
+   * A text typed in its original lines: each line's text as typed (joined by one space they are `text`). It says
+   * which line a character typed where two lines meet belongs to; ignored once `text` is changed any other way
+   * (local-edit.ts editedLines).
+   */
+  lineTexts?: string[];
   fontStatus?: FontStatus;
   /** Font name shown to the user ("Arial Bold", or the closest available font). */
   fontLabel?: string;

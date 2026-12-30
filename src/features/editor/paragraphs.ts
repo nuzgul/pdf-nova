@@ -287,15 +287,24 @@ interface Block {
 
 const center = (l: ParagraphLine) => l.x + l.w / 2;
 
-function alignment(a: Line, b: Line, tol: number): TextAlign | null {
-  const left = Math.abs(a.x - b.x) <= tol;
-  const right = Math.abs(a.x + a.w - (b.x + b.w)) <= tol;
-  // Right-to-left text starts at the right edge.
-  if (a.dir === 'rtl' && right) return 'right';
-  if (left) return 'left';
-  if (Math.abs(center(a) - center(b)) <= tol) return 'center';
-  if (right) return 'right';
-  return null;
+/**
+ * The edge (or the centre) every one of `lines` shares with the first within `tol`. The side the text starts on
+ * (left; right for right-to-left text) wins unless another fits clearly better: two centred lines of nearly the
+ * same width also start nearly at the same place, and the lines after them tell which it is.
+ */
+function alignment(lines: readonly Line[], tol: number): TextAlign | null {
+  const [first, ...rest] = lines;
+  const off = {
+    left: Math.max(...rest.map((l) => Math.abs(first.x - l.x))),
+    center: Math.max(...rest.map((l) => Math.abs(center(first) - center(l)))),
+    right: Math.max(...rest.map((l) => Math.abs(first.x + first.w - (l.x + l.w)))),
+  };
+  const fit = (['left', 'center', 'right'] as const).filter((k) => off[k] <= tol);
+  if (!fit.length) return null;
+  const start = first.dir === 'rtl' ? 'right' : 'left';
+  const best = Math.min(...fit.map((k) => off[k]));
+  if (fit.includes(start) && off[start] <= best + tol / 6) return start;
+  return fit.reduce((a, b) => (off[b] < off[a] ? b : a));
 }
 
 function accepts(block: Block, line: Line): boolean {
@@ -306,17 +315,18 @@ function accepts(block: Block, line: Line): boolean {
   const gap = line.baseline - last.baseline;
   if (gap < line.size * 0.95 || gap > line.size * 1.8) return false;
   if (block.pitch !== null && Math.abs(gap - block.pitch) > line.size * 0.15) return false;
-  const tol = line.size * 0.6;
-  if (block.align === null) {
-    const align = alignment(first, line, tol);
-    // A name and the number under it that only happen to end at the same place are two cells.
-    if (align === 'right' && line.dir === 'ltr' && NUMERIC.test(first.text) !== NUMERIC.test(line.text))
-      return false;
-    return align !== null;
-  }
-  if (block.align === 'left') return Math.abs(first.x - line.x) <= tol;
-  if (block.align === 'center') return Math.abs(center(first) - center(line)) <= tol;
-  return Math.abs(first.x + first.w - (line.x + line.w)) <= tol;
+  // One edge or centre must hold for every line so far and this one: not the one the first two lines happened to
+  // share (a centred heading whose first lines are about as wide was cut in two at its third line).
+  const align = alignment([...block.lines, line], line.size * 0.6);
+  // A name and the number under it that only happen to end at the same place are two cells.
+  if (
+    block.lines.length === 1 &&
+    align === 'right' &&
+    line.dir === 'ltr' &&
+    NUMERIC.test(first.text) !== NUMERIC.test(line.text)
+  )
+    return false;
+  return align !== null;
 }
 
 /** Upright lines → paragraphs (see the module comment). */
@@ -336,11 +346,9 @@ function uprightParagraphs(segments: TextSegment[], blanks: readonly Blank[] = [
       continue;
     }
     const prev = target.lines.at(-1)!;
-    if (target.lines.length === 1) {
-      target.align = alignment(target.lines[0], line, line.size * 0.6) ?? 'left';
-      target.pitch = line.baseline - prev.baseline;
-    }
+    if (target.lines.length === 1) target.pitch = line.baseline - prev.baseline;
     target.lines.push(line);
+    target.align = alignment(target.lines, line.size * 0.6) ?? 'left';
     // A clearly short line that ends a sentence closes the paragraph (on its starting side).
     const widest = Math.max(...target.lines.map((l) => l.w));
     const start = target.lines[0].dir === 'rtl' ? 'right' : 'left';

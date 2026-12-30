@@ -6,7 +6,7 @@
  * content, in reading order (search and copy work). Preview and export share this layout. Anything else (moved,
  * restyled, a line break added or removed) goes through the paragraph layout instead.
  */
-import { visualLine } from './bidi';
+import { visualLine, visualOrder } from './bidi';
 import type { EmbeddedFont, SourceGlyph, TextObject, TextSource } from './editor-model';
 
 /**
@@ -135,6 +135,8 @@ export interface LocalLine {
   baseline: number;
   /** Where each character starts (visual page points). */
   xs: number[];
+  /** Where the line's last character ends. */
+  end: number;
   /**
    * Each character's glyph in one of the source fonts (kept, or new in the font of the text it lands in); null for a
    * gap (a space with no glyph) or a ligature's later characters; undefined for a new character in the text's font.
@@ -258,8 +260,12 @@ function splitLines(lines: readonly string[], after: string): string[] | null {
 
 /** A word gap absorbs a change of width up to this share of the line's natural word gap. */
 const GAP_ABSORB = 0.5;
-/** The space (em, a word space) a longer cell leaves to the next one on its row while the row has room for it. */
-const ROOM_MARGIN = 0.25;
+/**
+ * The space (em) a longer cell leaves to the next one on its row while the row has room for it: more than the gap
+ * under which two numbers read as one text (paragraphs.ts CELL_GAP, 0.3 em), so the saved file opened again still
+ * has two cells.
+ */
+const ROOM_MARGIN = 0.32;
 /** A gap this many natural word gaps wide or more is positioned (a tab stop, a column), not a word gap. */
 const POSITIONED = 2;
 
@@ -429,10 +435,16 @@ export function localLayout(
   )
     return null;
   if (src.text === o.text) return { lines: src.lines, edits: [] };
-  const cut = splitLines(
-    src.lines.map((l) => l.text),
-    o.text,
-  );
+  // The lines as they were typed in (which line a character typed where two lines meet belongs to), else the cut
+  // that changes the fewest characters.
+  const typedLines =
+    o.lineTexts?.length === src.lines.length && o.lineTexts.join(' ') === o.text ? o.lineTexts : null;
+  const cut =
+    typedLines ??
+    splitLines(
+      src.lines.map((l) => l.text),
+      o.text,
+    );
   if (!cut) return null;
   const scale = (o.hScale ?? 100) / 100;
   const tc = o.letterSpacing ?? 0;
@@ -680,6 +692,14 @@ export function localLayout(
       text: now,
       baseline: line.baseline,
       xs,
+      end:
+        d < len
+          ? line.end + moveAfter(len - 1)
+          : fresh.length
+            ? begin + moveNew + width
+            : c > 0
+              ? glyphEnd(line, c - 1) + moveBefore(c - 1)
+              : begin + moveNew,
       glyphs,
       ...(styles.some(Boolean) ? { styles } : {}),
       ...(paints.some((p) => p !== undefined) ? { paints } : {}),
@@ -700,24 +720,197 @@ export function localLayout(
 }
 
 /**
+ * Where the cursor is in a text typed in place. The text is its lines joined by one space, so every place in it is
+ * on exactly one line: the end of a line is before the space that joins it to the next, whose start is after it.
+ * The geometry is the layout's (the glyphs' own places on the page), never a text box's: a browser wraps, centres
+ * and measures the same characters differently.
+ */
+export interface CaretPlace {
+  line: number;
+  /** Characters of that line before the cursor. */
+  col: number;
+  x: number;
+  baseline: number;
+}
+
+/** Where each line of the layout starts in the text. */
+export function lineStarts(l: LocalLayout): number[] {
+  let at = 0;
+  return l.lines.map(({ text }) => {
+    const start = at;
+    at += text.length + 1;
+    return start;
+  });
+}
+
+/**
+ * One line's characters in reading order with the places they are seen at: for a left-to-right line the glyphs'
+ * own order; for a line with right-to-left text (its glyphs lie as seen) the order and directions the Unicode
+ * bidirectional algorithm gives its text.
+ */
+function lineGeometry(o: TextObject, l: LocalLayout, i: number) {
+  const { xs, end, text } = l.lines[i];
+  const n = text.length;
+  const start = lineStarts(l)[i];
+  const bidi = o.source?.lines[i]?.visual === undefined ? null : visualOrder(o.text.slice(start, start + n));
+  /** The place (from the left) of each character in reading order, and whether it runs right to left. */
+  const pos = bidi ? bidi.order.map((_, k) => bidi.order.indexOf(k)) : null;
+  const odd = (k: number) => !!bidi && bidi.levels[k] % 2 === 1;
+  const left = (v: number) => xs[v];
+  const right = (v: number) => (v + 1 < n ? xs[v + 1] : end);
+  const at = (k: number) => (pos ? pos[k] : k);
+  return {
+    n,
+    start,
+    /** The edges of character k (reading order) as seen. */
+    span: (k: number): [number, number] => [left(at(k)), right(at(k))],
+    /** Where the cursor stands before character `col`: on that character's leading edge, or after the last one. */
+    x(col: number): number {
+      if (!n) return end;
+      if (col < n) return odd(col) ? right(at(col)) : left(at(col));
+      return odd(n - 1) ? left(at(n - 1)) : right(at(n - 1));
+    },
+    /** The cursor place nearest x: before a character when x is on its leading half, after it otherwise. */
+    col(x: number): number {
+      if (!n) return 0;
+      let v = xs.findIndex((_, k) => x < right(k));
+      if (v < 0) v = n - 1;
+      const k = bidi ? bidi.order[v] : v;
+      const leading = x < (left(v) + right(v)) / 2 !== odd(k);
+      return leading ? k : k + 1;
+    },
+  };
+}
+
+/** The line and place of a cursor at `offset` of the text. */
+export function caretPlace(o: TextObject, l: LocalLayout, offset: number): CaretPlace {
+  const starts = lineStarts(l);
+  let line = starts.findLastIndex((s) => s <= offset);
+  if (line < 0) line = 0;
+  const g = lineGeometry(o, l, line);
+  const col = Math.max(0, Math.min(g.n, offset - g.start));
+  return { line, col, x: g.x(col), baseline: l.lines[line].baseline };
+}
+
+/**
  * The place in a text's characters nearest a point of the page (visual points): where a click on it puts the cursor.
- * The end of the text when its glyphs' places are not known one by one (laid out as a paragraph, right to left).
+ * The line is the one whose letters the point is nearest to; the place in it comes from its glyphs' own positions.
  */
 export function caretAt(o: TextObject, l: LocalLayout | null, x: number, y: number): number {
   const lines = l?.lines;
-  if (!lines?.length || o.source?.lines.some((s) => s.visual !== undefined)) return o.text.length;
+  if (!l || !lines?.length) return o.text.length;
   if (o.rotation) [x, y] = turn(x, y, -o.rotation, o.x + o.w / 2, o.y + o.h / 2);
   // The middle of the letters, a third of an em above the baseline.
   const off = (i: number) => Math.abs(lines[i].baseline - o.size / 3 - y);
   const i = lines.reduce((best, _, k) => (off(k) < off(best) ? k : best), 0);
-  const { xs, text, glyphs } = lines[i];
-  // Before a character when the point is left of its middle.
-  const last = xs.length - 1;
-  const endOf = (k: number) => (k < last ? xs[k + 1] : xs[k] + (glyphs[k]?.[2] ?? o.size / 2));
-  let k = xs.findIndex((at, n) => x < (at + endOf(n)) / 2);
-  if (k < 0) k = text.length;
-  // Lines are joined by one space.
-  return Math.min(o.text.length, lines.slice(0, i).reduce((n, { text: t }) => n + t.length + 1, 0) + k);
+  const g = lineGeometry(o, l, i);
+  return Math.min(o.text.length, g.start + g.col(x));
+}
+
+/**
+ * Where a cursor key takes the cursor: a line up or down keeps the horizontal place (`goalX`, the place the move
+ * began at, kept over several lines), Home and End go to the ends of the line the cursor is on. Lines are the
+ * page's, not a text box's.
+ */
+export function caretMove(
+  o: TextObject,
+  l: LocalLayout,
+  offset: number,
+  key: 'up' | 'down' | 'home' | 'end',
+  goalX?: number,
+): number {
+  const at = caretPlace(o, l, offset);
+  const g = lineGeometry(o, l, at.line);
+  if (key === 'home') return g.start;
+  if (key === 'end') return g.start + g.n;
+  const to = at.line + (key === 'up' ? -1 : 1);
+  if (to < 0) return 0;
+  if (to >= l.lines.length) return o.text.length;
+  const next = lineGeometry(o, l, to);
+  return next.start + next.col(goalX ?? at.x);
+}
+
+/**
+ * What a selection from `from` to `to` covers on the page: per line, the spans of its characters (several on a line
+ * that mixes directions). The space that joins two lines has no place of its own.
+ */
+export function selectionSpans(
+  o: TextObject,
+  l: LocalLayout,
+  from: number,
+  to: number,
+): { line: number; x: number; w: number; baseline: number }[] {
+  const out: { line: number; x: number; w: number; baseline: number }[] = [];
+  l.lines.forEach((line, i) => {
+    const g = lineGeometry(o, l, i);
+    const spans: [number, number][] = [];
+    for (let k = Math.max(0, from - g.start); k < Math.min(g.n, to - g.start); k++) spans.push(g.span(k));
+    spans.sort((a, b) => a[0] - b[0]);
+    const joined: [number, number][] = [];
+    for (const [x0, x1] of spans) {
+      const last = joined.at(-1);
+      if (last && x0 <= last[1] + 0.01) last[1] = Math.max(last[1], x1);
+      else joined.push([x0, x1]);
+    }
+    for (const [x0, x1] of joined) out.push({ line: i, x: x0, w: x1 - x0, baseline: line.baseline });
+  });
+  return out;
+}
+
+/** The word (letters, digits and the marks inside them) around a place in a text, or the one character there. */
+export function wordAt(text: string, offset: number): [number, number] {
+  const word = (k: number) => /[\p{L}\p{N}\p{M}_]/u.test(text[k] ?? '');
+  let k = Math.min(offset, text.length - 1);
+  if (k < 0) return [0, 0];
+  // A click after a word's last letter still means that word.
+  if (!word(k) && k > 0 && word(k - 1) && k === offset) k--;
+  if (!word(k)) return [k, k + 1];
+  let [a, b] = [k, k + 1];
+  while (a > 0 && word(a - 1)) a--;
+  while (b < text.length && word(b)) b++;
+  return [a, b];
+}
+
+/**
+ * The lines of a text typed in place after an edit that leaves the cursor at `caret` of `next`: the edit is what
+ * lies before the cursor (typed or pasted text ends there, a deletion happened there), so it lands on the line the
+ * cursor was on, also where two lines meet or next to a character like it ("O" typed beside an "O", a space typed
+ * at a line's end). Undefined when the edit took out the space between two lines (they are cut again by content)
+ * or the text is not typed in place.
+ */
+export function editedLines(
+  o: TextObject,
+  l: LocalLayout | null,
+  next: string,
+  caret: number,
+): string[] | undefined {
+  if (!l || l.lines.length < 2 || next.includes('\n')) return undefined;
+  const old = o.text;
+  let tail = next.length - caret;
+  let head: number;
+  if (tail >= 0 && tail <= old.length && old.endsWith(next.slice(caret))) {
+    const limit = Math.min(caret, old.length - tail);
+    head = 0;
+    while (head < limit && old[head] === next[head]) head++;
+  } else [head, tail] = common(old, next);
+  const [gone, grown] = [old.length - tail, next.length - old.length];
+  // Each line's start moves with the text before it; a start whose joining space the edit removed is gone.
+  const starts: number[] = [];
+  for (const s of lineStarts(l).slice(1)) {
+    if (s - 1 >= gone) starts.push(s + grown);
+    else if (s - 1 < head) starts.push(s);
+  }
+  if (starts.length !== l.lines.length - 1) return undefined;
+  return [0, ...starts].map((s, i) => next.slice(s, i < starts.length ? starts[i] - 1 : next.length));
+}
+
+/** A text object after typing changed its text to `text`, the cursor left at `caret`: its lines kept as typed. */
+export function typedText(o: TextObject, l: LocalLayout | null, text: string, caret?: number): TextObject {
+  const next = { ...o, text };
+  const lines = caret === undefined ? undefined : editedLines(o, l, text, caret);
+  if (lines) next.lineTexts = lines;
+  else delete next.lineTexts;
+  return next;
 }
 
 /**

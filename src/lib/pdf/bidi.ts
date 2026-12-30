@@ -35,6 +35,16 @@ export function visualLine(line: string): string | null {
 }
 
 /**
+ * How a line's characters lie on the page: `order[v]` is the character (place in the text) seen v-th from the left,
+ * `levels[k]` the direction of character k (odd: right to left). Null until bidi-js is loaded.
+ */
+export function visualOrder(line: string): { order: number[]; levels: Uint8Array } | null {
+  if (!ready) return null;
+  const embedding = ready.getEmbeddingLevels(line, rtlLine(line) ? 'rtl' : 'ltr');
+  return { order: ready.getReorderedIndices(line, embedding), levels: embedding.levels };
+}
+
+/**
  * The line's runs in visual (left-to-right) order, each as the string to hand to fontkit so that its shaped
  * glyphs come out in visual order.
  */

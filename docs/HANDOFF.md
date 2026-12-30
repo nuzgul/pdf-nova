@@ -1,5 +1,27 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-30: Edit Text cursor goes by the page's lines (a typed letter no longer lands on the other line) — DEPLOY PENDING
+
+Owner (two screenshots and a long brief, `docs/history/owner-requests.md`): "O" typed beside the "O" of a two-line
+centred heading became "Od'achat…" on line two. "DO NOT JUST FIX THE LETTER O."
+- **Cause:** a text typed in its original lines is entered through an invisible textarea; for a paragraph the browser
+  wrapped and centred it its own way, so every click after the first, the cursor, the selection and Up/Down/Home/End
+  went by lines the page does not have. Any paragraph of two or more lines, any zoom.
+- **Fix:** the cursor, click, drag, double/triple click, Shift selection and cursor keys now use the glyph positions
+  the preview and the export use (`local-edit.ts` `caretPlace`/`caretAt`/`caretMove`/`selectionSpans`, `PageStage`
+  `TypingCaret`); the textarea only takes the keyboard. Each line keeps what is typed on it (`TextObject.lineTexts`):
+  " net" at the end of line one no longer moves to line two.
+- **Also found by the new tests:** a centred 3-line heading with two lines about as wide was split in two
+  (`paragraphs.ts` `alignment`); a grown table cell left 0.25 em to its neighbour and read back joined to it (now 0.32).
+- Details, proof and limits: `docs/EDIT_PDF_PRECISION.md` sections 15 and 7.
+- Verified: 3,067 unit tests (incl. `caret.test.ts` 15, `insert-anywhere.test.ts` 961: 13 code-built documents edited
+  at every offset, saved, reopened, pixels compared, pdf.js and PDFium), typecheck, lint, production build, 86 editor
+  e2e (desktop + Pixel 7) incl. `editor-caret.spec.ts` and `.mobile`, the same five in WebKit (desktop + iPhone
+  profile, through a local https proxy). The owner's file replayed on both pages. Firefox NOT run (Windows refuses to
+  start Playwright's Firefox here), Edge not installed. `npm run knip` lists unused exports in invoice/resume code that
+  were there before; none from this change.
+**Next:** nothing required.
+
 ## ▶ 2026-12-30: Edit Text keeps the style while typing (Chromium fonts, real background, tight rows) — LIVE (`c05d6d5`, tag `deploy-20261230-123216`), rollback image `pdf-nova-app:before-edit-style-20261230-123216`
 
 Owner (a broker report and a Chromium-printed product plan; client data, never commit them): "the bg changed, and

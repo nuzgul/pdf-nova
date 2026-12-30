@@ -218,6 +218,22 @@ one minute.
 - **Saving** rewrites the whole file with pdf-lib, on purpose: an incremental update would keep the old text in the
   file. Unchanged objects are kept, byte offsets change, and any digital signature stops verifying (warned).
 - **Mobile** e2e was not run in round 3.
+- **The cursor on a phone** (section 15): a tap goes to the letter under the finger, but a long press selects with the
+  browser's own handles, over the box's hidden text: on a text of several lines they are not where the page shows the
+  words. Typing, Backspace and the cursor keys are right there too.
+- **A click on the very edge of the open box** counts as outside it in WebKit and ends the edit, as any click outside
+  does; in Chromium the edge still belongs to the box.
+- **Amounts closer than a thousands separator** (2 pt at 11 pt) read as one text: nothing tells that gap from the
+  space inside "11 384". In a row of amounts 4 pt apart, an amount that no longer ends with its decimals
+  ("11 384,601 0") is read as one text with the next when the saved file is opened again; its glyphs are where they
+  were put.
+- **A centred heading written with a turned text matrix** (90°) is start-anchored: an edit does not centre it again.
+- **Line joints without a cursor**: a text changed in the Inspector's field, or pasted over several lines at once so
+  that a line's joining space goes, is cut back into its lines by fewest changed characters (section 15); typed in the
+  page, the cursor says which line.
+- **Browsers** (section 15): Chromium (desktop, Pixel 7) and WebKit (desktop, iPhone profile) ran the cursor specs.
+  Firefox did not (Windows refuses to start Playwright's Firefox on the development PC), Edge is not installed there,
+  and no real Safari, iPhone or Android device was used.
 
 ## 8. Engine and licences
 
@@ -550,3 +566,65 @@ Proof: `type3-face.test.ts` (outlines, curves, refusals, the program read back b
 amount shares the room", `background.test.ts`, e2e `editor-true-background.spec.ts` (a band of two colours under an
 edited line, on screen and in the saved file; a Chromium font drawn in its own face). The owner's two files were
 replayed in the editor and their downloads rendered (not committed: client data).
+
+## 15. The cursor goes by the page's lines (2026-12-30)
+
+The owner typed "O" beside the "O" of a two-line centred heading ("Avis d'Opéré" / "d'achat de Titres en Bourse"):
+the letter appeared at the start of line two. The saved file showed exactly what the editor held; the editor held the
+wrong text.
+
+**Cause.** A text typed in its original lines is entered through a `<textarea>` laid over the page, its own text
+invisible (the page shows the glyphs). For a paragraph, that box was the paragraph's box, and the browser wrapped and
+centred the joined text in it its own way: "Avis d'Opéré d'achat de" / "Titres en Bourse". The click that opened the
+text used the page's glyphs and was right. Every later click, the blinking cursor, the selection, a double click and
+the Up, Down, Home and End keys used the box's invisible layout: a click on the "O" of line one gave the offset of
+"d'achat". Any paragraph of two lines or more was affected, at any zoom.
+
+**Fix: one geometry.** `lib/pdf/local-edit.ts` already places every glyph of an edited line (`localLayout`). It now
+also answers the cursor's questions, from the same numbers the preview and the export draw with:
+
+- `caretPlace` (offset → line, x, baseline), `caretAt` (page point → offset: nearest line, then the nearer edge of the
+  glyph under the point), `caretMove` (Up, Down, Home, End by the page's lines, keeping the column), `selectionSpans`
+  (one band per line), `wordAt` (double click). Turned text is un-rotated first; a right-to-left or mixed line goes by
+  its visual order (`bidi.ts` `visualOrder`): the cursor before a letter stands on that letter's leading edge.
+- `PageStage` draws the cursor and the selection itself (`TypingCaret`, in page points, so the zoom cannot matter) and
+  handles the press, drag, shift-click, double and triple click (the system's own click count) and the cursor keys.
+  The textarea is left to what only it can do: the keyboard, IME, clipboard and undo. Its own cursor and selection
+  are transparent while a text is typed in place.
+- New text boxes and reflowed text keep the browser's visible textarea: there the box's layout is the page's.
+
+**Which line a character belongs to.** A paragraph's text is its lines joined by one space, and after an edit it was
+cut back into lines by fewest changed characters. " net" typed at the end of line one and "net " typed at the start
+of line two give the same text: the cut could put the word on the other line. `TextObject.lineTexts` now records
+each line as typed, from the cursor's place at each input (`editedLines`, `typedText`); it is used only while its
+lines still join to the text, so undo, the Inspector and older saved sessions fall back to the cut.
+
+**Two detection defects the new tests found.**
+
+- A centred heading of three lines whose first two are about as wide was split in two: the block's side was decided
+  by its first two lines, the starting side first. `paragraphs.ts` `alignment` now takes the edge or centre that every
+  line of the block shares, the starting side winning only when it fits about as well. On 37 pages of real documents
+  (1,436 paragraphs) the paragraphs are the same before and after; five stacked labels are now centred, not left.
+- A table cell that grew kept 0.25 em to its neighbour, less than the 0.3 em under which two amounts read as one text
+  when the saved file is opened again. `ROOM_MARGIN` is now 0.32 em.
+
+**Proof.**
+
+- `lib/pdf/caret.test.ts` (15 tests): every offset of the heading; a click on each line; 200 random paragraphs
+  (seeded) where `caretAt(caretPlace(k)) = k`; turned text; cursor keys; selections; right-to-left and mixed lines;
+  line joints; 100 runs of 20 random edits, each changing only the cursor's line.
+- `features/editor/insert-anywhere.test.ts` (961 tests, fixtures in `tests/support/insert-fixtures.ts`): 13 code-built
+  documents (centred headings of two and three lines, TL/T* paragraph, fragmented Tj/TJ/Td, mixed bold and regular,
+  tight and roomy table cells, an embedded subset with accents, a Chromium Type 3 font, a rotated page, a turned
+  matrix, two pages with the same heading, a CropBox offset). Each is edited at every offset and at seeded random
+  ones (insert, delete, replace, line joints, undo, no change, six keystrokes, a second save), saved, and checked:
+  the edited line reads as typed, every untouched glyph is where it was, no pixel changes outside the edited line's
+  band, pdf.js and PDFium both read it, other pages are identical, and the saved file opened again gives the same
+  lines. `EDIT_DIFF_REPORT=1` writes before/after/difference pictures and `summary.json` to
+  `tests/fixtures/precision/out/insert/` (not committed).
+- e2e `editor-caret.spec.ts` (4) and `editor-caret.mobile.spec.ts` (1): the owner's case on screen and in the saved
+  file; clicks on both lines at four zoom levels (50% to 300%); cursor keys, drag selection, double and triple click,
+  Shift selection; the joint of the two lines; a tap on a phone. `playwright.browsers.config.ts` runs them in WebKit
+  (desktop and an iPhone profile) and Firefox; WebKit needs an https address (`E2E_BASE_URL`).
+- The owner's file was replayed in the editor before and after the fix (not committed: client data).
+

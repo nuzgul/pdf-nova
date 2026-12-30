@@ -79,6 +79,7 @@ import { verifyTextExport } from './verify-export';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
+import { typedText } from '@/lib/pdf/local-edit';
 import { localLayoutOf, unsupportedChars } from './fonts';
 import { libraryFont, uploadedFonts } from './font-library';
 import { resolveFont, type FontChoice } from './font-resolver';
@@ -1732,9 +1733,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       toolDefaults={toolDefaults[tool]}
                       onCreate={onCreate}
                       onStartEdit={startEditing}
-                      onEditText={(id, text) => {
+                      onEditText={(id, text, caret) => {
                         const o = objects.find((x) => x.id === id);
-                        if (o?.type === 'text') update({ ...o, text }, true);
+                        if (o?.type === 'text') update(typedText(o, localLayoutOf(o), text, caret), true);
                       }}
                       onStopEdit={(keep) => editingId && finishEditing(keep)}
                       onPickRun={onPickRun}
