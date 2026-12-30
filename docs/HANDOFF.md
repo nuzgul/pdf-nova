@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-30: Edit Text cursor goes by the page's lines (a typed letter no longer lands on the other line) — DEPLOY PENDING
+## ▶ 2026-12-30: Edit Text cursor goes by the page's lines (a typed letter no longer lands on the other line) — LIVE (`b99fd74`, tag `deploy-20261230-173320`), rollback image `pdf-nova-app:before-caret-lines-20261230-173320`
 
 Owner (two screenshots and a long brief, `docs/history/owner-requests.md`): "O" typed beside the "O" of a two-line
 centred heading became "Od'achat…" on line two. "DO NOT JUST FIX THE LETTER O."
@@ -21,6 +21,11 @@ centred heading became "Od'achat…" on line two. "DO NOT JUST FIX THE LETTER O.
   and `editor-multi-select.spec.ts`, and the five cursor tests in WebKit (desktop + iPhone profile, through a local
   https proxy). The owner's file replayed on both pages. Firefox NOT run (Windows refuses to start Playwright's Firefox
   here), Edge not installed. `npm run knip` lists unused exports in invoice/resume code that were there before.
+- On the live site after the deploy (`E2E_BASE_URL=https://pdf-nova.com npx playwright test -c
+  playwright.browsers.config.ts`, visits kept out of the statistics): the owner's case on screen and in the saved file
+  (WebKit), clicks on both lines at four zoom levels (Chromium and WebKit), the phone tap (iPhone profile): 4 passed.
+  The owner's case in Chromium passed on screen and stopped at its download: the address had used the day's 3 free
+  downloads. The other cursor tests that download were not run live for the same reason.
 **Next:** nothing required.
 
 ## ▶ 2026-12-30: Edit PDF selects several items at once — LIVE (`1500067`, tag `deploy-20261230-165140`), rollback image `pdf-nova-app:before-multi-select-20261230-165140`

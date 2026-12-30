@@ -31,6 +31,12 @@ export default defineConfig({
     }),
   },
   projects: [
+    // Chromium is the default config's browser: here for a run against another address.
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'], ...desktop },
+      testMatch: /editor-caret\.spec\.ts/,
+    },
     {
       name: 'firefox',
       use: { ...devices['Desktop Firefox'], ...desktop },

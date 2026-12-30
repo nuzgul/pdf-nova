@@ -624,7 +624,8 @@ lines still join to the text, so undo, the Inspector and older saved sessions fa
   `tests/fixtures/precision/out/insert/` (not committed).
 - e2e `editor-caret.spec.ts` (4) and `editor-caret.mobile.spec.ts` (1): the owner's case on screen and in the saved
   file; clicks on both lines at four zoom levels (50% to 300%); cursor keys, drag selection, double and triple click,
-  Shift selection; the joint of the two lines; a tap on a phone. `playwright.browsers.config.ts` runs them in WebKit
-  (desktop and an iPhone profile) and Firefox; WebKit needs an https address (`E2E_BASE_URL`).
+  Shift selection; the joint of the two lines; a tap on a phone. `playwright.browsers.config.ts` runs them in Chromium,
+  WebKit (desktop and an iPhone profile) and Firefox, against any address (`E2E_BASE_URL`; WebKit needs https). Run on
+  the live site after the deploy: section 7 and `docs/HANDOFF.md`.
 - The owner's file was replayed in the editor before and after the fix (not committed: client data).
 
