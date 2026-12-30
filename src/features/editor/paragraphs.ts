@@ -114,7 +114,7 @@ const DESCENT = -0.26;
 export const NUMERIC = /^[\s\d.,'’€$£¥%+\-−()/:]*\d[\s\d.,'’€$£¥%+\-−()/:]*[A-Za-z]{0,3}$/;
 /** Text ending with a number that has its decimals: nothing more of that number can follow. */
 const ENDS_DECIMAL = /\d[.,]\d+\)?\s?[%€$£¥]?$/;
-/** Text starting with a number that has decimals ("2 032 500,000"). */
+/** Text starting with a number that has decimals ("5 017 300,000"). */
 const STARTS_DECIMAL = /^[(+\-−€$£¥]*\s?\d[\d\s.'’,]*[.,]\d/;
 /** Two numbers further apart than this (em) are two cells: a thousands separator is an ordinary space (0.25 em). */
 const CELL_GAP = 0.3;
@@ -126,7 +126,7 @@ export const separateNumbers = (left: string, right: string, gap: number) =>
 /**
  * Neighbours on a row that are separate fields, so an edit of one must not move the other: two decimal numbers, or
  * pieces of one size set on baselines of their own (a report's cells sit a point apart) that a gap separates or that
- * are both decimal numbers ("8,130" touching "2 032 500,000"). A superscript is smaller, or touches its word.
+ * are both decimal numbers ("7,250" touching "5 017 300,000"). A superscript is smaller, or touches its word.
  */
 function separateCells(left: TextSegment, right: TextSegment): boolean {
   const size = Math.max(left.size, right.size);

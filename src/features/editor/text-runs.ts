@@ -580,7 +580,7 @@ export function trueSpaces(it: Pick<TextItem, 'str' | 'transform' | 'width'>, ro
 
 /**
  * An item pdf.js joined from two cells of a table row as one item per number, by where the page's glyphs are:
- * "11 384,601 2 163,074" (the second number half an em further on), "8,1302 032 500,000" (it touches the first one,
+ * "12 473,508 3 291,046" (the second number half an em further on), "7,2505 017 300,000" (it touches the first one,
  * on a baseline a point higher). Unchanged when the glyphs do not match the text.
  */
 function splitNumbers(it: TextItem, rows: SpacedGlyphs): TextItem[] {
