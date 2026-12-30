@@ -14,13 +14,33 @@ centred heading became "Od'achat…" on line two. "DO NOT JUST FIX THE LETTER O.
 - **Also found by the new tests:** a centred 3-line heading with two lines about as wide was split in two
   (`paragraphs.ts` `alignment`); a grown table cell left 0.25 em to its neighbour and read back joined to it (now 0.32).
 - Details, proof and limits: `docs/EDIT_PDF_PRECISION.md` sections 15 and 7.
-- Verified: 3,067 unit tests (incl. `caret.test.ts` 15, `insert-anywhere.test.ts` 961: 13 code-built documents edited
-  at every offset, saved, reopened, pixels compared, pdf.js and PDFium), typecheck, lint, production build, 86 editor
-  e2e (desktop + Pixel 7) incl. `editor-caret.spec.ts` and `.mobile`, the same five in WebKit (desktop + iPhone
-  profile, through a local https proxy). The owner's file replayed on both pages. Firefox NOT run (Windows refuses to
-  start Playwright's Firefox here), Edge not installed. `npm run knip` lists unused exports in invoice/resume code that
-  were there before; none from this change.
-**Next:** nothing required.
+- Verified before the merge: 3,067 unit tests (incl. `caret.test.ts` 15, `insert-anywhere.test.ts` 961: 13 code-built
+  documents edited at every offset, saved, reopened, pixels compared, pdf.js and PDFium), typecheck, lint. Merged with
+  the multi-select commit below (one small conflict in `PageStage.tsx`), then on the merged code: typecheck, lint, 1,895
+  editor and PDF unit tests, production build, 90 editor e2e (desktop + Pixel 7) incl. `editor-caret.spec.ts`, `.mobile`
+  and `editor-multi-select.spec.ts`, and the five cursor tests in WebKit (desktop + iPhone profile, through a local
+  https proxy). The owner's file replayed on both pages. Firefox NOT run (Windows refuses to start Playwright's Firefox
+  here), Edge not installed. `npm run knip` lists unused exports in invoice/resume code that were there before.
+**Next:** nothing required.
+
+## ▶ 2026-12-30: Edit PDF selects several items at once — LIVE (`1500067`, tag `deploy-20261230-165140`), rollback image `pdf-nova-app:before-multi-select-20261230-165140`
+
+Owner: "i cant select multiple items at once , so add that i can with mouse select items in bulk by passing my mouse or i
+can select just 2 or 3".
+- **Box:** in Select & Move and Edit Text, a mouse or pen drag from an empty place of the page selects every page text, page
+  picture and added object it touches (Shift/Ctrl/Cmd adds to the selection). **One by one:** Shift, Ctrl or Cmd+click adds
+  or takes out. A plain click in Select & Move now selects a page text. **Select All** takes the page's own texts and
+  pictures too. The selection moves by drag or arrows, and is deleted, duplicated and aligned as one undo step.
+- **Selecting is not an edit:** page texts and pictures stay on the page (`Picked`, `selection.ts`) until the first change,
+  which takes them all off it (`liftPicked`, `EditorWorkspace.tsx`). A picture the box was drawn inside of is not taken.
+- **Fixed on the way:** Select All also took the hidden covers of edited texts; moving the lot could show the originals.
+- **Limits:** on a phone, a finger drag in Select & Move still scrolls (Edit Text draws the box). On scans the box takes
+  texts already read and added objects; the scan's pictures join by Shift+click only.
+- Tests: `selection.test.ts` (5), e2e `editor-multi-select.spec.ts` (4, read from the saved PDF).
+- Verified: 2,095 unit tests, typecheck, lint, production build, 93 editor/form/sign e2e (2 failed on a busy PC, page did not
+  open; each passes twice alone). On the live site: box, group move, undo, Shift+click, Delete. The saved PDF was only
+  checked on the local production build: live e2e that download stop at the 3 free downloads a day of one address.
+**Next:** nothing required (the Edit Text cursor work above was merged on top of this commit).
 
 ## ▶ 2026-12-30: Edit Text keeps the style while typing (Chromium fonts, real background, tight rows) — LIVE (`c05d6d5`, tag `deploy-20261230-123216`), rollback image `pdf-nova-app:before-edit-style-20261230-123216`
 

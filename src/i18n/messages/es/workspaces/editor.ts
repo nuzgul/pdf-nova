@@ -7,14 +7,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     select: {
       // Select & Move
       label: 'Seleccionar y mover',
-      // Select, move and resize objects
-      hint: 'Seleccionar, mover y cambiar el tamaño de objetos',
+      // Click to select. Drag a box or Shift+click to select several, then drag to move them
+      hint: 'Haga clic para seleccionar. Dibuje un recuadro o use Mayús+clic para seleccionar varios y arrástrelos para moverlos',
     },
     editText: {
       // Edit Text
       label: 'Editar texto',
-      // Click existing text to edit the paragraph, or drag it to move it
-      hint: 'Haga clic en un texto existente para editar el párrafo, o arrástrelo para moverlo',
+      // Click text to edit it or drag it to move it. Drag a box from an empty spot, or Shift+click, to select several
+      hint: 'Haga clic en un texto para editarlo o arrástrelo para moverlo. Para seleccionar varios, dibuje un recuadro desde un espacio vacío o use Mayús+clic',
     },
     text: {
       // Add Text

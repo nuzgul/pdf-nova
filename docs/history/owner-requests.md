@@ -2922,4 +2922,12 @@ no claim that every PDF is perfectly editable, keep a rollback. Closing lines: "
 "FIX THE ENGINEERING REASONS WHY ANY CHARACTER COULD EVER BE INSERTED INTO THE WRONG POSITION."
 
 → The cursor, clicks, selection and cursor keys go by the page's own lines; each line keeps what is typed on it
-(`docs/HANDOFF.md` 2026-12-30, `docs/EDIT_PDF_PRECISION.md` section 15).
+(`docs/HANDOFF.md` 2026-12-30, `docs/EDIT_PDF_PRECISION.md` section 15).
+
+### 2026-12-30 (Edit PDF: select several items)
+
+in edit pdf tool , when try to select and move item or text or anything , i just found out i cant select multiple items
+at once , so add that i can with mouse select items in bulk by passing my mouse or i can select just 2 or 3
+deploy after u finish , u have full permission
+
+→ A dragged box or Shift/Ctrl+click selects several texts, pictures and objects (`docs/HANDOFF.md` 2026-12-30).

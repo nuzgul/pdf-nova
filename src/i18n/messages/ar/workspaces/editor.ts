@@ -7,14 +7,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     select: {
       // Select & Move
       label: 'تحديد ونقل',
-      // Select, move and resize objects
-      hint: 'حدّد الكائنات وانقلها وغيّر حجمها',
+      // Click to select. Drag a box or Shift+click to select several, then drag to move them
+      hint: 'انقر للتحديد. اسحب مربعًا أو استخدم Shift مع النقر لتحديد عدة عناصر، ثم اسحبها لنقلها',
     },
     editText: {
       // Edit Text
       label: 'تحرير النص',
-      // Click existing text to edit the paragraph, or drag it to move it
-      hint: 'انقر على نص موجود لتحرير الفقرة، أو اسحبه لنقله',
+      // Click text to edit it or drag it to move it. Drag a box from an empty spot, or Shift+click, to select several
+      hint: 'انقر على النص لتحريره أو اسحبه لنقله. اسحب مربعًا من مكان فارغ، أو استخدم Shift مع النقر، لتحديد عدة عناصر',
     },
     text: {
       // Add Text
