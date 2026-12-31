@@ -629,3 +629,60 @@ lines still join to the text, so undo, the Inspector and older saved sessions fa
   the live site after the deploy: section 7 and `docs/HANDOFF.md`.
 - The owner's file was replayed in the editor before and after the fix (not committed: client data).
 
+
+## 16. A click that resized, the cursor at the end, the page's own shapes (2026-12-31)
+
+The owner (three files of his own, a notice from a print driver with fonts it does not embed): a letter typed after a
+click in a heading landed at the end of its line and the line changed face; the yellow band behind a totals row could
+not be selected; several things could not be worked on together; the editor left too little room for the page.
+
+**Why the earlier fixes missed it.** Sections 14 and 15 fixed the text typed *in its own lines* and tested it on
+documents built in code with embedded or standard fonts, by single clicks in the middle of texts. Nothing clicked
+near the edge of a small text, nothing typed in a text that had left its lines, no test file named a font without
+embedding it, and no code read the page's paths at all. The three causes below were all outside what was tested.
+
+**Cause 1: a click resized the text.** A selected text shows a handle at each end. The area that takes the press is
+24 px (44 on touch) while the handle drawn is small: on a 30 pt label it covers most of the text. Resizing was
+absolute: the edge went *to the pointer*. So a plain click there, or a click a pixel off the handle, moved the edge
+(`x` 19.75 → 29.71, `w` 36.75 → 26.8 in the replay): no drag, no notice. A text whose box differs from its source is
+no longer typed in its own lines (`localLayout` → null): it is drawn whole by the browser and re-wrapped.
+**Fix** (`PageStage` resize gesture): the box changes only once the pointer has moved 3 px, and by the drag
+(`grab` = press − handle's own place). In Edit Text a click on a text's handle area edits the text at that point.
+
+**Cause 2: a text typed in a box opened with the cursor at its end.** `caretAt` answered `text.length` when there is
+no line layout, so the click that opened any moved, resized or restyled text put the cursor after the last
+character: the next letter landed there ("Compte TitreQ", "Bravo lineQ"). **Fix** (`placeCaret`/`fieldOffsetAt`): the
+visible text box is the layout there, so the browser's own hit test (`document.caretPositionFromPoint`) gives the
+character under the click; past the end of a wrapped line the cursor goes before the space, not after it (after it a
+typed letter starts the next line). Where the browser has no such hit test the cursor stays at the end as before.
+
+**Cause 3: the wrong face.** A font the file names without embedding (Verdana-Bold here) is drawn by pdf.js with a
+device face registered under `systemFontInfo.loadedName`. The edited line had no face name and used the generic stack
+at Verdana's widths: "AVI S D'OPERE", lighter. **Fix:** `pdf-face.ts` `systemFace`, used last in `text-runs.ts`.
+
+**The page's own shapes** (`lib/pdf/page-shapes.ts`, `shape-objects.ts`). The yellow band is a native path: lines
+filled inside a clip of its own size, in 1/20 pt units, followed by four hairline strokes. The engine reads every
+painted path of the page content (fill/stroke colour, CTM, clips, even-odd, close), and writes a change into the
+content itself: move, resize, recolour, add or remove a border, delete. Into a new stream; untouched operators are
+compared before and after by a signature (operator, CTM, clip depth, colour), and the page is put back if anything
+else moved. In the editor a shape is pressed in Select & Move *under* the page's text, taken up as a pair (cover +
+box) like a page picture, and the page is redrawn from the changed content, so a moved band is still under its
+text on screen as in the file. Shapes join a dragged box (when wholly inside it), Shift/Ctrl+click and Select All;
+Alt+click reaches the shape under the one selected.
+
+**Deleting page text.** A text of the page deleted in Select & Move used to be covered in the colour it stood on and
+kept in the file; with a band that moves, the patch stayed behind. Its cover now carries the removal target and the
+export takes the glyphs out (`edit.ts`); a text that cannot be removed is still covered and reported.
+
+**Not offered, honestly.** Shapes inside form XObjects, patterns, annotations or Type 3 glyphs; paths used as clips;
+pattern and shading fills; a fill covering 85 % of the page (a background); more than 1,500 shapes on a page (the
+largest are kept). A shape partly cut by a clip stays cut where it is; moved wholly out of a clip it was inside, it is
+written before that clip. A picture of a band (a scan) is a picture, not a shape. A copy (Duplicate) of a box-shaped
+shape is a new rectangle drawn on top of the page, like any added object; other outlines are not copied.
+
+**Tests.** `page-shapes.test.ts` (15: every change compared with a page written natively, pdf.js and PDFium, zero
+changed pixels and the same text), `shape-objects.test.ts`, `selection.test.ts`, `pdf-face.test.ts`;
+`tests/e2e/editor-page-shapes.spec.ts` (6, saved file re-read and re-rendered), `editor-click-open.spec.ts` (3, each
+fails on the code before the fix), `editor-workspace.spec.ts` (layout). The owner's three files were replayed by
+script (every shape of every page moved, recoloured, removed; the totals band recoloured, resized, deleted, moved with
+its texts; text positions compared before and after): they hold client data and are not in the repository.
