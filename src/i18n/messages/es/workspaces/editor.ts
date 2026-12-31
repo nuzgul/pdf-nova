@@ -141,6 +141,46 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Saved and downloaded
     downloaded: 'Guardado y descargado',
   },
+  bar: {
+    // Previous page
+    prevPage: 'Página anterior',
+    // Next page
+    nextPage: 'Página siguiente',
+    // Page number
+    pageNumber: 'Número de página',
+    // Page thumbnails
+    pagesPanel: 'Miniaturas de páginas',
+    // Inspector panel
+    inspectorPanel: 'Panel Inspector',
+    // Pin Inspector
+    pin: 'Fijar el inspector',
+    // Unpin Inspector
+    unpin: 'Soltar el inspector',
+    // Focus mode
+    focus: 'Modo concentración',
+    // Focus mode (Ctrl+Shift+F)
+    focusTitle: 'Modo concentración (Ctrl+Mayús+F)',
+    // Exit focus
+    exitFocus: 'Salir',
+    // Zoom options
+    zoomMenu: 'Opciones de zoom',
+    // Fit page
+    fitPage: 'Ajustar a la página',
+    // Actual size (100%)
+    actualSize: 'Tamaño real (100 %)',
+    // Custom zoom (%)
+    customZoom: 'Zoom personalizado (%)',
+    // Reset zoom
+    resetZoom: 'Restablecer zoom',
+    // Help
+    help: 'Ayuda',
+    // Shift+click or drag a box from an empty spot to select several things; drag or delete them together.
+    selectionTips:
+      'Mayús+clic o arrastra un recuadro desde un hueco vacío para seleccionar varios elementos; muévelos o elimínalos juntos.',
+    // Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
+    shortcutTips: 'Ctrl+A selecciona todo en la página. Ctrl con + o − cambia el zoom, Ctrl+0 lo restablece.',
+  },
+
   hintBar: {
     // Select All
     selectAll: 'Seleccionar todo',
@@ -154,12 +194,6 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     duplicate: 'Duplicar',
     // Delete
     delete: 'Eliminar',
-    // ‹ Prev
-    prev: '‹ Ant.',
-    // Next ›
-    next: 'Sig. ›',
-    // Page {page} of {count}
-    pageOf: 'Página {page} de {count}',
   },
   pages: {
     // Pages ({count})

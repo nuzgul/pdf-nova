@@ -127,7 +127,7 @@ describe('the shapes of the page in a selection', () => {
 
   it('a shape taken up is not offered a second time, and its cover is never selected by itself', () => {
     const cover: WhiteoutObject = { ...whiteout('c', 50, 300, 500, 24), pdfShape: { index: 0 } };
-    expect(selectableObjects([cover])).toEqual([]);
+    expect(selectableObjects([cover], [])).toEqual([]);
     const picked = [{ cover, image: { ...rect('s', 50, 300, 500, 24), coverId: 'c' } as never }];
     expect(stillPicked(picked, [])).toHaveLength(1);
     expect(stillPicked(picked, [cover])).toHaveLength(0);

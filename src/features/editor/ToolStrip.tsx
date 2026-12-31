@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { useWorkspaceMessages } from '@/i18n/workspace';
 
-export function ToolStrip({ children }: { children: ReactNode }) {
+export function ToolStrip({ children, end }: { children: ReactNode; end?: ReactNode }) {
   const t = useWorkspaceMessages('editor', en);
   const ref = useRef<HTMLDivElement>(null);
   // "start" is the side of the first tool: left in left-to-right languages, right in Arabic (where scrollLeft is <= 0).
@@ -34,38 +34,42 @@ export function ToolStrip({ children }: { children: ReactNode }) {
     };
   }, []);
   return (
-    <div className="relative min-w-0 rounded-xl bg-surface-container-lowest shadow-sm">
-      <div
-        ref={ref}
-        role="toolbar"
-        aria-label={t.toolbar.toolsLabel}
-        className="flex scrollbar-none gap-1 overflow-x-auto p-1 px-8"
-      >
-        {children}
+    // Below lg the end group has a line of its own, so a selection never moves the page under the pointer.
+    <div className="flex shrink-0 flex-wrap items-center rounded-xl bg-surface-container-lowest shadow-sm lg:flex-nowrap">
+      <div className="relative min-w-0 flex-1 max-lg:basis-full">
+        <div
+          ref={ref}
+          role="toolbar"
+          aria-label={t.toolbar.toolsLabel}
+          className="flex scrollbar-none gap-1 overflow-x-auto p-0.5 px-8"
+        >
+          {children}
+        </div>
+        {(['start', 'end'] as const).map(
+          (side) =>
+            edges[side] && (
+              <button
+                key={side}
+                type="button"
+                aria-label={side === 'start' ? t.toolbar.scrollBack : t.toolbar.scrollForward}
+                onClick={() => {
+                  const el = ref.current;
+                  if (!el) return;
+                  const direction = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
+                  el.scrollBy({
+                    left: (side === 'end' ? 1 : -1) * direction * el.clientWidth * 0.7,
+                    behavior: 'smooth',
+                  });
+                }}
+                className={`absolute top-0 bottom-0 z-10 w-7 rounded-lg bg-surface-container-lowest text-xl shadow-sm ${side === 'start' ? 'start-0' : 'end-0'}`}
+              >
+                {/* Mirrored by the browser in right-to-left text. */}
+                {side === 'start' ? '‹' : '›'}
+              </button>
+            ),
+        )}
       </div>
-      {(['start', 'end'] as const).map(
-        (side) =>
-          edges[side] && (
-            <button
-              key={side}
-              type="button"
-              aria-label={side === 'start' ? t.toolbar.scrollBack : t.toolbar.scrollForward}
-              onClick={() => {
-                const el = ref.current;
-                if (!el) return;
-                const direction = getComputedStyle(el).direction === 'rtl' ? -1 : 1;
-                el.scrollBy({
-                  left: (side === 'end' ? 1 : -1) * direction * el.clientWidth * 0.7,
-                  behavior: 'smooth',
-                });
-              }}
-              className={`absolute top-0 bottom-0 z-10 w-7 rounded-lg bg-surface-container-lowest text-xl shadow-sm ${side === 'start' ? 'start-0' : 'end-0'}`}
-            >
-              {/* Mirrored by the browser in right-to-left text. */}
-              {side === 'start' ? '‹' : '›'}
-            </button>
-          ),
-      )}
+      {end && <div className="ms-auto flex min-h-8 shrink-0 items-center gap-2 px-1">{end}</div>}
     </div>
   );
 }

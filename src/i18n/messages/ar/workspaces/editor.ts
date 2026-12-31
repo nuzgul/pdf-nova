@@ -141,6 +141,46 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // Saved and downloaded
     downloaded: 'تم الحفظ والتنزيل',
   },
+  bar: {
+    // Previous page
+    prevPage: 'الصفحة السابقة',
+    // Next page
+    nextPage: 'الصفحة التالية',
+    // Page number
+    pageNumber: 'رقم الصفحة',
+    // Page thumbnails
+    pagesPanel: 'مصغرات الصفحات',
+    // Inspector panel
+    inspectorPanel: 'لوحة الفاحص',
+    // Pin Inspector
+    pin: 'تثبيت الفاحص',
+    // Unpin Inspector
+    unpin: 'إلغاء تثبيت الفاحص',
+    // Focus mode
+    focus: 'وضع التركيز',
+    // Focus mode (Ctrl+Shift+F)
+    focusTitle: 'وضع التركيز (Ctrl+Shift+F)',
+    // Exit focus
+    exitFocus: 'إنهاء التركيز',
+    // Zoom options
+    zoomMenu: 'خيارات التكبير',
+    // Fit page
+    fitPage: 'ملاءمة الصفحة',
+    // Actual size (100%)
+    actualSize: 'الحجم الفعلي (100%)',
+    // Custom zoom (%)
+    customZoom: 'تكبير مخصص (%)',
+    // Reset zoom
+    resetZoom: 'إعادة ضبط التكبير',
+    // Help
+    help: 'مساعدة',
+    // Shift+click or drag a box from an empty spot to select several things; drag or delete them together.
+    selectionTips:
+      'اضغط Shift مع النقر أو اسحب مربعًا من مكان فارغ لتحديد عدة عناصر، ثم انقلها أو احذفها معًا.',
+    // Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
+    shortcutTips: 'Ctrl+A يحدد كل ما في الصفحة. Ctrl مع + أو − للتكبير والتصغير، وCtrl+0 لإعادة ضبط التكبير.',
+  },
+
   hintBar: {
     // Select All
     selectAll: 'تحديد الكل',
@@ -162,12 +202,6 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     duplicate: 'تكرار',
     // Delete
     delete: 'حذف',
-    // ‹ Prev
-    prev: '‹ السابق',
-    // Next ›
-    next: 'التالي ›',
-    // Page {page} of {count}
-    pageOf: 'الصفحة {page} من {count}',
   },
   pages: {
     // Pages ({count})

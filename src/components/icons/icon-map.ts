@@ -93,7 +93,6 @@ import { ic_find_in_page } from './ic/find_in_page';
 import { ic_find_replace } from './ic/find_replace';
 import { ic_first_page } from './ic/first_page';
 import { ic_fit_screen } from './ic/fit_screen';
-import { ic_fit_width } from './ic/fit_width';
 import { ic_flip_to_back } from './ic/flip_to_back';
 import { ic_flip_to_front } from './ic/flip_to_front';
 import { ic_folder } from './ic/folder';
@@ -106,6 +105,8 @@ import { ic_format_list_numbered } from './ic/format_list_numbered';
 import { ic_format_quote } from './ic/format_quote';
 import { ic_format_underlined } from './ic/format_underlined';
 import { ic_forum } from './ic/forum';
+import { ic_fullscreen } from './ic/fullscreen';
+import { ic_fullscreen_exit } from './ic/fullscreen_exit';
 import { ic_gesture } from './ic/gesture';
 import { ic_grid_4x4 } from './ic/grid_4x4';
 import { ic_grid_on } from './ic/grid_on';
@@ -124,8 +125,11 @@ import { ic_info } from './ic/info';
 import { ic_ink_highlighter } from './ic/ink_highlighter';
 import { ic_input } from './ic/input';
 import { ic_inventory_2 } from './ic/inventory_2';
+import { ic_keep } from './ic/keep';
 import { ic_key } from './ic/key';
 import { ic_keyboard } from './ic/keyboard';
+import { ic_keyboard_arrow_left } from './ic/keyboard_arrow_left';
+import { ic_keyboard_arrow_right } from './ic/keyboard_arrow_right';
 import { ic_language } from './ic/language';
 import { ic_last_page } from './ic/last_page';
 import { ic_layers } from './ic/layers';
@@ -156,6 +160,7 @@ import { ic_output } from './ic/output';
 import { ic_pan_tool } from './ic/pan_tool';
 import { ic_pattern } from './ic/pattern';
 import { ic_pause } from './ic/pause';
+import { ic_pending } from './ic/pending';
 import { ic_person } from './ic/person';
 import { ic_photo_camera } from './ic/photo_camera';
 import { ic_photo_library } from './ic/photo_library';
@@ -220,6 +225,7 @@ import { ic_verified } from './ic/verified';
 import { ic_verified_user } from './ic/verified_user';
 import { ic_view_agenda } from './ic/view_agenda';
 import { ic_view_column } from './ic/view_column';
+import { ic_view_sidebar } from './ic/view_sidebar';
 import { ic_view_stream } from './ic/view_stream';
 import { ic_visibility } from './ic/visibility';
 import { ic_visibility_off } from './ic/visibility_off';
@@ -321,7 +327,6 @@ export const ICON_PATHS = {
   "find_replace": ic_find_replace,
   "first_page": ic_first_page,
   "fit_screen": ic_fit_screen,
-  "fit_width": ic_fit_width,
   "flip_to_back": ic_flip_to_back,
   "flip_to_front": ic_flip_to_front,
   "folder": ic_folder,
@@ -334,6 +339,8 @@ export const ICON_PATHS = {
   "format_quote": ic_format_quote,
   "format_underlined": ic_format_underlined,
   "forum": ic_forum,
+  "fullscreen": ic_fullscreen,
+  "fullscreen_exit": ic_fullscreen_exit,
   "gesture": ic_gesture,
   "grid_4x4": ic_grid_4x4,
   "grid_on": ic_grid_on,
@@ -352,8 +359,11 @@ export const ICON_PATHS = {
   "ink_highlighter": ic_ink_highlighter,
   "input": ic_input,
   "inventory_2": ic_inventory_2,
+  "keep": ic_keep,
   "key": ic_key,
   "keyboard": ic_keyboard,
+  "keyboard_arrow_left": ic_keyboard_arrow_left,
+  "keyboard_arrow_right": ic_keyboard_arrow_right,
   "language": ic_language,
   "last_page": ic_last_page,
   "layers": ic_layers,
@@ -384,6 +394,7 @@ export const ICON_PATHS = {
   "pan_tool": ic_pan_tool,
   "pattern": ic_pattern,
   "pause": ic_pause,
+  "pending": ic_pending,
   "person": ic_person,
   "photo_camera": ic_photo_camera,
   "photo_library": ic_photo_library,
@@ -448,6 +459,7 @@ export const ICON_PATHS = {
   "verified_user": ic_verified_user,
   "view_agenda": ic_view_agenda,
   "view_column": ic_view_column,
+  "view_sidebar": ic_view_sidebar,
   "view_stream": ic_view_stream,
   "visibility": ic_visibility,
   "visibility_off": ic_visibility_off,

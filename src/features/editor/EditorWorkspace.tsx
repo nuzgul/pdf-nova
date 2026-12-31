@@ -1,7 +1,15 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useMemo,
+  useRef,
+  useState,
+  type KeyboardEvent as ReactKeyboardEvent,
+} from 'react';
 import {
   ic_add_comment,
   ic_shield,
@@ -21,15 +29,12 @@ import {
   ic_info,
   ic_ink_highlighter,
   ic_link,
+  ic_keep,
   ic_near_me,
-  ic_redo,
+  ic_pending,
   ic_save,
   ic_signature,
   ic_tune,
-  ic_undo,
-  ic_zoom_in,
-  ic_zoom_out,
-  ic_fit_width,
 } from '@/components/icons/paths';
 import { SvgIcon } from '@/components/icons/SvgIcon';
 import Link from '@/i18n/Link';
@@ -37,7 +42,7 @@ import { AddFilesZone } from '@/features/workspace/AddFilesZone';
 import { ErrorNotice, ProcessingNotice, ResultCard, type ResultFile } from '@/features/workspace/Feedback';
 import { VirtualPages } from './VirtualPages';
 import { WorkspaceSkeleton } from '@/features/tools/components/WorkspaceSkeleton';
-import { fileProblem, SourceFileCard } from '@/features/workspace/SourceFileCard';
+import { fileProblem } from '@/features/workspace/SourceFileCard';
 import { StudioPanel } from '@/features/workspace/StudioPanel';
 import { UserFacingError, useTask } from '@/features/workspace/useTask';
 import { useWorkFiles } from '@/features/workspace/useWorkFiles';
@@ -102,6 +107,8 @@ import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
 import { PageStage, translate, type Tool } from './PageStage';
+import { EditorBar, HelpButton } from './EditorBar';
+import { fitZooms, useWorkspaceLayout } from './useWorkspaceLayout';
 import { flattenScans, ocrLanguages, scanArea, scanPictureAt, scanText } from './scan-text';
 import { SignatureDialog, type SignatureImage } from './SignatureDialog';
 import { FreeLimitDialog } from './FreeLimitDialog';
@@ -522,21 +529,20 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     };
   }, [file, page]);
 
-  const fitWidth = useCallback(() => {
+  /** The zoom a document opens at, and "Reset zoom" (useWorkspaceLayout.ts). */
+  const fitInitial = useCallback(() => {
     const el = viewport.current;
-    if (!el || !pageSize) return;
-    const z = (el.clientWidth - 32) / pageSize.w;
-    setZoom(Math.min(3, Math.max(0.25, Math.round(z * 100) / 100)));
+    if (el && pageSize) setZoom(fitZooms(el, pageSize).initial);
   }, [pageSize]);
 
-  // Fit the first page to the available width when a document opens.
+  // The first page at its opening zoom when a document opens.
   const fitted = useRef<File | null>(null);
   useEffect(() => {
     if (file && pageSize && fitted.current !== file.file) {
       fitted.current = file.file;
-      fitWidth();
+      fitInitial();
     }
-  }, [file, pageSize, fitWidth]);
+  }, [file, pageSize, fitInitial]);
 
   // A signed PDF: say so as it opens (the export panel keeps saying it), since saving invalidates the signature.
   useEffect(() => {
@@ -1585,6 +1591,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     setNotice(null);
   }
 
+  const { setNode: workspaceRef, ...layout } = useWorkspaceLayout({
+    busy: Boolean(editingId) || selectedCount > 0,
+  });
+
   if (!file) {
     if (preparing) return <WorkspaceSkeleton />;
     return (
@@ -1612,119 +1622,162 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     {},
   );
   const hint = ALL_TOOLS[tool] ? t.tools[ALL_TOOLS[tool].key].hint : undefined;
+  function goToPage(next: number) {
+    leaveText();
+    setPage(next);
+    setSelectedId(null);
+  }
+  const zoomControls = {
+    zoom,
+    presets: ZOOMS,
+    set: setZoom,
+    step: (direction: 1 | -1) =>
+      setZoom(
+        (z) =>
+          (direction > 0 ? ZOOMS.find((x) => x > z + 0.01) : ZOOMS.filter((x) => x < z - 0.01).at(-1)) ?? z,
+      ),
+    fit: (to: 'page' | 'width' | 'initial') => {
+      const el = viewport.current;
+      if (el && pageSize) setZoom(fitZooms(el, pageSize)[to]);
+    },
+  };
+  // Zoom keys, while the focus is in the workspace; elsewhere the browser keeps them for the page.
+  function onZoomKey(e: ReactKeyboardEvent) {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    if (e.key === '+' || e.key === '=') zoomControls.step(1);
+    else if (e.key === '-' || e.key === '_') zoomControls.step(-1);
+    else if (e.key === '0') fitInitial();
+    else return;
+    e.preventDefault();
+  }
+  // Unpinned, the Inspector shows only while it has something for what is being done.
+  const inspectorNeeded =
+    selectedCount > 0 ||
+    Boolean(editingId) ||
+    Boolean(toolDefaults[tool]) ||
+    task.state.status === 'running' ||
+    task.state.status === 'error';
 
   return (
-    <div className="mx-auto flex w-full flex-col gap-3 px-4 py-4 sm:px-6">
-      <div className="flex flex-wrap items-center gap-3">
-        {/* Wraps onto its own row before the file bar gets too narrow for the tool name and actions. */}
-        <div className="min-w-[min(100%,30rem)] flex-1">
-          <SourceFileCard file={file} onRemove={reset} />
-        </div>
-        <div className="flex items-center gap-1 rounded-xl bg-surface-container-lowest p-1 shadow-sm">
-          <button
-            type="button"
-            onClick={history.undo}
-            disabled={!history.canUndo}
-            aria-label={t.toolbar.undo}
-            title={t.toolbar.undoTitle}
-            className="rounded-lg p-2 hover:bg-surface-container-high disabled:opacity-40"
-          >
-            <SvgIcon d={ic_undo} size={18} />
-          </button>
-          <button
-            type="button"
-            onClick={history.redo}
-            disabled={!history.canRedo}
-            aria-label={t.toolbar.redo}
-            title={t.toolbar.redoTitle}
-            className="rounded-lg p-2 hover:bg-surface-container-high disabled:opacity-40"
-          >
-            <SvgIcon d={ic_redo} size={18} />
-          </button>
-          <span className="mx-1 h-5 w-px bg-surface-container-high" aria-hidden="true" />
-          <button
-            type="button"
-            aria-label={t.toolbar.zoomOut}
-            onClick={() => setZoom((z) => ZOOMS.filter((x) => x < z - 0.01).at(-1) ?? z)}
-            className="rounded-lg p-2 hover:bg-surface-container-high"
-          >
-            <SvgIcon d={ic_zoom_out} size={18} />
-          </button>
-          <span className="w-12 text-center text-label-md tabular-nums" aria-live="polite">
-            {fmt(t.toolbar.zoomValue, { value: Math.round(zoom * 100) })}
-          </span>
-          <button
-            type="button"
-            aria-label={t.toolbar.zoomIn}
-            onClick={() => setZoom((z) => ZOOMS.find((x) => x > z + 0.01) ?? z)}
-            className="rounded-lg p-2 hover:bg-surface-container-high"
-          >
-            <SvgIcon d={ic_zoom_in} size={18} />
-          </button>
-          <button
-            type="button"
-            aria-label={t.toolbar.fitWidth}
-            title={t.toolbar.fitWidth}
-            onClick={fitWidth}
-            className="rounded-lg p-2 hover:bg-surface-container-high"
-          >
-            <SvgIcon d={ic_fit_width} size={18} />
-          </button>
-        </div>
-        <div className="flex flex-wrap items-center gap-2">
-          {/* Where the work stands: unsaved, saved on this device, downloaded. */}
-          <span
-            aria-live="polite"
-            className="flex w-full items-center gap-1 text-label-md text-on-surface-variant empty:hidden sm:w-auto"
-          >
-            {dirty ? (
-              t.status.unsaved
-            ) : revision > 0 ? (
-              <>
-                <SvgIcon d={ic_check_circle} size={16} className="text-secondary" />
-                {downloaded === revision ? t.status.downloaded : t.status.saved}
-              </>
-            ) : null}
-          </span>
-          <button
-            type="button"
-            onClick={() => void save('save')}
-            disabled={task.running || problem !== null || !pageSize || !dirty}
-            title={t.toolbar.saveTitle}
-            className="flex items-center gap-1.5 rounded-xl border border-outline-variant bg-surface-container-lowest px-4 py-2.5 text-title-sm shadow-sm hover:bg-surface-container-high disabled:opacity-50"
-          >
-            <SvgIcon d={ic_save} size={18} />
-            {t.toolbar.save}
-          </button>
-          <button
-            type="button"
-            onClick={() => void download()}
-            disabled={task.running || problem !== null || !pageSize}
-            title={t.toolbar.downloadTitle}
-            className="flex items-center gap-1.5 rounded-xl bg-primary-container px-4 py-2.5 text-title-sm text-on-primary shadow-md hover:bg-primary disabled:opacity-50"
-          >
-            <SvgIcon d={ic_download} size={18} />
-            {t.toolbar.download}
-          </button>
-          {quota?.limit != null && (
-            <span className="w-full text-label-sm text-on-surface-variant sm:w-auto">
-              {fmt(t.freeLimit.left, {
-                left: String(Math.max(0, quota.limit - quota.used)),
-                limit: String(quota.limit),
-              })}{' '}
-              <Link href="/pricing" target="_blank" className="text-primary underline underline-offset-2">
-                {t.freeLimit.unlimited}
-              </Link>
+    <div
+      ref={workspaceRef}
+      data-editor-workspace
+      data-focus={layout.focus || undefined}
+      onKeyDown={onZoomKey}
+      className={cn(
+        'flex w-full flex-col gap-2 px-4 py-2 sm:px-6 lg:pb-1',
+        layout.focus
+          ? 'fixed inset-0 z-[55] h-dvh overflow-y-auto bg-surface'
+          : 'lg:h-[calc(100dvh-var(--editor-top,4rem))] lg:min-h-[28rem] lg:pt-1',
+      )}
+    >
+      <EditorBar
+        file={file}
+        onClose={reset}
+        canUndo={history.canUndo}
+        canRedo={history.canRedo}
+        onUndo={history.undo}
+        onRedo={history.redo}
+        page={page}
+        pageCount={pageCount}
+        onPage={goToPage}
+        zoom={zoomControls}
+        layout={layout}
+        actions={
+          <>
+            {/* Where the work stands: unsaved, saved on this device, downloaded. */}
+            <span
+              aria-live="polite"
+              title={
+                dirty ? t.status.unsaved : downloaded === revision ? t.status.downloaded : t.status.saved
+              }
+              className="flex items-center gap-1 text-label-md whitespace-nowrap text-on-surface-variant empty:hidden"
+            >
+              {dirty ? (
+                <>
+                  <SvgIcon d={ic_pending} size={16} />
+                  <span className="max-[120rem]:sr-only">{t.status.unsaved}</span>
+                </>
+              ) : revision > 0 ? (
+                <>
+                  <SvgIcon d={ic_check_circle} size={16} className="text-secondary" />
+                  <span className="max-[120rem]:sr-only">
+                    {downloaded === revision ? t.status.downloaded : t.status.saved}
+                  </span>
+                </>
+              ) : null}
             </span>
-          )}
-        </div>
-      </div>
+            <button
+              type="button"
+              onClick={() => void save('save')}
+              disabled={task.running || problem !== null || !pageSize || !dirty}
+              aria-label={t.toolbar.save}
+              title={t.toolbar.saveTitle}
+              className="flex items-center gap-1.5 rounded-lg border border-outline-variant px-2 py-1 text-label-md hover:bg-surface-container-high disabled:opacity-50 pointer-coarse:py-2"
+            >
+              <SvgIcon d={ic_save} size={18} />
+              <span className="max-[120rem]:sr-only">{t.toolbar.save}</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => void download()}
+              disabled={task.running || problem !== null || !pageSize}
+              title={t.toolbar.downloadTitle}
+              className="flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-label-md whitespace-nowrap text-on-primary shadow-sm hover:bg-primary disabled:opacity-50 pointer-coarse:py-2.5"
+            >
+              <SvgIcon d={ic_download} size={18} />
+              {t.toolbar.download}
+            </button>
+            {quota?.limit != null && (
+              <span
+                data-free-limit
+                className="text-label-sm leading-tight text-on-surface-variant max-lg:min-w-32 max-lg:flex-1 lg:max-w-40 min-[120rem]:max-w-none"
+              >
+                {fmt(t.freeLimit.left, {
+                  left: String(Math.max(0, quota.limit - quota.used)),
+                  limit: String(quota.limit),
+                })}{' '}
+                <Link href="/pricing" target="_blank" className="text-primary underline underline-offset-2">
+                  {t.freeLimit.unlimited}
+                </Link>
+              </span>
+            )}
+          </>
+        }
+      />
 
       {problem ? (
         <ErrorNotice message={problem} />
       ) : (
         <>
-          <ToolStrip>
+          <ToolStrip
+            end={
+              <>
+                <button
+                  type="button"
+                  className="rounded-lg px-2 py-1.5 text-label-md whitespace-nowrap text-primary hover:bg-surface-container-high"
+                  onClick={() => {
+                    selectAll();
+                    viewport.current?.querySelector<SVGSVGElement>('svg[role="application"]')?.focus();
+                  }}
+                >
+                  {t.hintBar.selectAll}
+                </button>
+                {(selectedCount > 1 || picked.length > 0) && (
+                  <span className="flex items-center gap-2 text-label-md whitespace-nowrap">
+                    {plural(locale, t.hintBar.selected, selectedCount)}{' '}
+                    <button type="button" className="text-primary" onClick={duplicate}>
+                      {t.hintBar.duplicate}
+                    </button>
+                    <button type="button" className="text-error" onClick={removeSelected}>
+                      {t.hintBar.delete}
+                    </button>
+                  </span>
+                )}
+                <HelpButton hint={hint} />
+              </>
+            }
+          >
             {toolIds.map((id) => {
               const def = ALL_TOOLS[id];
               const text = t.tools[def.key];
@@ -1738,7 +1791,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   disabled={task.running}
                   onClick={() => chooseTool(id)}
                   className={cn(
-                    'flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-2 text-label-md whitespace-nowrap transition-colors',
+                    'flex shrink-0 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-label-md whitespace-nowrap transition-colors motion-reduce:transition-none pointer-coarse:py-2.5',
                     active
                       ? 'bg-primary-fixed text-primary'
                       : 'text-on-surface hover:bg-surface-container-high',
@@ -1822,78 +1875,65 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             )
           )}
 
-          <div className="grid grid-cols-1 items-start gap-3 lg:grid-cols-[92px_minmax(0,1fr)_244px] xl:grid-cols-[108px_minmax(0,1fr)_252px]">
-            <aside className="hidden flex-col gap-2 lg:flex" aria-label={t.pages.label}>
-              <StudioPanel title={fmt(t.pages.title, { count: pageCount })}>
-                <VirtualPages
-                  file={file.file}
-                  count={pageCount}
-                  page={page}
-                  counts={counts}
-                  onPage={(i) => {
-                    leaveText();
-                    setPage(i);
-                    setSelectedId(null);
-                  }}
-                />
-              </StudioPanel>
-            </aside>
-
-            <div className="flex min-w-0 flex-col gap-2">
-              <div className="flex items-center justify-between gap-2 text-label-sm text-on-surface-variant">
-                <span>{hint}</span>
-                <button
-                  type="button"
-                  className="text-primary"
-                  onClick={() => {
-                    selectAll();
-                    viewport.current?.querySelector<SVGSVGElement>('svg[role="application"]')?.focus();
-                  }}
+          <div
+            className={cn(
+              'relative grid grid-cols-1 items-start gap-2 lg:min-h-0 lg:flex-1 lg:grid-rows-[minmax(0,1fr)] lg:items-stretch',
+              layout.focus && 'min-h-0 flex-1 grid-rows-[minmax(0,1fr)] items-stretch',
+              layout.pages && layout.pinned
+                ? 'lg:grid-cols-[92px_minmax(0,1fr)_244px] xl:grid-cols-[108px_minmax(0,1fr)_252px]'
+                : layout.pages
+                  ? 'lg:grid-cols-[92px_minmax(0,1fr)] xl:grid-cols-[108px_minmax(0,1fr)]'
+                  : layout.pinned
+                    ? 'lg:grid-cols-[minmax(0,1fr)_244px] xl:grid-cols-[minmax(0,1fr)_252px]'
+                    : 'lg:grid-cols-[minmax(0,1fr)]',
+            )}
+          >
+            {layout.pages && (
+              <aside className="hidden min-h-0 flex-col lg:flex" aria-label={t.pages.label}>
+                <StudioPanel
+                  title={fmt(t.pages.title, { count: pageCount })}
+                  className="min-h-0 flex-1 gap-2 p-2"
                 >
-                  {t.hintBar.selectAll}
-                </button>
-                {(selectedCount > 1 || picked.length > 0) && (
-                  <span>
-                    {plural(locale, t.hintBar.selected, selectedCount)}{' '}
-                    <button type="button" className="ms-2 text-primary" onClick={duplicate}>
-                      {t.hintBar.duplicate}
-                    </button>
-                    <button type="button" className="ms-2 text-error" onClick={removeSelected}>
-                      {t.hintBar.delete}
-                    </button>
-                  </span>
-                )}
-                <span className="flex items-center gap-1 lg:hidden">
+                  <VirtualPages
+                    fill
+                    file={file.file}
+                    count={pageCount}
+                    page={page}
+                    counts={counts}
+                    onPage={goToPage}
+                  />
+                </StudioPanel>
+              </aside>
+            )}
+
+            <div className="relative flex min-h-0 min-w-0 flex-col">
+              {!layout.hintSeen && hint && pageSize && (
+                // Over the top of the page, not a row of its own: the page does not move when it goes.
+                <div
+                  role="note"
+                  data-editor-hint
+                  className="absolute inset-x-2 top-1 z-10 mx-auto flex w-fit max-w-[calc(100%-1rem)] items-center gap-2 rounded-lg border border-hairline bg-secondary-fixed px-3 py-1 text-body-sm text-on-secondary-fixed shadow-md"
+                >
+                  <span>{hint}</span>
                   <button
                     type="button"
-                    disabled={page === 0}
-                    onClick={() => {
-                      leaveText();
-                      setPage((p) => p - 1);
-                      setSelectedId(null);
-                    }}
-                    className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
+                    onClick={layout.dismissHint}
+                    aria-label={t.notices.dismiss}
+                    title={t.notices.dismiss}
+                    className="shrink-0 rounded p-1"
                   >
-                    {t.hintBar.prev}
+                    <SvgIcon d={ic_close} size={16} />
                   </button>
-                  {fmt(t.hintBar.pageOf, { page: page + 1, count: pageCount })}
-                  <button
-                    type="button"
-                    disabled={page >= pageCount - 1}
-                    onClick={() => {
-                      leaveText();
-                      setPage((p) => p + 1);
-                      setSelectedId(null);
-                    }}
-                    className="rounded px-2 py-1 font-semibold text-primary disabled:opacity-40"
-                  >
-                    {t.hintBar.next}
-                  </button>
-                </span>
-              </div>
+                </div>
+              )}
               <div
                 ref={viewport}
-                className="max-h-[calc(100dvh-180px)] overflow-auto rounded-xl bg-surface-container-high/60 p-4"
+                data-page-viewport
+                onPointerDownCapture={layout.dismissHint}
+                className={cn(
+                  'min-w-0 [scrollbar-gutter:stable] overflow-auto rounded-xl bg-surface-container-high/60 p-4 lg:min-h-0 lg:flex-1',
+                  layout.focus ? 'min-h-0 flex-1' : 'max-lg:max-h-[calc(100dvh-180px)]',
+                )}
               >
                 {pageSize ? (
                   <div className="mx-auto w-fit">
@@ -1944,13 +1984,39 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               </div>
             </div>
 
-            {/* One elevated card holding the Inspector and Export panels (shadow: globals.css). */}
+            {/* One elevated card holding the Inspector and Export panels (shadow: globals.css). Unpinned, it floats
+                over the end side of the page and takes no column of its own. */}
             <aside
               data-inspector
-              className="flex min-w-0 flex-col divide-y divide-surface-container rounded-xl bg-surface-container-lowest lg:sticky lg:top-20 lg:max-h-[calc(100dvh-100px)] lg:overflow-y-auto"
+              className={cn(
+                'flex min-w-0 flex-col divide-y divide-surface-container rounded-xl bg-surface-container-lowest lg:min-h-0 lg:overflow-y-auto',
+                !layout.pinned &&
+                  (layout.focus
+                    ? 'absolute end-0 top-0 z-20 max-h-full w-[min(252px,100%)] overflow-y-auto'
+                    : 'lg:absolute lg:end-0 lg:top-0 lg:z-20 lg:max-h-full lg:w-[252px]'),
+                !layout.pinned && !inspectorNeeded && (layout.focus ? 'hidden' : 'lg:hidden'),
+              )}
               aria-label={t.inspector.title}
             >
-              <StudioPanel title={t.inspector.title} icon={ic_tune}>
+              <StudioPanel
+                title={t.inspector.title}
+                icon={ic_tune}
+                actions={
+                  <button
+                    type="button"
+                    onClick={layout.toggleInspector}
+                    aria-pressed={layout.pinned}
+                    aria-label={layout.pinned ? t.bar.unpin : t.bar.pin}
+                    title={layout.pinned ? t.bar.unpin : t.bar.pin}
+                    className={cn(
+                      'ms-auto rounded-lg p-1 hover:bg-surface-container-high aria-pressed:text-primary',
+                      !layout.focus && 'max-lg:hidden',
+                    )}
+                  >
+                    <SvgIcon d={ic_keep} size={16} />
+                  </button>
+                }
+              >
                 {selectedCount > 1 ? (
                   <div className="space-y-2 text-label-md">
                     <p>{plural(locale, t.inspector.multi.summary, selectedCount)}</p>
