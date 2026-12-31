@@ -1622,12 +1622,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               {dirty ? (
                 <>
                   <SvgIcon d={ic_pending} size={16} />
-                  <span className="max-2xl:sr-only">{t.status.unsaved}</span>
+                  <span className="max-[120rem]:sr-only">{t.status.unsaved}</span>
                 </>
               ) : revision > 0 ? (
                 <>
                   <SvgIcon d={ic_check_circle} size={16} className="text-secondary" />
-                  <span className="max-2xl:sr-only">
+                  <span className="max-[120rem]:sr-only">
                     {downloaded === revision ? t.status.downloaded : t.status.saved}
                   </span>
                 </>
@@ -1642,7 +1642,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               className="flex items-center gap-1.5 rounded-lg border border-outline-variant px-2 py-1 text-label-md hover:bg-surface-container-high disabled:opacity-50 pointer-coarse:py-2"
             >
               <SvgIcon d={ic_save} size={18} />
-              <span className="max-2xl:sr-only">{t.toolbar.save}</span>
+              <span className="max-[120rem]:sr-only">{t.toolbar.save}</span>
             </button>
             <button
               type="button"
@@ -1657,7 +1657,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             {quota?.limit != null && (
               <span
                 data-free-limit
-                className="text-label-sm leading-tight text-on-surface-variant lg:max-w-40 min-[112rem]:max-w-none"
+                className="text-label-sm leading-tight text-on-surface-variant lg:max-w-40 min-[120rem]:max-w-none"
               >
                 {fmt(t.freeLimit.left, {
                   left: String(Math.max(0, quota.limit - quota.used)),

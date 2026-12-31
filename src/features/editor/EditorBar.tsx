@@ -335,7 +335,7 @@ export function EditorBar({
         // globals.css hides the page's own header while this is here; shown where the row has room for it.
         <div
           data-tool-identity
-          className="hidden shrink-0 items-center gap-2 whitespace-nowrap min-[112rem]:flex"
+          className="hidden shrink-0 items-center gap-2 whitespace-nowrap min-[90rem]:flex"
         >
           {identity}
           <Divider />
@@ -363,10 +363,10 @@ export function EditorBar({
           aria-label={fmt(source.closeLabel, { name: file.file.name })}
           title={source.close}
           onClick={() => withDocumentGuard(onClose, true)}
-          className="close-document ms-auto max-2xl:px-1.5"
+          className="close-document ms-auto max-[120rem]:px-1.5"
         >
           <SvgIcon d={ic_close} size={16} />
-          <span className="sr-only 2xl:not-sr-only">{source.close}</span>
+          <span className="sr-only min-[120rem]:not-sr-only">{source.close}</span>
         </button>
       </div>
       <div className="flex shrink-0 items-center">
