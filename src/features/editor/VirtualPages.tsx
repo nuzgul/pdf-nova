@@ -1,5 +1,5 @@
 'use client';
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { PageThumbnail } from '@/features/workspace/PageThumbnail';
 import { useI18n } from '@/i18n/client';
 import { fmt } from '@/i18n/format';
@@ -14,12 +14,15 @@ export function VirtualPages({
   page,
   onPage,
   counts,
+  fill = false,
 }: {
   file: File;
   count: number;
   page: number;
   onPage: (page: number) => void;
   counts: Record<number, number>;
+  /** Take the height of the column (the editor), and keep the current page in view. */
+  fill?: boolean;
 }) {
   const { locale } = useI18n();
   const t = useWorkspaceMessages('editor', en).pages;
@@ -28,6 +31,13 @@ export function VirtualPages({
   const row = 152;
   const start = Math.max(0, Math.floor(top / row) - 2);
   const end = Math.min(count, start + 10);
+  // The page can be changed from outside the list (the editor's page stepper).
+  useEffect(() => {
+    const el = scroll.current;
+    if (!fill || !el) return;
+    if (page * row < el.scrollTop || (page + 1) * row > el.scrollTop + el.clientHeight)
+      el.scrollTop = page * row;
+  }, [fill, page]);
   return (
     <>
       <label className="mb-2 block text-label-sm">
@@ -48,7 +58,7 @@ export function VirtualPages({
       </label>
       <div
         ref={scroll}
-        className="h-[60vh] overflow-y-auto"
+        className={fill ? 'min-h-0 flex-1 overflow-y-auto' : 'h-[60vh] overflow-y-auto'}
         onScroll={(e) => setTop(e.currentTarget.scrollTop)}
         data-testid="virtual-pages"
       >

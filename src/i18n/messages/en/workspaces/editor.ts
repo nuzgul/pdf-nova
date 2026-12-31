@@ -68,18 +68,36 @@ const editor = {
     downloaded: 'Saved and downloaded',
   },
 
-  /** Line above the page: selection actions and, on phones, the page switcher. */
+  /** Selection actions at the end of the tool row. */
+  /** The document bar (page stepper, zoom menu, panels, focus mode) and the help button of the tool row. */
+  bar: {
+    prevPage: 'Previous page',
+    nextPage: 'Next page',
+    pageNumber: 'Page number',
+    pagesPanel: 'Page thumbnails',
+    inspectorPanel: 'Inspector panel',
+    pin: 'Pin Inspector',
+    unpin: 'Unpin Inspector',
+    focus: 'Focus mode',
+    focusTitle: 'Focus mode (Ctrl+Shift+F)',
+    exitFocus: 'Exit focus',
+    zoomMenu: 'Zoom options',
+    fitPage: 'Fit page',
+    actualSize: 'Actual size (100%)',
+    customZoom: 'Custom zoom (%)',
+    resetZoom: 'Reset zoom',
+    help: 'Help',
+    selectionTips:
+      'Shift+click or drag a box from an empty spot to select several things; drag or delete them together.',
+    shortcutTips: 'Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.',
+  },
+
   hintBar: {
     selectAll: 'Select All',
     /** Shown when several objects are selected (2 or more). */
     selected: { one: '{count} selected', other: '{count} selected' } as Plural,
     duplicate: 'Duplicate',
     delete: 'Delete',
-    /** Phone page switcher. Short: it sits next to the hint. */
-    prev: '‹ Prev',
-    next: 'Next ›',
-    /** {page} is the current page, {count} the number of pages. */
-    pageOf: 'Page {page} of {count}',
   },
 
   /** Page list on the left (and the "Go to page" field). */
