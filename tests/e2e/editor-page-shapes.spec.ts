@@ -258,3 +258,40 @@ test('a row deleted whole leaves neither its band nor its text in the file', asy
   near(again.texts.get('Total 1 234,00'), 60, 317);
   expect(again.at(300, 312)).toBe('#ffff00');
 });
+
+test('a selection holds through the Inspector, the zoom and focus mode; then it moves, undoes and saves', async ({
+  page,
+}) => {
+  const { tool, surface } = await open(page);
+  const workspace = page.locator('[data-editor-workspace]');
+  const undo = tool.getByRole('button', { name: 'Undo', exact: true });
+  // The rule, then the red box with Shift.
+  await click(page, surface, 300, 550);
+  await expect(surface.locator('[data-handle]')).toHaveCount(2);
+  await workspace.getByRole('button', { name: 'Unpin Inspector' }).click();
+  await click(page, surface, 410, 690, 'Shift');
+  await expect(tool.getByText('2 selected')).toBeVisible();
+  // Another zoom, then focus mode and back: still the same two.
+  await workspace.getByRole('button', { name: /^Zoom options/ }).click();
+  await workspace.getByRole('dialog').getByRole('button', { name: '150%', exact: true }).click();
+  await expect(workspace.locator('[data-zoom-value]')).toHaveText('150%');
+  await workspace.getByRole('button', { name: 'Focus mode' }).click();
+  await workspace.getByRole('button', { name: 'Exit focus' }).click();
+  await expect(tool.getByText('2 selected')).toBeVisible();
+  // At the new zoom a drag is still in page points: 40 to the left, 60 up, for both.
+  await drag(page, surface, [410, 690], [370, 630]);
+  await undo.click();
+  await expect(undo).toBeDisabled();
+  await tool.getByRole('button', { name: 'Redo', exact: true }).click();
+  const { texts, at } = await saved(page, tool, surface);
+  // The rule (y 550 → 490, x 50..550 → 10..510) and the box (400..500 × 640..700 → 360..460 × 580..640).
+  expect(at(200, 490)).toBe('#0000ff');
+  expect(at(200, 550)).toBe('#ffffff');
+  expect(at(540, 490)).toBe('#ffffff');
+  expect(at(370, 590)).toBe('#ff0000');
+  expect(at(410, 690)).toBe('#ffffff');
+  // The green box drawn over the red one did not move, and no text did.
+  expect(at(520, 660)).toBe('#009900');
+  near(texts.get('Total 1 234,00'), 60, 317);
+  near(texts.get('Under me'), 60, 417);
+});
