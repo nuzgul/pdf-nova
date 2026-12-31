@@ -11,6 +11,7 @@ const band: PageShape = {
   fill: '#ffff00',
   stroke: null,
   strokeWidth: 0,
+  at: 0,
 };
 const rule: PageShape = {
   index: 5,
@@ -20,6 +21,7 @@ const rule: PageShape = {
   fill: null,
   stroke: '#0000ff',
   strokeWidth: 2,
+  at: 0,
 };
 let n = 0;
 const id = () => `id${++n}`;
@@ -71,7 +73,13 @@ describe('what the objects ask of the shapes of a page', () => {
       { ...bandBox, x: 60, w: 300, fill: '#00ff00', stroke: '#000000', strokeWidth: 1 } as EditorObject,
     ]);
     expect(changes).toEqual([
-      { index: 3, box: { x: 60, y: 300, w: 300, h: 24 }, fill: '#00ff00', stroke: '#000000', strokeWidth: 1 },
+      {
+        index: 3,
+        box: { x: 60, y: 300, w: 300, h: 24 },
+        fill: '#00ff00',
+        stroke: '#000000',
+        strokeWidth: 1,
+      },
       { index: 5, box: { x: 50, y: 589, w: 500, h: 2 } },
     ]);
   });

@@ -2931,3 +2931,31 @@ at once , so add that i can with mouse select items in bulk by passing my mouse 
 deploy after u finish , u have full permission
 
 → A dragged box or Shift/Ctrl+click selects several texts, pictures and objects (`docs/HANDOFF.md` 2026-12-30).
+
+### 2026-12-31 (Editor emergency repair: workspace space, multi-selection, the yellow totals row, text landing at the end)
+
+(with three screenshots of Edit PDF at 169 % on a broker's notice: the stacked bars, the cursor after "D'O" in the
+heading "AVIS D'OPERE / D'ACHAT EN BOURSE", and the line redrawn as "AVI S D'OPEREO" in another face; and three of his
+own PDF files, which hold client data and are not kept in the repository) and a long brief, "FABLE 5.2 EXTRA — PDF NOVA
+EDITOR EMERGENCY REPAIR" (P0). Its points: "THEY ARE STILL NOT FIXED." "I DO NOT WANT ANOTHER COSMETIC PATCH FOLLOWED BY
+A "DONE" MESSAGE." "THE CORRECTIONS MUST BE GENERAL AND WORK ACROSS THE SUPPORTED PDF DOCUMENT STRUCTURES — NOT JUST
+THE EXAMPLES I PROVIDE."
+- A. Workspace: too many bars and docked panels, the document opens at 169 %. Compact document bar and tool bar, no
+  permanent instruction line, collapsible thumbnails and Inspector (persisted, pinnable), Fit Page / Fit Width /
+  Actual Size / custom zoom, a sensible opening zoom, a Focus mode, 1366×768 to 1920×1080, tablet and phone.
+  "Measure the actual document viewport height before and after." "Do not use fixed screen offsets tied to the
+  current header or toolbar dimensions."
+- B. Multi-selection: Shift+click, Ctrl/Cmd+click, a dragged box, Ctrl/Cmd+A, Escape, click on empty; for texts,
+  objects, pictures, shapes, lines, highlights and background fills; move, delete, duplicate, align, undo together.
+- C. The yellow totals row: find out how it is stored, make native vector fills selectable and editable (colour,
+  size, place, delete, duplicate), never blocking the text over them; no hard-coded colour or place; a raster
+  background must not be passed off as an object.
+- D. Existing text: insertion at the wrong place, inaccurate result; fix the engine, no offsets or enlarged boxes.
+- Tests on real exports with an independent renderer and diverse PDFs; find why the earlier fixes failed; strict
+  statuses, never "done" without tests; a 17-point report; deploy through the usual workflow and verify live. No new
+  paid dependencies, no server processing, no silent flattening, no claim of universal compatibility.
+"DO NOT REPORT "DONE" UNTIL THE SPECIFIED ACCEPTANCE TESTS ACTUALLY PASS."
+
+→ Two compact bars with collapsible panels, zoom fits and Focus mode; the page's own shapes selectable and editable;
+a click no longer resizes a text and always opens it with the cursor at the click; deleted page text leaves the file
+(`docs/HANDOFF.md` 2026-12-31, `docs/EDIT_PDF_PRECISION.md` section 16).

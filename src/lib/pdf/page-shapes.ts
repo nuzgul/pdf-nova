@@ -43,6 +43,8 @@ export interface PageShape {
   stroke: string | null;
   /** In visual page points; 0 is the thinnest line a device draws. */
   strokeWidth: number;
+  /** Where the page content paints it (a byte offset): what is painted later lies over it (PageImage.at). */
+  at: number;
 }
 
 export interface ShapeChange {
@@ -447,6 +449,7 @@ function describe(f: Found, index: number, view: Matrix, pageArea: number): Desc
     fill,
     stroke,
     strokeWidth: strokes ? f.state.width * scaleOf(f.state.ctm) : 0,
+    at: f.paint.start,
     fills,
     strokes,
     quad,
@@ -487,7 +490,7 @@ export function pageShapes(doc: PDFDocument, pageIndex: number): PageShape[] {
       const least = list.map((x) => x.box.w * x.box.h).sort((a, b) => b - a)[MAX_SHAPES - 1];
       list = list.filter((x) => x.box.w * x.box.h >= least).slice(0, MAX_SHAPES);
     }
-    return list.map(({ index, kind, box, d, fill, stroke, strokeWidth }) => ({
+    return list.map(({ index, kind, box, d, fill, stroke, strokeWidth, at }) => ({
       index,
       kind,
       box,
@@ -495,6 +498,7 @@ export function pageShapes(doc: PDFDocument, pageIndex: number): PageShape[] {
       fill,
       stroke,
       strokeWidth,
+      at,
     }));
   } catch {
     return [];

@@ -183,6 +183,10 @@ test('multi-select, Select All, move, delete and undo share a history action', a
   await page.keyboard.press('Delete');
   // Select All takes the page's own text too (2026-12-30): what is left stands for that deleted text, no object.
   await expect(page.locator('[data-object-id]:not([data-object-type="whiteout"])')).toHaveCount(0);
+  // The nudge and the delete are two steps. Undoing the delete gives back the two objects and the page's line the
+  // nudge took up (its cover and its text); undoing the nudge puts that line back on the page.
+  await page.keyboard.press('Control+z');
+  await expect(page.locator('[data-object-id]:not([data-object-type="whiteout"])')).toHaveCount(3);
   await page.keyboard.press('Control+z');
   await expect(page.locator('[data-object-id]')).toHaveCount(2);
   const downloading = page.waitForEvent('download');

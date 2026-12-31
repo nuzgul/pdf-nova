@@ -6,9 +6,10 @@
  */
 import { PDFiumLibrary } from '@hyzyla/pdfium';
 import { createCanvas } from '@napi-rs/canvas';
-import { PDFDocument, PDFName, StandardFonts, type PDFRef } from 'pdf-lib';
+import { PDFDocument, PDFName, rgb, StandardFonts, type PDFRef } from 'pdf-lib';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { changedPixels, type Raster } from '../../../tests/support/pdf-inspect';
+import { pageImages } from './page-images';
 import { changeShapes, pageShapes, SHAPE_REFUSED, type ShapeChange } from './page-shapes';
 import { pageContentBytes } from './pdf-fonts';
 
@@ -197,6 +198,23 @@ const BAND = [
   'Q',
   'q 20 0 0 20 0 0 cm BT /F1 12 Tf 0 g 60 205 Td (Total 1 234,00) Tj ET Q',
 ].join('\n');
+
+describe('paint order', () => {
+  it('says which of a shape and a picture the page paints last', async () => {
+    const doc = await PDFDocument.create();
+    const page = doc.addPage([300, 300]);
+    const png = createCanvas(4, 4).toBuffer('image/png');
+    page.drawRectangle({ x: 20, y: 20, width: 200, height: 200, color: rgb(1, 0.9, 0.6) });
+    page.drawImage(await doc.embedPng(png), { x: 60, y: 60, width: 100, height: 100 });
+    page.drawRectangle({ x: 80, y: 80, width: 30, height: 30, color: rgb(0, 0, 1) });
+    const saved = await PDFDocument.load(await doc.save());
+    const [under, over] = pageShapes(saved, 0);
+    const [picture] = pageImages(saved, 0);
+    expect(picture.at).not.toBeNull();
+    expect(under.at).toBeLessThan(picture.at!);
+    expect(over.at).toBeGreaterThan(picture.at!);
+  });
+});
 
 describe('changeShapes', () => {
   const plain = (rect: string, colour = '1 1 0 rg') => ({ content: `${colour} ${rect} re f ${TEXT}` });

@@ -79,6 +79,11 @@ export interface PageImage {
   clipped: boolean;
   /** What draws it: the page content, an annotation's appearance, a tiling pattern or a Type 3 glyph. */
   where: Where;
+  /**
+   * Where the page content paints it: the byte offset of its operator, or of the form draw that leads to it. A
+   * shape painted later lies over it (PageShape.at). Null for what the page content does not paint.
+   */
+  at: number | null;
   /** Why this draw cannot be changed in place, or null. */
   issue: string | null;
 }
@@ -744,6 +749,7 @@ function describe(doc: PDFDocument, page: PDFPage, g: Graphics, unread: boolean)
       formShared: d.forms.some(isShared),
       clipped: d.clips.some((c) => !c || !inside(user, c)),
       where: d.where,
+      at: d.where === 'page' ? (d.stream?.chain[0] ?? d.start) : null,
       issue:
         d.where !== 'page'
           ? IMAGE_ISSUE[d.where]

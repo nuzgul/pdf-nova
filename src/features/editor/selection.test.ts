@@ -114,6 +114,7 @@ describe('the shapes of the page in a selection', () => {
     fill: '#ffff00',
     stroke: null,
     strokeWidth: 0,
+    at: 0,
   });
   const shapes = [shape(0, 50, 300, 500, 24), shape(1, 50, 400, 500, 24)];
 

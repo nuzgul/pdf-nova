@@ -244,7 +244,7 @@ export interface StageProps {
   /** The page's own shapes that can be pressed (Select & Move): the ones not taken up yet. */
   shapes?: PageShape[];
   /** A click on a shape of the page. `additive` (Shift, Ctrl, Cmd): it joins the selection. */
-  onPickShape?: (shape: PageShape, additive: boolean) => void;
+  onPickShape?: (shape: PageShape, additive: boolean, point?: { x: number; y: number }) => void;
   /** The page shown is not yet drawn with the latest shape changes: they are sketched over it meanwhile. */
   baseStale?: boolean;
   /** Selects one text of the page. */
@@ -835,7 +835,7 @@ export function PageStage(props: StageProps) {
     if (!gesture) {
       // A click on the page itself, not the start of a scroll or a drag.
       if (press && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < 4) {
-        if (press.shape && props.onPickShape) props.onPickShape(press.shape, press.additive);
+        if (press.shape && props.onPickShape) props.onPickShape(press.shape, press.additive, press.point);
         else props.onPickPicture?.(press.point, press.additive);
       }
       return;

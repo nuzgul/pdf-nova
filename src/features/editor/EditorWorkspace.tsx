@@ -950,7 +950,17 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
    * A click on a shape of the page (a band, a box, a rule) in Select & Move: it is taken up as a box that stands
    * for it. Like an opened paragraph it is a preview until it is moved, resized, recoloured or deleted.
    */
-  function onPickShape(shape: PageShape, additive: boolean) {
+  async function onPickShape(shape: PageShape, additive: boolean, point?: { x: number; y: number }) {
+    // By the page's own layers: a picture the page paints over this shape at the click is what was clicked.
+    const source = file?.file;
+    if (point && source) {
+      const token = ++picking.current;
+      const p = page;
+      const over = await pagePictureAt(source, p, point).catch(() => null);
+      if (token !== picking.current || p !== pageNow.current) return;
+      const off = pageObjects.some((o) => o.type === 'whiteout' && o.pdfImage?.index === over?.index);
+      if (over && !off && over.at !== null && over.at > shape.at) return onPickPicture(point, additive);
+    }
     picking.current++;
     const pair = liftShape(page, shape, newId);
     if (additive) return addToSelection([], [pair], true);

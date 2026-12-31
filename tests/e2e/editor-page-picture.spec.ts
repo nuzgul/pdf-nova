@@ -274,3 +274,21 @@ test('an image of a PDF is replaced in its place, or removed from the page conte
   expect(changedOutside(before, after, [PICTURE])).toBe(0);
   expect((await imagesOf(out)).filter((b) => b.length > 200)).toHaveLength(0);
 });
+
+test('by the page’s layers: a picture on a panel is the picture, the panel beside it is the panel', async ({
+  page,
+}) => {
+  const { tool, surface } = await open(page);
+  const m = await mouse(page, surface);
+  await tool.getByRole('button', { name: 'Select & Move', exact: true }).click();
+  // The panel is listed as a shape of the page before anything is clicked: the click below has to choose.
+  await expect(surface.locator('path[data-page-shape]')).toHaveCount(1);
+  await m.click(PICTURE.x + PICTURE.w / 2, PICTURE.y + PICTURE.h / 2);
+  await expect(surface.locator('[data-object-type="image"]')).toHaveCount(1, { timeout: 60_000 });
+  await expect(tool.getByText('This is the page’s own picture')).toBeVisible();
+  await page.keyboard.press('Escape');
+  // The panel where no picture lies on it.
+  await m.click(PANEL.x + 4, PANEL.y + 4);
+  await expect(surface.locator('[data-object-type="rect"]')).toHaveCount(1);
+  await expect(tool.locator('[data-inspector]')).toContainText('Page shape');
+});

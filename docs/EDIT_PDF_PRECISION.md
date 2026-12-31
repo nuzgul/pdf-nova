@@ -670,6 +670,12 @@ box) like a page picture, and the page is redrawn from the changed content, so a
 text on screen as in the file. Shapes join a dragged box (when wholly inside it), Shift/Ctrl+click and Select All;
 Alt+click reaches the shape under the one selected.
 
+**Layers.** A click can land on a shape and on a picture of the page at once (a logo on a tinted panel). Both
+records carry where the page content paints them (`PageShape.at`, `PageImage.at`: the byte offset of the paint
+operator, for a picture inside a form the offset of the form draw): the one painted last is the one clicked, the
+other is reached beside it or with Alt+click. The page's text is always pressed first: it is what Edit PDF is for.
+Found by `editor-page-picture.spec.ts` on the first full run: the panel had started to take the picture's clicks.
+
 **Deleting page text.** A text of the page deleted in Select & Move used to be covered in the colour it stood on and
 kept in the file; with a band that moves, the patch stayed behind. Its cover now carries the removal target and the
 export takes the glyphs out (`edit.ts`); a text that cannot be removed is still covered and reported.
