@@ -74,7 +74,18 @@ type Gesture =
       /** Page items selected with it, still on the page: taken off it once the drag starts. */
       picked?: Picked[];
     }
-  | { kind: 'resize'; id: string; handle: Handle; origin: EditorObject }
+  | {
+      kind: 'resize';
+      id: string;
+      handle: Handle;
+      origin: EditorObject;
+      /** Where the press was, and how far that is from the handle's own place: the edge moves by the drag. */
+      start: { x: number; y: number };
+      startClient: { x: number; y: number };
+      grab: { x: number; y: number };
+      /** The pointer has left the place of the press: until then nothing is resized (a click is not a resize). */
+      moved?: boolean;
+    }
   | { kind: 'create'; tool: Tool; start: { x: number; y: number }; current: { x: number; y: number } }
   | { kind: 'ink'; points: { x: number; y: number }[] }
   /** Pressed on existing text: a click edits it, a drag lifts it off the page and moves it. */
@@ -470,14 +481,37 @@ export function PageStage(props: StageProps) {
     el.selectionDirection === 'backward'
       ? [el.selectionEnd, el.selectionStart]
       : [el.selectionStart, el.selectionEnd];
+  /** The character of the text field under a point of the page, by the browser's own hit test; null if unknown. */
+  function fieldOffsetAt(el: HTMLTextAreaElement, at: { x: number; y: number }): number | null {
+    const r = svgRef.current?.getBoundingClientRect();
+    const doc = document as Document & {
+      caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null;
+    };
+    if (!r || !doc.caretPositionFromPoint) return null;
+    const y = r.top + at.y * zoom;
+    const hit = doc.caretPositionFromPoint(r.left + at.x * zoom, y);
+    if (hit?.offsetNode !== el) return null;
+    const k = Math.min(el.value.length, hit.offset);
+    // Past the end of a line the box wrapped: the browser answers "after the space", where a typed letter starts
+    // the NEXT line. The click was on this line: the cursor goes before that space.
+    const end = doc.caretPositionFromPoint(el.getBoundingClientRect().right - 1, y);
+    const wrapped =
+      end?.offsetNode === el && end.offset === k && k < el.value.length && el.value[k - 1] === ' ';
+    return wrapped ? k - 1 : k;
+  }
   // A click that opens a text puts the cursor where it was made, not before the first character.
   const placeCaret = useEffectEvent(() => {
     const at = caretPoint.current;
     caretPoint.current = null;
     goalX.current = null;
-    if (at && editing?.type === 'text') {
-      const k = caretAt(editing, localLayoutOf(editing), at.x, at.y);
-      textareaRef.current?.setSelectionRange(k, k);
+    const el = textareaRef.current;
+    if (at && el && editing?.type === 'text') {
+      const layout = localLayoutOf(editing);
+      // A text typed in its own lines: by the page's glyphs. Any other text (moved, resized, restyled, added) is
+      // typed in the box the browser lays out: the browser says which character is under the click. Without this
+      // the cursor went to the end of the text, and the next letter typed landed there.
+      const k = layout ? caretAt(editing, layout, at.x, at.y) : fieldOffsetAt(el, at);
+      if (k !== null) el.setSelectionRange(k, k);
     }
     syncSel();
   });
@@ -687,7 +721,25 @@ export function PageStage(props: StageProps) {
     if (!selected || otherPointer(e)) return;
     e.stopPropagation();
     capture(e);
-    setGesture({ kind: 'resize', id: selected.id, handle, origin: selected });
+    // The area that takes the press is larger than the handle drawn: the press is rarely on the handle's own place.
+    const start = point(e);
+    const o = selected;
+    let at = start;
+    if (o.type === 'line') at = handle === 'p1' ? { x: o.x1, y: o.y1 } : { x: o.x2, y: o.y2 };
+    else if (handle !== 'rotate' && 'w' in o) {
+      const hv = handleVector(handle);
+      const off = rotateVec({ x: (hv.x * o.w) / 2, y: (hv.y * o.h) / 2 }, o.rotation ?? 0);
+      at = { x: o.x + o.w / 2 + off.x, y: o.y + o.h / 2 + off.y };
+    }
+    setGesture({
+      kind: 'resize',
+      id: o.id,
+      handle,
+      origin: o,
+      start,
+      startClient: { x: e.clientX, y: e.clientY },
+      grab: { x: start.x - at.x, y: start.y - at.y },
+    });
   }
 
   function onMove(e: ReactPointerEvent) {
@@ -739,8 +791,15 @@ export function PageStage(props: StageProps) {
       else props.onPreview(moved[0]);
     } else if (gesture.kind === 'resize') {
       const o = gesture.origin;
+      // A press on a handle is not a resize: the box changes once the pointer is dragged, and by the drag, so the
+      // edge never jumps to the pointer (a text clicked near its edge kept neither its width nor its lines).
+      if (!gesture.moved) {
+        if (Math.hypot(e.clientX - gesture.startClient.x, e.clientY - gesture.startClient.y) < 3) return;
+        setGesture({ ...gesture, moved: true });
+      }
+      const q = { x: p.x - gesture.grab.x, y: p.y - gesture.grab.y };
       if (o.type === 'line') {
-        props.onPreview(gesture.handle === 'p1' ? { ...o, x1: p.x, y1: p.y } : { ...o, x2: p.x, y2: p.y });
+        props.onPreview(gesture.handle === 'p1' ? { ...o, x1: q.x, y1: q.y } : { ...o, x2: q.x, y2: q.y });
       } else if (gesture.handle === 'rotate' && 'w' in o) {
         const c = { x: o.x + o.w / 2, y: o.y + o.h / 2 };
         let deg = (Math.atan2(p.y - c.y, p.x - c.x) * 180) / Math.PI + 90;
@@ -750,7 +809,7 @@ export function PageStage(props: StageProps) {
         props.onPreview({ ...o, rotation: deg % 360 } as EditorObject);
       } else if ('w' in o) {
         const keep = o.type === 'image' || (e.shiftKey && o.type !== 'text');
-        props.onPreview(withBox(o, resizeBox(o, o.rotation ?? 0, gesture.handle, p, keep)));
+        props.onPreview(withBox(o, resizeBox(o, o.rotation ?? 0, gesture.handle, q, keep)));
       }
     } else if (gesture.kind === 'create') {
       setGesture({ ...gesture, current: p });
@@ -799,6 +858,12 @@ export function PageStage(props: StageProps) {
     } else if (gesture.kind === 'move' && gesture.editOnClick) {
       caretPoint.current = gesture.start;
       props.onStartEdit(gesture.id);
+    } else if (gesture.kind === 'resize' && !gesture.moved) {
+      // Edit Text: a click on a text is a click on its words, also where a handle's area lies over them.
+      if (tool === 'edit-text' && gesture.origin.type === 'text' && gesture.handle !== 'rotate') {
+        caretPoint.current = gesture.start;
+        props.onStartEdit(gesture.id);
+      }
     } else if (gesture.kind === 'move' || gesture.kind === 'resize') props.onCommit();
     else if (gesture.kind === 'create') {
       const { start, current } = gesture;

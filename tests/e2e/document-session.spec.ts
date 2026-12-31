@@ -181,7 +181,8 @@ test('multi-select, Select All, move, delete and undo share a history action', a
   await page.getByRole('button', { name: 'Select All', exact: true }).click();
   await page.keyboard.press('Shift+ArrowRight');
   await page.keyboard.press('Delete');
-  await expect(page.locator('[data-object-id]')).toHaveCount(0);
+  // Select All takes the page's own text too (2026-12-30): what is left stands for that deleted text, no object.
+  await expect(page.locator('[data-object-id]:not([data-object-type="whiteout"])')).toHaveCount(0);
   await page.keyboard.press('Control+z');
   await expect(page.locator('[data-object-id]')).toHaveCount(2);
   const downloading = page.waitForEvent('download');
