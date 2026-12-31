@@ -129,3 +129,32 @@ test('a handle dragged resizes by the drag: the edge does not jump to the pointe
   const width = Number(await shape.getAttribute('width'));
   expect(Math.abs(width - (120 + 60 / scale))).toBeLessThan(0.75);
 });
+
+test('pressing a selected text does not scroll the page under the pointer', async ({ page }) => {
+  // The page taller than the window, as at the 169 % the owner worked at: the press used to give the page the
+  // keyboard focus, the browser scrolled it 16 px at that instant, and the click was read that much lower: on
+  // the next line of a small text.
+  const { tool, surface, field } = await open(page);
+  await tool.getByRole('button', { name: /^Zoom options/ }).click();
+  const custom = tool.getByRole('spinbutton', { name: 'Custom zoom (%)' });
+  await custom.fill('200');
+  await custom.press('Enter');
+  await expect(tool.locator('[data-zoom-value]')).toHaveText('200%');
+  const viewport = page.locator('[data-page-viewport]');
+  await viewport.evaluate((el) => el.scrollTo(0, 0));
+  await page.mouse.click(...(await point(surface, 95, 95)));
+  await expect(field).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(surface.locator('[data-handle]').first()).toBeVisible();
+  const before = await viewport.evaluate((el) => [el.scrollTop, el.scrollHeight > el.clientHeight]);
+  expect(before[1]).toBe(true);
+  // Pressed again in its middle (not on a handle): between the "h" and the "a" of "Alpha".
+  await page.mouse.click(...(await point(surface, 95, 95)));
+  await expect(field).toBeFocused();
+  expect(await viewport.evaluate((el) => el.scrollTop)).toBe(before[0]);
+  await expect(surface.locator('[data-typing-caret]')).toHaveAttribute('data-typing-caret', '5');
+  // Select All keeps the page where it is as well.
+  await page.keyboard.press('Escape');
+  await tool.getByRole('button', { name: 'Select All', exact: true }).click();
+  expect(await viewport.evaluate((el) => el.scrollTop)).toBe(before[0]);
+});

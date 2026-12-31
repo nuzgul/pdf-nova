@@ -656,6 +656,13 @@ visible text box is the layout there, so the browser's own hit test (`document.c
 character under the click; past the end of a wrapped line the cursor goes before the space, not after it (after it a
 typed letter starts the next line). Where the browser has no such hit test the cursor stays at the end as before.
 
+**Cause 2b: the page scrolled under the pointer.** Pressing a selected object gave the page surface the keyboard
+focus with a plain `focus()`. When the page is taller than the window (any zoom above the fit, such as the 169 % of
+the report) the browser scrolls a focused element into view: 16 px, at the instant of the press, before the point was
+read. The click was read 16 px lower (9.5 pt at 169 %): on the next line of a small text. Found by sweeping the
+owner's third file (a stack of three short lines: the first click after Escape went to line two). **Fix:**
+`focus({ preventScroll: true })` in `onObjectDown` and on Select All, as the other focus calls already did.
+
 **Cause 3: the wrong face.** A font the file names without embedding (Verdana-Bold here) is drawn by pdf.js with a
 device face registered under `systemFontInfo.loadedName`. The edited line had no face name and used the generic stack
 at Verdana's widths: "AVI S D'OPERE", lighter. **Fix:** `pdf-face.ts` `systemFace`, used last in `text-runs.ts`.
@@ -688,7 +695,7 @@ shape is a new rectangle drawn on top of the page, like any added object; other 
 
 **Tests.** `page-shapes.test.ts` (15: every change compared with a page written natively, pdf.js and PDFium, zero
 changed pixels and the same text), `shape-objects.test.ts`, `selection.test.ts`, `pdf-face.test.ts`;
-`tests/e2e/editor-page-shapes.spec.ts` (6, saved file re-read and re-rendered), `editor-click-open.spec.ts` (3, each
+`tests/e2e/editor-page-shapes.spec.ts` (7, saved file re-read and re-rendered), `editor-click-open.spec.ts` (4, each
 fails on the code before the fix), `editor-workspace.spec.ts` (layout). The owner's three files were replayed by
 script (every shape of every page moved, recoloured, removed; the totals band recoloured, resized, deleted, moved with
 its texts; text positions compared before and after): they hold client data and are not in the repository.

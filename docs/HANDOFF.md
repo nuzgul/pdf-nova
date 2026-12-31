@@ -7,9 +7,12 @@ after a click in a heading landed at the end of its line in another face; the ye
 not be selected; too little room for the page (opened at 169 %). "THEY ARE STILL NOT FIXED."
 - **Text (cause found by replaying his file):** (1) a plain click on the area of a resize handle (24 px, most of a
   small text) moved that edge to the pointer, so the text left its own lines; (2) a text typed in a box opened with
-  the cursor at its END; (3) a font the file does not embed (Verdana-Bold) was redrawn in the generic face.
+  the cursor at its END; (3) pressing a selected text scrolled a page taller than the window by 16 px at that
+  instant, so the click was read one small line lower; (4) a font the file does not embed (Verdana-Bold) was redrawn
+  in the generic face.
   Fixed: resizing goes by the drag and starts after 3 px; in Edit Text a click on a handle area edits the text; a
-  text in a box opens with the cursor the browser finds under the click; `pdf-face.ts` `systemFace`.
+  text in a box opens with the cursor the browser finds under the click; focus no longer scrolls the page;
+  `pdf-face.ts` `systemFace`.
 - **Shapes:** new engine `lib/pdf/page-shapes.ts` + `shape-objects.ts`: the page's painted paths (a band, a box, a
   rule) are selected in Select & Move under the text, moved, resized, recoloured, bordered and deleted in the page
   content itself; they join a dragged box, Shift/Ctrl+click and Select All; a click goes to what the page paints

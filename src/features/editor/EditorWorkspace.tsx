@@ -1768,7 +1768,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                   className="rounded-lg px-2 py-1.5 text-label-md whitespace-nowrap text-primary hover:bg-surface-container-high"
                   onClick={() => {
                     selectAll();
-                    viewport.current?.querySelector<SVGSVGElement>('svg[role="application"]')?.focus();
+                    viewport.current
+                      ?.querySelector<SVGSVGElement>('svg[role="application"]')
+                      ?.focus({ preventScroll: true });
                   }}
                 >
                   {t.hintBar.selectAll}

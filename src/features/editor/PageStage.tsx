@@ -670,7 +670,7 @@ export function PageStage(props: StageProps) {
     if (e.button !== 0 || otherPointer(e)) return;
     e.stopPropagation();
     if (editingId === o.id) return;
-    svgRef.current?.focus();
+    svgRef.current?.focus({ preventScroll: true });
     // Alt on a page shape: the shape drawn under it at that point is selected instead (a band under a frame).
     if (e.altKey && isPageShape(o) && props.onPickShape) {
       const under = document
