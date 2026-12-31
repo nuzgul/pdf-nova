@@ -393,12 +393,34 @@ export interface ImageObject extends Base, Box {
   pdfImage?: PdfImageRef;
 }
 
+/** One of the page's own shapes that an object stands for (page-shapes.ts PageShape), as the file draws it. */
+export interface PdfShapeRef {
+  index: number;
+  box: Box;
+  fill: string | null;
+  stroke: string | null;
+  strokeWidth: number;
+  kind: 'rect' | 'line' | 'path';
+  /** Its outline (SVG path data, visual points): drawn while the page is made again with the change. */
+  d: string;
+  /** What the object's box adds on each side (x, y) of a thin outline, so a rule can be grabbed. */
+  pad: [number, number];
+}
+
 export interface ShapeObject extends Base, Box {
   type: 'rect' | 'ellipse';
   stroke: string | null;
   fill: string | null;
   strokeWidth: number;
   opacity: number;
+  /** The cover of the page shape this object stands for (WhiteoutObject.pdfShape). */
+  coverId?: string;
+  /**
+   * This object is a shape of the page itself: nothing is drawn for it. Saving moves, resizes or recolours the
+   * page's own path where it is in the page content (page-shapes.ts changeShapes), so it stays under the text
+   * drawn over it.
+   */
+  pdfShape?: PdfShapeRef;
 }
 
 interface LineObject extends Base {
@@ -436,6 +458,11 @@ export interface WhiteoutObject extends Base, Box {
    * (or moves it, see ImageObject.pdfImage). Deleting this cover leaves the page's image where it was.
    */
   pdfImage?: { index: number };
+  /**
+   * Stands for a shape of the page taken up for a change: nothing is drawn; saving changes that path in the page
+   * content (ShapeObject.pdfShape), or removes it when its object was deleted.
+   */
+  pdfShape?: { index: number };
 }
 
 interface HighlightObject extends Base, Box {

@@ -285,6 +285,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       area: 'Geleerter Bereich',
       // Removed picture
       pictureGone: 'Entferntes Bild',
+      // Page shape
+      pageShape: 'Form der Seite',
       // Highlight
       highlight: 'Hervorhebung',
       // Appearance
@@ -778,6 +780,13 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.
     pagePicture:
       'Dieses Bild wurde von der Seite abgelöst. Ziehen Sie es zum Verschieben, ziehen Sie an einer Ecke zum Skalieren, ersetzen Sie es im Inspektor oder drücken Sie Entf, um es zu entfernen. Es wird als eigenes Bild der Seite gespeichert, ohne erneut komprimiert zu werden.',
+    // This shape belongs to the page. Drag it to move it, pull a handle to resize it, change its colours in the panel, or press Delete to remove it. It stays under the text drawn over it. Alt+click selects the shape underneath.
+    pageShape:
+      'Diese Form gehört zur Seite. Ziehen Sie sie zum Verschieben, ziehen Sie an einem Griff zum Skalieren, ändern Sie ihre Farben im Inspektor oder drücken Sie Entf, um sie zu entfernen. Sie bleibt unter dem darüber gezeichneten Text. Alt+Klick wählt die darunterliegende Form aus.',
+    // A shape of this page could not be changed inside the page, so it stays as it was.
+    shapeKept: 'Eine Form dieser Seite konnte nicht in der Seite geändert werden und bleibt, wie sie war.',
+    // Only a box-shaped page shape can be duplicated.
+    shapeCopy: 'Nur eine rechteckige Form der Seite kann dupliziert werden.',
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'Dieses Bild wurde aus dem Scan herausgelöst. Ziehen Sie es zum Verschieben, ziehen Sie an einer Ecke zum Skalieren, ersetzen Sie es im Inspektor oder drücken Sie Entf, um es zu entfernen.',

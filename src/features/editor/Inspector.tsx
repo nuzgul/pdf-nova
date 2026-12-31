@@ -48,6 +48,7 @@ import {
   type LinkTarget,
   type TextOverflow,
 } from '@/lib/pdf/editor-model';
+import { isPageShape } from '@/lib/pdf/shape-objects';
 import { layoutOverflow } from '@/lib/pdf/local-edit';
 import { parseFontName } from '@/lib/pdf/font-names';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
@@ -166,7 +167,9 @@ export function Inspector({
         ? ti.sections.area
         : o.type === 'whiteout' && o.pdfImage
           ? ti.sections.pictureGone
-          : ti.types[o.type];
+          : isPageShape(o)
+            ? ti.sections.pageShape
+            : ti.types[o.type];
   const badChars = o.type === 'text' ? unsupportedChars(o) : [];
   const mixed = o.type === 'text' ? standInChars(o) : [];
   /** The weights the font in use really has (one for an uploaded font or the PDF's own font). */
@@ -214,7 +217,7 @@ export function Inspector({
             }
           />
         )}
-        {o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight' && (
+        {o.type !== 'ink' && o.type !== 'link' && o.type !== 'highlight' && !isPageShape(o) && (
           <NumberField
             label={ti.rotation}
             suffix="°"
@@ -678,28 +681,29 @@ export function Inspector({
         </Section>
       )}
 
-      {['text', 'image', 'rect', 'ellipse', 'line', 'ink', 'highlight'].includes(o.type) && (
-        <Section title={ti.sections.appearance}>
-          <NumberField
-            label={ti.opacity}
-            suffix="%"
-            value={Math.round((o.opacity ?? (o.type === 'highlight' ? 0.4 : 1)) * 100)}
-            min={0}
-            max={100}
-            onChange={(v) => set({ opacity: v / 100 })}
-          />
-          {defaults && o.type === 'image' && (
+      {['text', 'image', 'rect', 'ellipse', 'line', 'ink', 'highlight'].includes(o.type) &&
+        !isPageShape(o) && (
+          <Section title={ti.sections.appearance}>
             <NumberField
-              label={ti.rotation}
-              suffix="°"
-              value={o.rotation ?? 0}
+              label={ti.opacity}
+              suffix="%"
+              value={Math.round((o.opacity ?? (o.type === 'highlight' ? 0.4 : 1)) * 100)}
               min={0}
-              max={359}
-              onChange={(rotation) => set({ rotation })}
+              max={100}
+              onChange={(v) => set({ opacity: v / 100 })}
             />
-          )}
-        </Section>
-      )}
+            {defaults && o.type === 'image' && (
+              <NumberField
+                label={ti.rotation}
+                suffix="°"
+                value={o.rotation ?? 0}
+                min={0}
+                max={359}
+                onChange={(rotation) => set({ rotation })}
+              />
+            )}
+          </Section>
+        )}
       {o.type === 'link' && (
         <Section title={ti.sections.linkTarget}>
           <SelectSetting<LinkTarget['kind']>

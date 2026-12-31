@@ -286,6 +286,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       area: 'Area cancellata',
       // Removed picture
       pictureGone: 'Immagine rimossa',
+      // Page shape
+      pageShape: 'Forma della pagina',
       // Highlight
       highlight: 'Evidenziazione',
       // Appearance
@@ -776,6 +778,13 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.
     pagePicture:
       'Questa immagine è stata staccata dalla pagina. Trascinala per spostarla, tira un angolo per ridimensionarla, sostituiscila nel pannello o premi Canc per rimuoverla. Viene salvata come l’immagine originale della pagina, senza essere compressa di nuovo.',
+    // This shape belongs to the page. Drag it to move it, pull a handle to resize it, change its colours in the panel, or press Delete to remove it. It stays under the text drawn over it. Alt+click selects the shape underneath.
+    pageShape:
+      'Questa forma fa parte della pagina. Trascinala per spostarla, tira una maniglia per ridimensionarla, cambia i suoi colori nel pannello o premi Canc per rimuoverla. Resta sotto il testo disegnato sopra. Alt+clic seleziona la forma sottostante.',
+    // A shape of this page could not be changed inside the page, so it stays as it was.
+    shapeKept: 'Una forma di questa pagina non può essere modificata nella pagina, quindi resta com’era.',
+    // Only a box-shaped page shape can be duplicated.
+    shapeCopy: 'Solo una forma rettangolare della pagina può essere duplicata.',
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'Questa immagine è stata staccata dalla scansione. Trascinala per spostarla, tira un angolo per ridimensionarla, sostituiscila nel pannello o premi Canc per rimuoverla.',

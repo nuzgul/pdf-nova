@@ -25,7 +25,13 @@ import { repairPdf } from './repair';
 import { analyzePdf, compressPdf, type CompressOptions } from './compress';
 import { scanImages } from './images';
 import { documentFontsTask, releaseDoc, scanPageTask } from './scan-page';
-import { pageImagesTask, pagePlateTask, pageWithoutImagesTask, pictureAloneTask } from './page-image-tasks';
+import {
+  pageImagesTask,
+  pagePlateTask,
+  pageShapesTask,
+  pageWithoutImagesTask,
+  pictureAloneTask,
+} from './page-image-tasks';
 
 /**
  * Operations the PDF worker can run. Adding an entry here makes it available
@@ -63,6 +69,7 @@ export const PDF_TASKS = {
   releaseDoc,
   // The page's own pictures in the editor (page-image-tasks.ts), on the same cached document.
   pageImages: pageImagesTask,
+  pageShapes: pageShapesTask,
   pageWithoutImages: pageWithoutImagesTask,
   pagePlate: pagePlateTask,
   pictureAlone: pictureAloneTask,

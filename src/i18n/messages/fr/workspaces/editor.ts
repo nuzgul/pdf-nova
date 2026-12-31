@@ -285,6 +285,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       area: 'Zone effacée',
       // Removed picture
       pictureGone: 'Image retirée',
+      // Page shape
+      pageShape: 'Forme de la page',
       // Highlight
       highlight: 'Surlignage',
       // Appearance
@@ -777,6 +779,13 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.
     pagePicture:
       'Cette image a été détachée de la page. Faites-la glisser pour la déplacer, tirez un coin pour la redimensionner, remplacez-la dans le panneau ou appuyez sur Suppr pour la retirer. Elle est enregistrée comme l’image d’origine de la page, sans être recompressée.',
+    // This shape belongs to the page. Drag it to move it, pull a handle to resize it, change its colours in the panel, or press Delete to remove it. It stays under the text drawn over it. Alt+click selects the shape underneath.
+    pageShape:
+      'Cette forme fait partie de la page. Faites-la glisser pour la déplacer, tirez une poignée pour la redimensionner, changez ses couleurs dans le panneau ou appuyez sur Suppr pour la retirer. Elle reste sous le texte dessiné par-dessus. Alt+clic sélectionne la forme située en dessous.',
+    // A shape of this page could not be changed inside the page, so it stays as it was.
+    shapeKept: 'Une forme de cette page n’a pas pu être modifiée dans la page ; elle reste telle quelle.',
+    // Only a box-shaped page shape can be duplicated.
+    shapeCopy: 'Seule une forme rectangulaire de la page peut être dupliquée.',
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'Cette image a été détachée du scan. Faites-la glisser pour la déplacer, tirez un coin pour la redimensionner, remplacez-la dans le panneau ou appuyez sur Suppr pour la retirer.',

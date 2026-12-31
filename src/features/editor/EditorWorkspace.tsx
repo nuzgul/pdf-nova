@@ -77,6 +77,8 @@ import {
 import { closePdf, openPdf } from '@/lib/pdf/render';
 import { verifyTextExport } from './verify-export';
 import type { PageImage } from '@/lib/pdf/page-images';
+import type { PageShape } from '@/lib/pdf/page-shapes';
+import { isPageShape, liftShape, shapeChanges } from '@/lib/pdf/shape-objects';
 import type { DocumentFont } from '@/lib/pdf/scan-page';
 import { cn } from '@/lib/utils/cn';
 import { baseName } from '@/lib/utils/format';
@@ -91,6 +93,7 @@ import {
   pagePictures,
   pagePicturesIn,
   pagePlate,
+  pageShapeList,
   pageWithout,
   picturePixels,
   pictureZones,
@@ -372,35 +375,73 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         .join(','),
     [pageObjects],
   );
+  // Shapes of the page changed or deleted (ShapeObject.pdfShape): the page is drawn from a copy with those changes
+  // made in its content, as the saved file will have them, so a moved band is still under its text.
+  const shapeKey = useMemo(() => {
+    const { changes } = shapeChanges(pageObjects);
+    return changes.length ? JSON.stringify(changes) : '';
+  }, [pageObjects]);
+  const baseKey = liftedKey || shapeKey ? `${liftedKey}|${shapeKey}` : '';
   const [without, setWithout] = useState<{ file: Blob; page: number; key: string; blob: Blob } | null>(null);
   const baseSource = file?.status === 'ready' ? file.file : null;
   useEffect(() => {
-    if (!baseSource || !liftedKey) return;
+    if (!baseSource || !baseKey) return;
     let cancelled = false;
-    void pageWithout(baseSource, page, liftedKey.split(',').map(Number)).then((blob) => {
-      if (!cancelled && blob) setWithout({ file: baseSource, page, key: liftedKey, blob });
-    });
+    // A shape being dragged changes on every frame: the page is made again once it rests.
+    const timer = window.setTimeout(
+      () =>
+        void pageWithout(
+          baseSource,
+          page,
+          liftedKey ? liftedKey.split(',').map(Number) : [],
+          shapeKey ? JSON.parse(shapeKey) : [],
+        ).then((blob) => {
+          if (cancelled) return;
+          if (blob) setWithout({ file: baseSource, page, key: baseKey, blob });
+          else if (shapeKey) setNotice(t.notices.shapeKept);
+        }),
+      shapeKey ? 90 : 0,
+    );
     return () => {
       cancelled = true;
+      window.clearTimeout(timer);
     };
-  }, [baseSource, page, liftedKey]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- the notice text does not start the work again
+  }, [baseSource, page, liftedKey, shapeKey, baseKey]);
   useEffect(
     () => () => {
       if (without) void closePdf(without.blob);
     },
     [without],
   );
+  // The last copy made of this page stays on screen until the next one is ready (no flash of the untouched page).
   const pageBase = useMemo(
     () =>
-      liftedKey &&
-      without &&
-      without.file === baseSource &&
-      without.page === page &&
-      without.key === liftedKey
+      baseKey && without && without.file === baseSource && without.page === page
         ? { file: without.blob, pageIndex: 0 }
         : null,
-    [liftedKey, without, baseSource, page],
+    [baseKey, without, baseSource, page],
   );
+  const baseStale = !!shapeKey && !(pageBase && without?.key === baseKey);
+  // The page's own shapes (page-shapes.ts), for Select & Move in Edit PDF: the ones not taken up yet.
+  const [shapeList, setShapeList] = useState<{ file: Blob; page: number; shapes: PageShape[] } | null>(null);
+  useEffect(() => {
+    if (!baseSource || mode !== 'edit') return;
+    let cancelled = false;
+    void pageShapeList(baseSource, page).then((shapes) => {
+      if (!cancelled) setShapeList({ file: baseSource, page, shapes });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [baseSource, page, mode]);
+  const freeShapes = useMemo(() => {
+    if (!shapeList || shapeList.file !== baseSource || shapeList.page !== page) return [];
+    const taken = new Set(
+      pageObjects.flatMap((o) => (o.type === 'whiteout' && o.pdfShape ? [o.pdfShape.index] : [])),
+    );
+    return shapeList.shapes.filter((shape) => !taken.has(shape.index));
+  }, [shapeList, baseSource, page, pageObjects]);
   // Texts whose original glyphs leave the page when it is saved: under their edits the page shows what the saved
   // file shows there, its own background without them (the plate, page-pictures.ts), not a flat colour.
   const plateSpec = useMemo(
@@ -429,16 +470,17 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       baseSource,
       page,
       liftedKey ? liftedKey.split(',').map(Number) : [],
+      shapeKey ? JSON.parse(shapeKey) : [],
       spec.map(([, target]) => target),
     ).then((made) => {
       if (cancelled || !made) return;
       const covers = spec.filter((_, i) => made.removed[i]).map(([id]) => id);
-      setPlate({ file: baseSource, page, pictures: liftedKey, blob: made.blob, covers });
+      setPlate({ file: baseSource, page, pictures: baseKey, blob: made.blob, covers });
     });
     return () => {
       cancelled = true;
     };
-  }, [baseSource, page, liftedKey, plateSpec]);
+  }, [baseSource, page, liftedKey, shapeKey, baseKey, plateSpec]);
   useEffect(
     () => () => {
       if (plate) void closePdf(plate.blob);
@@ -447,11 +489,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   );
   // An older plate still holds for the texts it was made without, until the next one is ready.
   const pagePlateNow = useMemo(() => {
-    if (!plate || plate.file !== baseSource || plate.page !== page || plate.pictures !== liftedKey)
-      return null;
+    if (!plate || plate.file !== baseSource || plate.page !== page || plate.pictures !== baseKey) return null;
     const wanted = new Set((JSON.parse(plateSpec) as [string, RemovalTarget][]).map(([id]) => id));
     return { file: plate.blob, covers: plate.covers.filter((id) => wanted.has(id)) };
-  }, [plate, baseSource, page, liftedKey, plateSpec]);
+  }, [plate, baseSource, page, baseKey, plateSpec]);
   const selected = objects.find((o) => o.id === selectedId) ?? null;
 
   // Read only the current page; large documents must not preload every page.
@@ -893,6 +934,20 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     setNotice(pair.notice);
   }
 
+  /**
+   * A click on a shape of the page (a band, a box, a rule) in Select & Move: it is taken up as a box that stands
+   * for it. Like an opened paragraph it is a preview until it is moved, resized, recoloured or deleted.
+   */
+  function onPickShape(shape: PageShape, additive: boolean) {
+    picking.current++;
+    const pair = liftShape(page, shape, newId);
+    if (additive) return addToSelection([], [pair], true);
+    history.preview((list) => [pair.cover, pair.image, ...list]);
+    setOpened({ text: pair.image, coverId: pair.cover.id });
+    setSelectedId(pair.image.id);
+    setNotice(t.notices.pageShape);
+  }
+
   /** Inspector "Replace with a picture": a picture gets new pixels in its place; a cleared area gets a picture. */
   async function onReplaceFiles(list: FileList | null) {
     const f = list?.[0];
@@ -1010,7 +1065,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (said) setNotice(replaceNotice(said));
     return {
       place: (list: EditorObject[]) => (items.length ? [...under, ...list, ...covers, ...texts] : list),
-      objects: [...under.filter((o) => o.type === 'image'), ...texts] as EditorObject[],
+      objects: [...under.filter((o) => o.type !== 'whiteout'), ...texts] as EditorObject[],
     };
   }
 
@@ -1034,13 +1089,18 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (!selectedCount) return;
     picking.current++;
     const lifted = liftPicked(picked);
-    const copies = [...objects.filter((o) => selectedIds.includes(o.id)), ...lifted.objects]
-      // A copy of a picture taken off the page is a picture of its own, not the page's image a second time.
+    const all = [...objects.filter((o) => selectedIds.includes(o.id)), ...lifted.objects];
+    // A page shape that is not a plain box has no object of its own kind to be copied as.
+    const copied = all.filter((o) => !(isPageShape(o) && o.pdfShape.kind !== 'rect'));
+    if (copied.length < all.length) setNotice(t.notices.shapeCopy);
+    const copies = copied
+      // A copy of a picture or a shape of the page is an object of its own, not the page's a second time.
       .map((o) =>
         normalize({
           ...translate(o, 12, 12),
           id: newId(),
           ...(o.type === 'image' ? { pdfImage: undefined, coverId: undefined } : {}),
+          ...(isPageShape(o) ? { pdfShape: undefined, coverId: undefined } : {}),
         }),
       );
     history.set((list) => [...lifted.place(list), ...copies]);
@@ -1090,7 +1150,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (!pristine || !opened) return null;
     if (opened.run) return { run: opened.run };
     const cover = objects.find((o) => o.id === opened.coverId);
-    return opened.text.type === 'image' && cover?.type === 'whiteout' ? { cover, image: opened.text } : null;
+    return (opened.text.type === 'image' || isPageShape(opened.text)) && cover?.type === 'whiteout'
+      ? { cover, image: opened.text }
+      : null;
   }
 
   /** Adds to the selection; with `toggle`, what is already in it is taken out instead. */
@@ -1120,8 +1182,11 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
 
   /** Selects what a dragged box touches, or all of the page: objects, texts, and the page's own pictures. */
   async function selectArea(box: Box, additive: boolean) {
-    const found = itemsIn(box, pageObjects, pageRuns ?? []);
-    const runs = found.runs.map((run) => ({ run }));
+    const found = itemsIn(box, pageObjects, pageRuns ?? [], tool === 'select' ? freeShapes : []);
+    const runs: Picked[] = [
+      ...found.runs.map((run) => ({ run })),
+      ...found.shapes.map((shape) => liftShape(page, shape, newId)),
+    ];
     if (additive) addToSelection(found.ids, runs, false);
     else {
       leaveText();
@@ -1328,6 +1393,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     let keptNote: string | null = null;
     let overflowNote: string | null = null;
     let pictureNote: string | null = null;
+    let shapeNote: string | null = null;
     let blocked = false;
     const result = await task.run(async (step, signal) => {
       const final = current.filter((o) => !(o.type === 'text' && !o.text.trim()));
@@ -1381,11 +1447,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         pdf: out,
         kept,
         keptImages,
+        keptShapes,
       } = payload.length
         ? await runPdfTaskWithProgress('edit', [bytes, payload], (done, total) =>
             step(fmt(t.export.exporting, { done, total })),
           )
-        : { pdf: bytes, kept: [], keptImages: [] };
+        : { pdf: bytes, kept: [], keptImages: [], keptShapes: [] };
+      if (keptShapes.length) shapeNote = t.notices.shapeKept;
       if (keptImages.length)
         pictureNote = plural(locale, t.export.keptPictures, keptImages.length, {
           reason: keptPictureReason(keptImages[0].reason, t),
@@ -1430,8 +1498,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
       }
       return { files: [f], checksum, snapshot: current };
     });
-    if (checkNote || keptNote || overflowNote || pictureNote)
-      setNotice([keptNote, pictureNote, overflowNote, checkNote].filter(Boolean).join(' '));
+    if (checkNote || keptNote || overflowNote || pictureNote || shapeNote)
+      setNotice([keptNote, pictureNote, shapeNote, overflowNote, checkNote].filter(Boolean).join(' '));
     if (result) {
       const output = result.files[0];
       await commitActiveDocument(new File([output.blob], output.name, { type: 'application/pdf' }), slug);
@@ -1859,6 +1927,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
                       canvasRef={pageCanvas}
                       base={pageBase}
                       plate={pagePlateNow}
+                      shapes={freeShapes}
+                      onPickShape={onPickShape}
+                      baseStale={baseStale}
                     />
                   </div>
                 ) : (

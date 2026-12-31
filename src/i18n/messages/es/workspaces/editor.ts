@@ -285,6 +285,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       area: 'Zona borrada',
       // Removed picture
       pictureGone: 'Imagen quitada',
+      // Page shape
+      pageShape: 'Forma de la página',
       // Highlight
       highlight: 'Resaltado',
       // Appearance
@@ -776,6 +778,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.
     pagePicture:
       'Esta imagen se separó de la página. Arrástrela para moverla, tire de una esquina para cambiar su tamaño, reemplácela en el panel o pulse Supr para quitarla. Se guarda como la imagen original de la página, sin volver a comprimirla.',
+    // This shape belongs to the page. Drag it to move it, pull a handle to resize it, change its colours in the panel, or press Delete to remove it. It stays under the text drawn over it. Alt+click selects the shape underneath.
+    pageShape:
+      'Esta forma pertenece a la página. Arrástrela para moverla, tire de un tirador para cambiar su tamaño, cambie sus colores en el panel o pulse Supr para quitarla. Permanece debajo del texto dibujado encima. Alt+clic selecciona la forma que está debajo.',
+    // A shape of this page could not be changed inside the page, so it stays as it was.
+    shapeKept:
+      'Una forma de esta página no se pudo modificar dentro de la página, así que queda como estaba.',
+    // Only a box-shaped page shape can be duplicated.
+    shapeCopy: 'Solo se puede duplicar una forma rectangular de la página.',
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'Esta imagen se separó del escaneo. Arrástrela para moverla, tire de una esquina para cambiar su tamaño, reemplácela en el panel o pulse Supr para quitarla.',

@@ -18,7 +18,9 @@ import {
   type EditorObject,
   type TextObject,
 } from '@/lib/pdf/editor-model';
+import type { PageShape } from '@/lib/pdf/page-shapes';
 import { openPdf } from '@/lib/pdf/render';
+import { isPageCover, isPageShape, outlineBox, type PageShapeObject } from '@/lib/pdf/shape-objects';
 import {
   caretAt,
   caretMove,
@@ -226,14 +228,41 @@ export interface StageProps {
    * `additive` (Shift, Ctrl, Cmd): it joins the selection.
    */
   onPickPicture?: (point: { x: number; y: number }, additive: boolean) => void;
-  /** The page's own texts and pictures in the selection, still on the page (selection.ts). */
+  /** The page's own texts, pictures and shapes in the selection, still on the page (selection.ts). */
   picked?: Picked[];
+  /** The page's own shapes that can be pressed (Select & Move): the ones not taken up yet. */
+  shapes?: PageShape[];
+  /** A click on a shape of the page. `additive` (Shift, Ctrl, Cmd): it joins the selection. */
+  onPickShape?: (shape: PageShape, additive: boolean) => void;
+  /** The page shown is not yet drawn with the latest shape changes: they are sketched over it meanwhile. */
+  baseStale?: boolean;
   /** Selects one text of the page. */
   onSelectRun?: (run: TextRun, additive: boolean) => void;
   /** Selects what a dragged box touches. */
   onSelectArea?: (area: Box, additive: boolean) => void;
   /** The canvas the page is drawn on. */
   canvasRef?: RefObject<HTMLCanvasElement | null>;
+}
+
+/** A page shape where its object puts it, until the page itself is drawn again with the change. */
+function ShapeGhost({ o, zoom }: { o: PageShapeObject; zoom: number }) {
+  const from = o.pdfShape.box;
+  const to = outlineBox(o);
+  const sx = from.w > 1e-6 ? to.w / from.w : 1;
+  const sy = from.h > 1e-6 ? to.h / from.h : 1;
+  return (
+    <path
+      data-shape-ghost
+      d={o.pdfShape.d}
+      transform={`translate(${to.x} ${to.y}) scale(${sx} ${sy}) translate(${-from.x} ${-from.y})`}
+      fill={o.fill ?? 'none'}
+      stroke={o.stroke ?? 'none'}
+      strokeWidth={Math.max(o.strokeWidth * zoom, 0.75)}
+      vectorEffect="non-scaling-stroke"
+      opacity={0.55}
+      pointerEvents="none"
+    />
+  );
 }
 
 function ScanPatchImage({ id, patch }: { id: string; patch: ShownPatch }) {
@@ -359,6 +388,8 @@ export function PageStage(props: StageProps) {
     additive: boolean;
     /** A finger on the page in Select & Move scrolls it; anything else dragged there selects. */
     selects: boolean;
+    /** The page shape under the press: a click selects it, a drag still draws a box. */
+    shape?: PageShape;
   } | null>(null);
   const pending = useRef<{ clientX: number; clientY: number; shiftKey: boolean } | null>(null);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
@@ -375,6 +406,8 @@ export function PageStage(props: StageProps) {
     return () => window.removeEventListener('keydown', escape);
   }, [onCancel]);
   const [rendering, setRendering] = useState(true);
+  /** The file whose page the canvas shows. */
+  const drawnFile = useRef<File | null>(null);
   const selected = objects.find((o) => o.id === selectedId) ?? null;
   const editing = objects.find((o) => o.id === editingId && o.type === 'text');
   const liftable = tool === 'edit-text' || tool === 'select' ? uncoveredRuns(textRuns, objects) : [];
@@ -467,21 +500,32 @@ export function PageStage(props: StageProps) {
     let cancelled = false;
     let task: { cancel: () => void; promise: Promise<void> } | null = null;
     (async () => {
-      setRendering(true);
+      // Another page (or file) dims until it is drawn; the same page drawn again (zoom, a changed shape, a picture
+      // taken off it) keeps what it shows until the new drawing is whole: no flash.
+      const shown = canvasRef.current;
+      const key = `${pageIndex}`;
+      if (shown && (shown.dataset.page !== key || drawnFile.current !== file)) setRendering(true);
       const r = await openPdf(base?.file ?? file);
       if (!r.ok || cancelled || !canvasRef.current) return;
       const pdfPage = await r.doc.getPage((base?.pageIndex ?? pageIndex) + 1);
       if (cancelled) return;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const viewport = pdfPage.getViewport({ scale: zoom * dpr });
-      const canvas = canvasRef.current;
-      canvas.width = Math.floor(viewport.width);
-      canvas.height = Math.floor(viewport.height);
-      task = pdfPage.render({ canvas, viewport });
+      const aside = document.createElement('canvas');
+      aside.width = Math.floor(viewport.width);
+      aside.height = Math.floor(viewport.height);
+      task = pdfPage.render({ canvas: aside, viewport });
       try {
         await task.promise;
-        if (!cancelled) setRendering(false);
         pdfPage.cleanup();
+        const canvas = canvasRef.current;
+        if (cancelled || !canvas) return;
+        canvas.width = aside.width;
+        canvas.height = aside.height;
+        canvas.getContext('2d')?.drawImage(aside, 0, 0);
+        canvas.dataset.page = key;
+        drawnFile.current = file;
+        setRendering(false);
       } catch {
         // Cancelled by a newer render.
       }
@@ -568,7 +612,8 @@ export function PageStage(props: StageProps) {
       if (!additive) props.onSelect(null);
       // Added to: an opened text stays open, to join the selection.
       if (editingId) props.onStopEdit(additive);
-      if (tool === 'select' || tool === 'edit-text')
+      if (tool === 'select' || tool === 'edit-text') {
+        const index = (e.target as Element).closest?.('[data-page-shape]')?.getAttribute('data-page-shape');
         pagePress.current = {
           clientX: e.clientX,
           clientY: e.clientY,
@@ -576,7 +621,9 @@ export function PageStage(props: StageProps) {
           pointerId: e.pointerId,
           additive,
           selects: !!props.onSelectArea && (tool === 'edit-text' || e.pointerType !== 'touch'),
+          shape: index != null ? props.shapes?.find((s) => s.index === Number(index)) : undefined,
         };
+      }
       return;
     }
     capture(e);
@@ -590,6 +637,19 @@ export function PageStage(props: StageProps) {
     e.stopPropagation();
     if (editingId === o.id) return;
     svgRef.current?.focus();
+    // Alt on a page shape: the shape drawn under it at that point is selected instead (a band under a frame).
+    if (e.altKey && isPageShape(o) && props.onPickShape) {
+      const under = document
+        .elementsFromPoint(e.clientX, e.clientY)
+        .map((el) => el.getAttribute('data-page-shape'))
+        .find((index) => index != null);
+      const next = props.shapes?.find((s) => s.index === Number(under));
+      if (under != null && next) {
+        props.onSelect(null);
+        props.onPickShape(next, false);
+        return;
+      }
+    }
     const additive = additiveKey(e);
     // Select & Move: a second press on the same text box edits it. (Pointer capture sends the click events
     // to the surface, so a dblclick handler on the box would never fire.)
@@ -715,8 +775,10 @@ export function PageStage(props: StageProps) {
     pagePress.current = null;
     if (!gesture) {
       // A click on the page itself, not the start of a scroll or a drag.
-      if (press && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < 4)
-        props.onPickPicture?.(press.point, press.additive);
+      if (press && Math.hypot(e.clientX - press.clientX, e.clientY - press.clientY) < 4) {
+        if (press.shape && props.onPickShape) props.onPickShape(press.shape, press.additive);
+        else props.onPickPicture?.(press.point, press.additive);
+      }
       return;
     }
     if (gesture.kind === 'area') {
@@ -762,7 +824,7 @@ export function PageStage(props: StageProps) {
   const handleSize = 9 / zoom;
   const dragged = gesture?.kind === 'area' ? dragBox(gesture.start, gesture.current) : null;
   // Shown while the box is dragged: what letting go would select.
-  const reached = dragged ? itemsIn(dragged, objects, textRuns) : null;
+  const reached = dragged ? itemsIn(dragged, objects, textRuns, tool === 'select' ? props.shapes : []) : null;
   const draft =
     gesture?.kind === 'create'
       ? gesture.tool === 'line' || gesture.tool === 'arrow'
@@ -848,6 +910,52 @@ export function PageStage(props: StageProps) {
     );
   });
 
+  /** One object on the page: what it draws and where it can be pressed. */
+  const objectNode = (o: EditorObject) => (
+    <g
+      key={o.id}
+      data-object-id={o.id}
+      data-object-type={o.type}
+      onPointerDown={(e) => onObjectDown(e, o)}
+      onDoubleClick={() => o.type === 'text' && props.onStartEdit(o.id)}
+      style={{
+        cursor: o.type === 'text' && tool === 'edit-text' ? 'text' : 'move',
+        pointerEvents: 'all',
+        touchAction: 'none',
+      }}
+    >
+      {/* A replaced scanned line is the picture laid over the scan (scan-text.ts), as it is saved. */}
+      {/* The place of an image taken off the page: the page is drawn without it (props.base). */}
+      {/* A cover on the plate hides nothing itself: the page shows there without its text. */}
+      {isPageShape(o) ? (
+        props.baseStale ? (
+          <ShapeGhost o={o} zoom={zoom} />
+        ) : null
+      ) : o.type === 'whiteout' && (o.pdfImage || (onPlate.has(o.id) && !o.rotation)) ? null : patches.has(
+          o.id,
+        ) ? (
+        <ScanPatchImage id={o.id} patch={patches.get(o.id)!} />
+      ) : (
+        <ObjectShape o={o} hideText={o.id === editingId && !typingLocal} cut={cuts.get(o.id)} />
+      )}
+      {/* Generous invisible hit area for thin objects. */}
+      {o.type === 'line' ? (
+        <line x1={o.x1} y1={o.y1} x2={o.x2} y2={o.y2} stroke="transparent" strokeWidth={10 / zoom} />
+      ) : o.type === 'note' ? null : (
+        <rect
+          x={o.x}
+          y={o.y}
+          width={o.w}
+          height={o.h}
+          fill="transparent"
+          transform={o.rotation ? `rotate(${o.rotation} ${o.x + o.w / 2} ${o.y + o.h / 2})` : undefined}
+        />
+      )}
+    </g>
+  );
+  // The stand-in of a page shape taken up for a change is not there to be pressed: the shape's own object is.
+  const shown = objects.filter((o) => !(o.type === 'whiteout' && o.pdfShape));
+
   const cursor =
     tool === 'select'
       ? 'default'
@@ -898,12 +1006,27 @@ export function PageStage(props: StageProps) {
           setGesture(null);
         }}
       >
+        {/* The page's own shapes sit under its texts: a band never keeps a press from the words drawn on it. */}
+        {tool === 'select' &&
+          props.shapes?.map((shape) => (
+            <path
+              key={`shape-${shape.index}`}
+              data-page-shape={shape.index}
+              d={shape.d}
+              fill={shape.fill ? 'transparent' : 'none'}
+              strokeWidth={shape.fill ? 1.5 / zoom : Math.max(shape.strokeWidth, 6 / zoom)}
+              pointerEvents={shape.fill ? 'all' : 'stroke'}
+              className="stroke-transparent hover:stroke-primary/50"
+            />
+          ))}
+        {shown.filter(isPageShape).map(objectNode)}
         {/* A selected picture still on the page: pressed, it moves with the rest of the selection. */}
         {picked.map((q) =>
           'run' in q ? null : (
             <rect
               key={q.image.id}
               data-picked-picture
+              data-page-shape={q.cover.pdfShape?.index}
               {...{ x: q.image.x, y: q.image.y, width: q.image.w, height: q.image.h }}
               fill="transparent"
               transform={
@@ -930,44 +1053,7 @@ export function PageStage(props: StageProps) {
           ),
         )}
         {tool === 'select' && runOverlays}
-        {objects.map((o) => (
-          <g
-            key={o.id}
-            data-object-id={o.id}
-            data-object-type={o.type}
-            onPointerDown={(e) => onObjectDown(e, o)}
-            onDoubleClick={() => o.type === 'text' && props.onStartEdit(o.id)}
-            style={{
-              cursor: o.type === 'text' && tool === 'edit-text' ? 'text' : 'move',
-              pointerEvents: 'all',
-              touchAction: 'none',
-            }}
-          >
-            {/* A replaced scanned line is the picture laid over the scan (scan-text.ts), as it is saved. */}
-            {/* The place of an image taken off the page: the page is drawn without it (props.base). */}
-            {/* A cover on the plate hides nothing itself: the page shows there without its text. */}
-            {o.type === 'whiteout' && (o.pdfImage || (onPlate.has(o.id) && !o.rotation)) ? null : patches.has(
-                o.id,
-              ) ? (
-              <ScanPatchImage id={o.id} patch={patches.get(o.id)!} />
-            ) : (
-              <ObjectShape o={o} hideText={o.id === editingId && !typingLocal} cut={cuts.get(o.id)} />
-            )}
-            {/* Generous invisible hit area for thin objects. */}
-            {o.type === 'line' ? (
-              <line x1={o.x1} y1={o.y1} x2={o.x2} y2={o.y2} stroke="transparent" strokeWidth={10 / zoom} />
-            ) : o.type === 'note' ? null : (
-              <rect
-                x={o.x}
-                y={o.y}
-                width={o.w}
-                height={o.h}
-                fill="transparent"
-                transform={o.rotation ? `rotate(${o.rotation} ${o.x + o.w / 2} ${o.y + o.h / 2})` : undefined}
-              />
-            )}
-          </g>
-        ))}
+        {shown.filter((o) => !isPageShape(o)).map(objectNode)}
 
         {tool === 'edit-text' && runOverlays}
 
@@ -1020,7 +1106,11 @@ export function PageStage(props: StageProps) {
             pointerEvents="none"
           />
         )}
-        {[...picked.map((q) => ('run' in q ? q.run : q.image)), ...(reached?.runs ?? [])].map((b, i) => (
+        {[
+          ...picked.map((q) => ('run' in q ? q.run : q.image)),
+          ...(reached?.runs ?? []),
+          ...(reached?.shapes ?? []).map((shape) => ({ ...shape.box, rotation: 0 })),
+        ].map((b, i) => (
           <rect
             key={`picked-${i}`}
             data-picked
@@ -1301,7 +1391,19 @@ function SelectionFrame({
   const { x, y, w, h } = o;
   // Text boxes grow with their text; Fit and Auto keep a box the text fits into, so it can be resized.
   const fixedBox = o.type === 'text' && (o.overflow === 'fit' || o.overflow === 'auto');
-  const handles = o.type === 'text' && !fixedBox ? (['w', 'e'] as Handle[]) : BOX_HANDLES;
+  // A rule of the page (a thin outline given room to be pressed) is resized along its length only: handles on its
+  // long sides would lie over the rule itself and take the press meant to move it.
+  const thin = isPageShape(o) ? o.pdfShape.pad : [0, 0];
+  const handles: Handle[] =
+    o.type === 'text' && !fixedBox
+      ? ['w', 'e']
+      : thin[0] && thin[1]
+        ? []
+        : thin[1]
+          ? ['w', 'e']
+          : thin[0]
+            ? ['n', 's']
+            : BOX_HANDLES;
   const pos = (hd: Handle) => {
     const v = handleVector(hd);
     return { cx: x + w / 2 + (v.x * w) / 2, cy: y + h / 2 + (v.y * h) / 2 };
@@ -1322,7 +1424,8 @@ function SelectionFrame({
     o.type !== 'ink' &&
     o.type !== 'link' &&
     o.type !== 'highlight' &&
-    !(o.type === 'whiteout' && (o.area || o.pdfImage));
+    !(o.type === 'whiteout' && (o.area || isPageCover(o))) &&
+    !isPageShape(o);
   // Hit area of the box handles: the target size, but no larger than the gap to the next handle.
   const spacing = handles.length === 2 ? w : Math.min(w, h) / 2;
   const hit = Math.max(handleSize, Math.min(hitTarget, spacing));

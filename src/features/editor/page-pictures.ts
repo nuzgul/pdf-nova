@@ -6,6 +6,7 @@
  */
 import type { Box, RemovalTarget } from '@/lib/pdf/editor-model';
 import type { PageImage } from '@/lib/pdf/page-images';
+import type { PageShape, ShapeChange } from '@/lib/pdf/page-shapes';
 import { runPdfTask } from '@/lib/pdf/client';
 import { closePdf, openPdf } from '@/lib/pdf/render';
 import { touches } from './selection';
@@ -30,6 +31,25 @@ export function pagePictures(file: Blob, pageIndex: number): Promise<PageImage[]
       file.size > MAX_BYTES
         ? Promise.resolve([])
         : withDocument(file, (token, bytes) => runPdfTask('pageImages', token, pageIndex, bytes)).catch(
+            () => [],
+          );
+    pages.set(pageIndex, list);
+  }
+  return list;
+}
+
+const shapeLists = new WeakMap<Blob, Map<number, Promise<PageShape[]>>>();
+
+/** The shapes of a page that can be selected and changed (page-shapes.ts), read once per page. */
+export function pageShapeList(file: Blob, pageIndex: number): Promise<PageShape[]> {
+  let pages = shapeLists.get(file);
+  if (!pages) shapeLists.set(file, (pages = new Map()));
+  let list = pages.get(pageIndex);
+  if (!list) {
+    list =
+      file.size > MAX_BYTES
+        ? Promise.resolve([])
+        : withDocument(file, (token, bytes) => runPdfTask('pageShapes', token, pageIndex, bytes)).catch(
             () => [],
           );
     pages.set(pageIndex, list);
@@ -120,10 +140,18 @@ export async function picturePixels(
   }
 }
 
-/** The page without some of its image draws, as a one-page PDF to draw it from. Null when it cannot be made. */
-export async function pageWithout(file: Blob, pageIndex: number, indices: number[]): Promise<Blob | null> {
+/**
+ * The page without some of its image draws and with its shapes changed, as a one-page PDF to draw it from. Null
+ * when it cannot be made.
+ */
+export async function pageWithout(
+  file: Blob,
+  pageIndex: number,
+  indices: number[],
+  shapes: ShapeChange[],
+): Promise<Blob | null> {
   const pdf = await withDocument(file, (token, bytes) =>
-    runPdfTask('pageWithoutImages', token, pageIndex, indices, bytes),
+    runPdfTask('pageWithoutImages', token, pageIndex, indices, shapes, bytes),
   ).catch(() => null);
   return pdf ? new Blob([pdf as BlobPart], { type: 'application/pdf' }) : null;
 }
@@ -136,10 +164,11 @@ export async function pagePlate(
   file: Blob,
   pageIndex: number,
   indices: number[],
+  shapes: ShapeChange[],
   targets: RemovalTarget[],
 ): Promise<{ blob: Blob; removed: boolean[] } | null> {
   const made = await withDocument(file, (token, bytes) =>
-    runPdfTask('pagePlate', token, pageIndex, indices, targets, bytes),
+    runPdfTask('pagePlate', token, pageIndex, indices, shapes, targets, bytes),
   ).catch(() => null);
   return made
     ? { blob: new Blob([made.pdf as BlobPart], { type: 'application/pdf' }), removed: made.removed }

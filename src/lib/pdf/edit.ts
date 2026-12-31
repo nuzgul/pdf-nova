@@ -87,6 +87,8 @@ import {
   type LocalLine,
 } from './local-edit';
 import { changeImages, IMAGE_REFUSED, type ImageChange } from './page-images';
+import { changeShapes, SHAPE_REFUSED } from './page-shapes';
+import { shapeChanges } from './shape-objects';
 import { KEPT, removeText, substituteText, type AddedGlyph, type Substitution } from './remove-text';
 
 const color = (hex: string) => {
@@ -738,6 +740,8 @@ export interface EditExport {
    * original stays in the file under a cover and the picture is drawn on top like an added one.
    */
   keptImages: { id: string; reason: string }[];
+  /** Shapes of the page (WhiteoutObject.pdfShape) whose path could not be changed: the page keeps them as they were. */
+  keptShapes: { id: string; reason: string }[];
 }
 
 /**
@@ -992,12 +996,26 @@ export async function exportEdits(
     planned.get(cover.page)!.set(cover.id, { text: o.id, target });
   }
   const kept: EditExport['kept'] = [];
+  const keptShapes: EditExport['keptShapes'] = [];
 
   // The page's own pictures taken off it (ImageObject.pdfImage and its cover): their draws are removed, moved or
   // replaced in the page content itself (page-images.ts), before anything else of the page is rewritten. Such a
   // picture is then the page's own image again, not re-compressed, and neither it nor its cover is drawn here.
   const inContent = new Set<string>();
   const keptImages: EditExport['keptImages'] = [];
+  // The page's own shapes taken up for a change (ShapeObject.pdfShape and its cover): their paths are moved,
+  // resized, recoloured or removed in the page content itself (page-shapes.ts), first of all, since their place
+  // among the page's paths is the one the editor read. Nothing is drawn for them: a shape that could not be
+  // changed stays as the file has it, and is reported.
+  for (const [index, list] of byPage) {
+    const { changes, ids } = shapeChanges(list);
+    for (const id of ids) inContent.add(id);
+    const result = changeShapes(doc, index, changes);
+    if (!result.ok)
+      for (const o of list)
+        if (o.type === 'whiteout' && o.pdfShape)
+          keptShapes.push({ id: o.id, reason: result.reason ?? SHAPE_REFUSED.check });
+  }
   for (const [index, list] of byPage) {
     const covers = list.filter((o): o is WhiteoutObject => o.type === 'whiteout' && !!o.pdfImage);
     if (!covers.length) continue;
@@ -1284,5 +1302,6 @@ export async function exportEdits(
     levels,
     overflow,
     keptImages,
+    keptShapes,
   };
 }

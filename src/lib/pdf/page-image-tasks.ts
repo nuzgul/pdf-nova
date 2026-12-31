@@ -15,6 +15,7 @@ import {
 } from 'pdf-lib';
 import type { RemovalTarget } from './editor-model';
 import { changeImages, pageImages, type PageImage } from './page-images';
+import { changeShapes, pageShapes, type PageShape, type ShapeChange } from './page-shapes';
 import { removeText } from './remove-text';
 import { cachedDoc } from './scan-page';
 
@@ -33,11 +34,25 @@ export async function pageImagesTask(
   return doc ? pageImages(doc, pageIndex) : [];
 }
 
-/** A one-page PDF: the page without the given image draws. Null when they cannot be taken out of its content. */
+/** The shapes of a page that can be changed (page-shapes.ts); empty when the file cannot be read. */
+export async function pageShapesTask(
+  token: string,
+  pageIndex: number,
+  bytes: Uint8Array | null,
+): Promise<PageShape[]> {
+  const doc = await pageOf(token, pageIndex, bytes);
+  return doc ? pageShapes(doc, pageIndex) : [];
+}
+
+/**
+ * A one-page PDF: the page without the given image draws and with its shapes changed as the saved file will have
+ * them. Null when that cannot be done in its content.
+ */
 export async function pageWithoutImagesTask(
   token: string,
   pageIndex: number,
   indices: number[],
+  shapes: ShapeChange[],
   bytes: Uint8Array | null,
 ): Promise<Uint8Array | null> {
   const doc = await pageOf(token, pageIndex, bytes);
@@ -45,6 +60,7 @@ export async function pageWithoutImagesTask(
   const out = await PDFDocument.create();
   const [page] = await out.copyPages(doc, [pageIndex]);
   out.addPage(page);
+  if (!changeShapes(out, 0, shapes).ok) return null;
   const done = await changeImages(
     out,
     0,
@@ -63,6 +79,7 @@ export async function pagePlateTask(
   token: string,
   pageIndex: number,
   indices: number[],
+  shapes: ShapeChange[],
   targets: RemovalTarget[],
   bytes: Uint8Array | null,
 ): Promise<{ pdf: Uint8Array; removed: boolean[] } | null> {
@@ -72,6 +89,7 @@ export async function pagePlateTask(
     const out = await PDFDocument.create();
     const [page] = await out.copyPages(doc, [pageIndex]);
     out.addPage(page);
+    if (!changeShapes(out, 0, shapes).ok) return null;
     if (indices.length) {
       const done = await changeImages(
         out,

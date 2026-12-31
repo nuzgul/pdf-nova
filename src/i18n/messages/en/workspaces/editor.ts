@@ -162,6 +162,7 @@ const editor = {
       whiteout: 'Whiteout',
       area: 'Cleared area',
       pictureGone: 'Removed picture',
+      pageShape: 'Page shape',
       highlight: 'Highlight',
       appearance: 'Appearance',
       linkTarget: 'Link target',
@@ -504,6 +505,13 @@ const editor = {
     /** An image of a page with real text was clicked. */
     pagePicture:
       'This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.',
+    /** A shape of the page (a band, a box, a rule) was clicked. */
+    pageShape:
+      'This shape belongs to the page. Drag it to move it, pull a handle to resize it, change its colours in the panel, or press Delete to remove it. It stays under the text drawn over it. Alt+click selects the shape underneath.',
+    /** A page shape could not be changed in the page content. */
+    shapeKept: 'A shape of this page could not be changed inside the page, so it stays as it was.',
+    /** Duplicate was asked for a page shape that is not a box. */
+    shapeCopy: 'Only a box-shaped page shape can be duplicated.',
     /** A picture of a scanned page was clicked. */
     scanPicture:
       'This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.',

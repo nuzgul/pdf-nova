@@ -11,11 +11,16 @@ import {
   type ImageObject,
   type WhiteoutObject,
 } from '@/lib/pdf/editor-model';
+import type { PageShape } from '@/lib/pdf/page-shapes';
+import { isPageCover, type PageShapeObject } from '@/lib/pdf/shape-objects';
 import { textMeasure } from './fonts';
 import type { TextRun } from './text-runs';
 
-/** Something of the page itself in the selection: a text, or a picture with the pair of objects that replaces it. */
-export type Picked = { run: TextRun } | { cover: WhiteoutObject; image: ImageObject };
+/**
+ * Something of the page itself in the selection: a text, or a picture or a shape with the pair of objects that
+ * stands for it.
+ */
+export type Picked = { run: TextRun } | { cover: WhiteoutObject; image: ImageObject | PageShapeObject };
 
 const area = (b: Box) => Math.max(0, b.w) * Math.max(0, b.h);
 function overlap(a: Box, b: Box): number {
@@ -54,7 +59,7 @@ export function dragBox(a: { x: number; y: number }, b: { x: number; y: number }
 export function uncoveredRuns(runs: TextRun[], objects: EditorObject[]): TextRun[] {
   const covers = objects.filter(
     (o): o is Extract<EditorObject, { type: 'whiteout' | 'text' }> =>
-      (o.type === 'whiteout' && !o.pdfImage) || o.type === 'text',
+      (o.type === 'whiteout' && !isPageCover(o)) || o.type === 'text',
   );
   return runs.filter(
     (run) => !covers.some((o) => overlap(o, run) >= area(run) * (o.type === 'whiteout' ? 0.6 : 0.3)),
@@ -76,7 +81,9 @@ export function selectableObjects(objects: EditorObject[], runs: TextRun[]): Edi
         Math.abs(o.x - r.x) < 1.01 &&
         Math.abs(o.x + o.w - r.x - r.w) < 1.01,
     );
-  return objects.filter((o) => !owned.has(o.id) && !(o.type === 'whiteout' && (o.pdfImage || hidesRun(o))));
+  return objects.filter(
+    (o) => !owned.has(o.id) && !(o.type === 'whiteout' && (isPageCover(o) || hidesRun(o))),
+  );
 }
 
 /**
@@ -93,9 +100,20 @@ function shownBox(o: EditorObject): Box {
   return { ...box, x, w };
 }
 
-/** What a dragged box takes: every object and page text it touches. */
-export function itemsIn(dragged: Box, objects: EditorObject[], runs: TextRun[]) {
+/** Whether a dragged box holds all of a box. */
+const holds = (dragged: Box, b: Box) =>
+  b.x >= dragged.x - 0.01 &&
+  b.y >= dragged.y - 0.01 &&
+  b.x + b.w <= dragged.x + dragged.w + 0.01 &&
+  b.y + b.h <= dragged.y + dragged.h + 0.01;
+
+/**
+ * What a dragged box takes: every object and page text it touches, and the page shapes that are wholly inside it
+ * (a band or a frame behind the texts is often far larger than what the box was drawn around).
+ */
+export function itemsIn(dragged: Box, objects: EditorObject[], runs: TextRun[], shapes: PageShape[] = []) {
   return {
+    shapes: shapes.filter((s) => holds(dragged, s.box)),
     ids: selectableObjects(objects, runs)
       .filter((o) => touches(dragged, shownBox(o), o.rotation))
       .map((o) => o.id),
@@ -107,9 +125,11 @@ export const samePicked = (a: Picked, b: Picked) =>
   'run' in a
     ? 'run' in b && a.run === b.run
     : 'image' in b &&
-      (a.cover.pdfImage
-        ? a.cover.pdfImage.index === b.cover.pdfImage?.index
-        : !b.cover.pdfImage && a.cover.x === b.cover.x && a.cover.y === b.cover.y);
+      (a.cover.pdfShape
+        ? a.cover.pdfShape.index === b.cover.pdfShape?.index
+        : a.cover.pdfImage
+          ? a.cover.pdfImage.index === b.cover.pdfImage?.index
+          : !isPageCover(b.cover) && a.cover.x === b.cover.x && a.cover.y === b.cover.y);
 
 /** The page's own items still on the page: a redo may have taken some off it since they were selected. */
 export function stillPicked(picked: Picked[], objects: EditorObject[]): Picked[] {
@@ -120,7 +140,8 @@ export function stillPicked(picked: Picked[], objects: EditorObject[]): Picked[]
       : !objects.some(
           (o) =>
             o.id === p.cover.id ||
-            (o.type === 'whiteout' && !!o.pdfImage && o.pdfImage.index === p.cover.pdfImage?.index),
+            (o.type === 'whiteout' && !!o.pdfImage && o.pdfImage.index === p.cover.pdfImage?.index) ||
+            (o.type === 'whiteout' && !!o.pdfShape && o.pdfShape.index === p.cover.pdfShape?.index),
         ),
   );
 }

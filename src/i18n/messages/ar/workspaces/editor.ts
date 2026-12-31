@@ -324,6 +324,8 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       area: 'منطقة مفرّغة',
       // Removed picture
       pictureGone: 'صورة محذوفة',
+      // Page shape
+      pageShape: 'شكل من الصفحة',
       // Highlight
       highlight: 'التمييز',
       // Appearance
@@ -801,6 +803,13 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // This picture was taken off the page. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it. It is saved as the page’s own picture, not compressed again.
     pagePicture:
       'رُفعت هذه الصورة عن الصفحة. اسحبها لنقلها، واسحب زاوية لتغيير حجمها، واستبدلها في لوحة الخصائص، أو اضغط Del لحذفها. تُحفظ بوصفها صورة الصفحة الأصلية، دون ضغطها مرة أخرى.',
+    // This shape belongs to the page. Drag it to move it, pull a handle to resize it, change its colours in the panel, or press Delete to remove it. It stays under the text drawn over it. Alt+click selects the shape underneath.
+    pageShape:
+      'هذا الشكل جزء من الصفحة. اسحبه لنقله، واسحب مقبضًا لتغيير حجمه، وغيّر ألوانه في لوحة الخصائص، أو اضغط Del لحذفه. يبقى تحت النص المرسوم فوقه. Alt+نقرة تحدد الشكل الموجود تحته.',
+    // A shape of this page could not be changed inside the page, so it stays as it was.
+    shapeKept: 'تعذّر تعديل أحد أشكال هذه الصفحة داخل الصفحة، فبقي كما كان.',
+    // Only a box-shaped page shape can be duplicated.
+    shapeCopy: 'لا يمكن تكرار إلا شكل مستطيل من أشكال الصفحة.',
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'رُفعت هذه الصورة عن الصفحة الممسوحة. اسحبها لنقلها، واسحب زاوية لتغيير حجمها، واستبدلها في لوحة الخصائص، أو اضغط Del لحذفها.',
