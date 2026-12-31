@@ -18,7 +18,8 @@ test('the homepage tool strip glides left to right, loops, and pauses for the re
   const b = await track.evaluate(offset);
   expect(b).toBeGreaterThan(a); // moving right
   expect(a).toBeLessThanOrEqual(0);
-  expect(a).toBeGreaterThanOrEqual(-width / 2); // within one copy: the loop point is seamless
+  // Within one copy: the loop point is seamless. (scrollWidth is a whole number, the offset is not: 1 px of slack.)
+  expect(a).toBeGreaterThanOrEqual(-width / 2 - 1);
 
   await strip.hover();
   expect(await track.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe('paused');

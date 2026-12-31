@@ -394,7 +394,7 @@ export interface ImageObject extends Base, Box {
 }
 
 /** One of the page's own shapes that an object stands for (page-shapes.ts PageShape), as the file draws it. */
-export interface PdfShapeRef {
+interface PdfShapeRef {
   index: number;
   box: Box;
   fill: string | null;

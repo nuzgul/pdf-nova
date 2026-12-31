@@ -33,7 +33,7 @@ interface Panels {
 
 export const MIN_ZOOM = 0.1;
 export const MAX_ZOOM = 8;
-export const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
+const clampZoom = (z: number) => Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, z));
 
 /**
  * Zooms that fit a page (in points) into the page viewport, which has 16px of padding on each side and a stable

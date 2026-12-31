@@ -68,7 +68,7 @@ const Divider = () => (
  * A button with a panel below it: Escape and a press outside close it. A press on a `data-close` element in the
  * panel, or a form sent in it, closes it too; focus goes back to the button.
  */
-export function Popover({
+function Popover({
   label,
   trigger,
   triggerClass,
