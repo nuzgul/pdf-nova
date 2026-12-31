@@ -1,5 +1,31 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-31: Editor repair (room for the page, the page's own shapes, a click that resized a text) — NOT DEPLOYED YET, branch `claude/editor-repair-p0`
+
+Owner (three screenshots, three of his own PDFs, a long P0 brief, `docs/history/owner-requests.md`): a letter typed
+after a click in a heading landed at the end of its line in another face; the yellow band behind a totals row could
+not be selected; too little room for the page (opened at 169 %). "THEY ARE STILL NOT FIXED."
+- **Text (cause found by replaying his file):** (1) a plain click on the area of a resize handle (24 px, most of a
+  small text) moved that edge to the pointer, so the text left its own lines; (2) a text typed in a box opened with
+  the cursor at its END; (3) a font the file does not embed (Verdana-Bold) was redrawn in the generic face.
+  Fixed: resizing goes by the drag and starts after 3 px; in Edit Text a click on a handle area edits the text; a
+  text in a box opens with the cursor the browser finds under the click; `pdf-face.ts` `systemFace`.
+- **Shapes:** new engine `lib/pdf/page-shapes.ts` + `shape-objects.ts`: the page's painted paths (a band, a box, a
+  rule) are selected in Select & Move under the text, moved, resized, recoloured, bordered and deleted in the page
+  content itself; they join a dragged box, Shift/Ctrl+click and Select All; a click goes to what the page paints
+  last (shape or picture), Alt+click to the one under. A page text deleted in Select & Move now leaves the file.
+- **Workspace:** two compact bars (`EditorBar.tsx`, `ToolStrip.tsx`), the instruction line is a hint shown once,
+  thumbnails and Inspector collapse and are remembered (`useWorkspaceLayout.ts`), zoom menu (Fit page, Fit width,
+  100 %, custom), opening zoom fits the page, Focus mode (Ctrl+Shift+F). Visible page height, his notice, before →
+  after: 1366×768 492 → 604 px (135 % → 100 %), 1440×900 624 → 736, 1920×1080 858 → 916, 1280×720 444 → 556,
+  tablet 880 → 924, phone 378 → 480.
+- Why the earlier fixes missed it, what is not offered, and the tests: `docs/EDIT_PDF_PRECISION.md` section 16.
+- **Known gaps:** shapes inside forms, patterns and annotations, clip paths, pattern/shading fills and page-wide
+  backgrounds are not offered; the phone bar is still about three rows; a recolour is two undo steps (taking the
+  shape up, then the colour); Firefox and Safari not run here; the owner's three files are not in the repository.
+**Next:** deploy `claude/editor-repair-p0` (push as the live branch, `bash scripts/deploy.sh editor-repair`), then
+check on the live site.
+
 ## ▶ 2026-12-30: Edit Text cursor goes by the page's lines (a typed letter no longer lands on the other line) — LIVE (`b99fd74`, tag `deploy-20261230-173320`), rollback image `pdf-nova-app:before-caret-lines-20261230-173320`
 
 Owner (two screenshots and a long brief, `docs/history/owner-requests.md`): "O" typed beside the "O" of a two-line
