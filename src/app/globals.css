@@ -330,9 +330,20 @@ html:has(dialog[data-scroll-lock]:modal) {
 
 /* Tool pages: once a document is open, the file toolbar carries the tool identity, so the header row above
    it is only kept for screen readers (it holds the H1). Phones keep the identity row (no identity in the
-   toolbar) but drop the intro sentence, so the document gets the room. */
+   toolbar) but drop the intro sentence, so the document gets the room. The editor gives the row up on phones
+   too: its page needs the height more than the tool's name does. */
 .tool-page:has([data-tool-identity]) .tool-intro {
   display: none;
+}
+.tool-page:has([data-editor-bar]) .tool-header {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 @media (min-width: 48rem) {
   .tool-page:has([data-tool-identity]) .tool-header {

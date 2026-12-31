@@ -246,6 +246,7 @@ for (const size of [
   { width: 1024, height: 768 },
   { width: 768, height: 1024 },
   { width: 390, height: 844 },
+  { width: 360, height: 640 },
 ])
   for (const path of ['/edit-pdf', '/ar/edit-pdf'])
     test(`fits ${size.width}x${size.height} at ${path}`, async ({ page }) => {
@@ -269,6 +270,19 @@ for (const size of [
         expect(bar.height).toBeLessThanOrEqual(44);
         expect(m.bottom).toBeLessThanOrEqual(m.window);
         expect(m.visible).toBeGreaterThanOrEqual(size.height - 180);
+      }
+      const strip = (await workspace.locator('[role="toolbar"]').locator('xpath=../..').boundingBox())!;
+      // From tablet width the tools and the selection line are one line.
+      if (size.width >= 640) expect(strip.height).toBeLessThanOrEqual(52);
+      if (size.width < 640) {
+        // A phone: the tool's heading gives its place to the bar, and the bar is two lines (the file, undo and
+        // the actions; the page, the zoom and focus). It was three under the heading: 364 px before the page.
+        expect(bar.y).toBeLessThanOrEqual(90);
+        expect(bar.height).toBeLessThanOrEqual(96);
+        expect((await viewport.boundingBox())!.y).toBeLessThanOrEqual(270);
+        // Download keeps its name with only its icon shown.
+        if (!path.startsWith('/ar'))
+          await expect(workspace.getByRole('button', { name: 'Download PDF' })).toBeVisible();
       }
       if (process.env.EDIT_SHOTS)
         await page.screenshot({

@@ -34,9 +34,9 @@ export function ToolStrip({ children, end }: { children: ReactNode; end?: ReactN
     };
   }, []);
   return (
-    // Below lg the end group has a line of its own, so a selection never moves the page under the pointer.
-    <div className="flex shrink-0 flex-wrap items-center rounded-xl bg-surface-container-lowest shadow-sm lg:flex-nowrap">
-      <div className="relative min-w-0 flex-1 max-lg:basis-full">
+    // On a phone the end group has a line of its own, so a selection never moves the page under the pointer.
+    <div className="flex shrink-0 flex-wrap items-center rounded-xl bg-surface-container-lowest shadow-sm sm:flex-nowrap">
+      <div className="relative min-w-0 flex-1 max-sm:basis-full">
         <div
           ref={ref}
           role="toolbar"

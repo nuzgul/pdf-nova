@@ -1736,12 +1736,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               className="flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-label-md whitespace-nowrap text-on-primary shadow-sm hover:bg-primary disabled:opacity-50 pointer-coarse:py-2.5"
             >
               <SvgIcon d={ic_download} size={18} />
-              {t.toolbar.download}
+              <span className="max-sm:sr-only">{t.toolbar.download}</span>
             </button>
             {quota?.limit != null && (
               <span
                 data-free-limit
-                className="text-label-sm leading-tight text-on-surface-variant max-lg:min-w-32 max-lg:flex-1 lg:max-w-40 min-[120rem]:max-w-none"
+                className="text-label-sm leading-tight text-on-surface-variant max-lg:min-w-32 max-lg:flex-1 max-sm:order-3 max-sm:basis-full lg:max-w-40 min-[120rem]:max-w-none"
               >
                 {fmt(t.freeLimit.left, {
                   left: String(Math.max(0, quota.limit - quota.used)),

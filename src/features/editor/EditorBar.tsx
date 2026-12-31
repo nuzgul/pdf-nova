@@ -153,11 +153,12 @@ function PageStepper({ page, count, onPage }: { page: number; count: number; onP
     }
   };
   return (
-    <div className="flex shrink-0 items-center" data-page-stepper>
+    // The arrows go on the narrowest phones (under 376 px): the pages scroll, and the number can be typed.
+    <div className="flex shrink-0 items-center max-sm:order-2" data-page-stepper>
       <IconButton
         label={t.prevPage}
         icon={ic_keyboard_arrow_left}
-        className="rtl:-scale-x-100"
+        className="max-[23.5rem]:hidden rtl:-scale-x-100"
         disabled={page === 0}
         onClick={() => onPage(page - 1)}
       />
@@ -182,7 +183,7 @@ function PageStepper({ page, count, onPage }: { page: number; count: number; onP
       <IconButton
         label={t.nextPage}
         icon={ic_keyboard_arrow_right}
-        className="rtl:-scale-x-100"
+        className="max-[23.5rem]:hidden rtl:-scale-x-100"
         disabled={page >= count - 1}
         onClick={() => onPage(page + 1)}
       />
@@ -204,7 +205,7 @@ function ZoomGroup({ zoom }: { zoom: ZoomControls }) {
   const value = fmt(t.toolbar.zoomValue, { value: percent });
   const [custom, setCustom] = useState('');
   return (
-    <div className="flex shrink-0 items-center">
+    <div className="flex shrink-0 items-center max-sm:order-2">
       <IconButton label={t.toolbar.zoomOut} icon={ic_zoom_out} onClick={() => zoom.step(-1)} />
       <Popover
         label={`${t.bar.zoomMenu} (${value})`}
@@ -343,7 +344,7 @@ export function EditorBar({
           <Divider />
         </div>
       )}
-      <div className="flex min-w-36 flex-1 basis-36 items-center gap-2">
+      <div className="flex min-w-36 flex-1 basis-36 items-center gap-2 max-sm:min-w-24 max-sm:basis-24">
         <SvgIcon
           d={broken ? (file.status === 'encrypted' ? ic_lock : ic_warning) : ic_picture_as_pdf}
           size={20}
@@ -391,7 +392,7 @@ export function EditorBar({
       <PageStepper page={page} count={pageCount} onPage={onPage} />
       <Divider />
       <ZoomGroup zoom={zoom} />
-      <div className="flex shrink-0 items-center gap-0.5">
+      <div className="flex shrink-0 items-center gap-0.5 max-sm:order-2">
         <IconButton
           label={t.bar.pagesPanel}
           icon={ic_photo_library}
@@ -427,7 +428,9 @@ export function EditorBar({
           />
         )}
       </div>
-      <div className="ms-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full">{actions}</div>
+      {/* On a phone the bar is two lines: the file, undo and the actions; then the page, the zoom and focus. */}
+      <span aria-hidden="true" className="hidden h-0 basis-full max-sm:order-1 max-sm:block" />
+      <div className="ms-auto flex flex-wrap items-center justify-end gap-2 max-sm:contents">{actions}</div>
     </div>
   );
 }
