@@ -2959,3 +2959,12 @@ THE EXAMPLES I PROVIDE."
 → Two compact bars with collapsible panels, zoom fits and Focus mode; the page's own shapes selectable and editable;
 a click no longer resizes a text and always opens it with the cursor at the click; deleted page text leaves the file
 (`docs/HANDOFF.md` 2026-12-31, `docs/EDIT_PDF_PRECISION.md` section 16).
+
+### 2026-12-31 (after the editor repair: what next)
+
+Asked which follow-up to take (compact phone bar, the stale admin test, shapes inside form objects), the owner
+answered:
+
+> Ur decision
+
+Taken: the phone bar (two lines, heading hidden while a document is open). Live `c7cf005`.

@@ -1,5 +1,22 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2026-12-31: Edit PDF on phones: two-line bar, no heading — LIVE (`c7cf005`, tag `deploy-20261231-171023`), rollback image `pdf-nova-app:before-phone-bar-20261231-171023`
+
+Owner, after the editor repair ("Ur decision" on what to take next): the phone bar.
+- Phone (under 640 px): the bar is two lines (file, undo, Save, Download as an icon; then page, zoom, focus), the
+  Free-plan note has a thin line of its own, the tool heading is kept for screen readers only while a document is
+  open (`globals.css`, `.tool-page:has([data-editor-bar])`). Under 376 px the page arrows go. Pure CSS in
+  `EditorBar.tsx` (`max-sm:order-*`, a zero-height line break, `max-sm:contents` on the actions).
+- From tablet width the tools and the selection line are one line (`ToolStrip.tsx`, `sm:flex-nowrap`).
+- Page area starts, his notice, with the Free note: 390×844 364 → 278 px; 360×640 visible 234 → 362 px; tablet
+  768×1024 visible 768 → 806. An A4 page on a 390 px phone was already whole (the width limits it at 54 %), so
+  the gain there shows when zoomed in.
+- Checks: typecheck, lint, 3,098 unit tests, build; editor browser tests desktop + phone 137 (134 in the run, the
+  three others after a wrong assertion of mine was corrected and one flake rerun). Live: phone measures equal the
+  local ones in en/fr/ar, desktop 18 of 18.
+- Not done: the selection line (Select All, help) is still a line of its own on phones (four lines in all); one
+  line would need the page and zoom controls moved into it. Landscape phones show 172 px of page (Focus mode).
+
 ## ▶ 2026-12-31: Editor repair (room for the page, the page's own shapes, a click that resized a text) — LIVE (`ec3c120`, tag `deploy-20261231-154322`), rollback image `pdf-nova-app:before-editor-repair-20261231-154322`
 
 Owner (three screenshots, three of his own PDFs, a long P0 brief, `docs/history/owner-requests.md`): a letter typed
@@ -24,7 +41,7 @@ not be selected; too little room for the page (opened at 169 %). "THEY ARE STILL
   tablet 880 → 924, phone 378 → 480.
 - Why the earlier fixes missed it, what is not offered, and the tests: `docs/EDIT_PDF_PRECISION.md` section 16.
 - **Known gaps:** shapes inside forms, patterns and annotations, clip paths, pattern/shading fills and page-wide
-  backgrounds are not offered; the phone bar is still about three rows; a recolour is two undo steps (taking the
+  backgrounds are not offered; a recolour is two undo steps (taking the
   shape up, then the colour); Firefox and Safari not run here; the owner's three files are not in the repository.
 - **Checks:** typecheck, lint, 3,098 unit tests, build, bundles; editor browser tests desktop + phone 131 (130 in the
   run, the last alone); whole browser suite 344 passed, 27 skipped, 5 failed there: 4 pass alone or after a test
@@ -36,7 +53,7 @@ not be selected; too little room for the page (opened at 169 %). "THEY ARE STILL
   band saved `#00ff00`, "AVIS D'OOPERE" saved, the other 60 texts and the 4 pages unchanged.
 - Deploy note: the script's ssh calls swallow a piped answer; list the stale files read-only first, then
   `yes | bash scripts/deploy.sh <label>`.
-**Next:** nothing required. Open: the phone bar (three rows), Firefox/Safari run, `admin-row-actions.spec.ts:61`.
+**Next:** nothing required. Open: Firefox/Safari run, `admin-row-actions.spec.ts:61`.
 
 ## ▶ 2026-12-30: Edit Text cursor goes by the page's lines (a typed letter no longer lands on the other line) — LIVE (`b99fd74`, tag `deploy-20261230-173320`), rollback image `pdf-nova-app:before-caret-lines-20261230-173320`
 
