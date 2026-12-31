@@ -1,7 +1,7 @@
 import fontkit from '@pdf-lib/fontkit';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { loadFixture } from '../../../tests/fixtures/edit-text/make-fixtures';
-import { unicodeFontBytes, type PdfJsFont } from './pdf-face';
+import { systemFace, unicodeFontBytes, type PdfJsFont } from './pdf-face';
 
 type PdfJs = typeof import('pdfjs-dist/legacy/build/pdf.mjs');
 let pdfjs: PdfJs;
@@ -56,5 +56,26 @@ describe('unicodeFontBytes', () => {
 
   it('gives up on a font without a program', () => {
     expect(unicodeFontBytes({ data: null, toFontChar: [] }, { a: [97, 0.5] })).toBeNull();
+  });
+});
+
+describe('systemFace', () => {
+  // A font the file names without embedding it (Verdana-Bold in an invoice from a print driver): pdf.js draws the
+  // page with a face of the device registered under `loadedName`. An edited line drawn in any other face has other
+  // shapes and widths than the page around it (owner report, 2026-12-31: "AVI S D'OPERE" in a lighter face).
+  it('is the face pdf.js loaded for a font the file does not embed', () => {
+    expect(systemFace({ systemFontInfo: { loadedName: 'g_d0_sf1' } } as PdfJsFont)).toBe('g_d0_sf1');
+    expect(
+      systemFace({ data: new Uint8Array(0), systemFontInfo: { loadedName: 'g_d0_sf1' } } as PdfJsFont),
+    ).toBe('g_d0_sf1');
+  });
+
+  it('is nothing for an embedded font, which has a face of its own, and for a font pdf.js knows no face for', () => {
+    expect(
+      systemFace({ data: new Uint8Array(8), systemFontInfo: { loadedName: 'x' } } as PdfJsFont),
+    ).toBeUndefined();
+    expect(systemFace({ systemFontInfo: null } as PdfJsFont)).toBeUndefined();
+    expect(systemFace({} as PdfJsFont)).toBeUndefined();
+    expect(systemFace(null)).toBeUndefined();
   });
 });

@@ -239,3 +239,22 @@ test('a rule is moved, and Alt+click reaches the box under another', async ({ pa
   await click(page, surface, 460, 660, 'Alt');
   await expect(fill).toHaveValue('#ff0000');
 });
+
+test('a row deleted whole leaves neither its band nor its text in the file', async ({ page }) => {
+  const { tool, surface } = await open(page);
+  await drag(page, surface, [30, 290], [570, 335]);
+  await expect(tool.getByText('2 selected')).toBeVisible();
+  await page.keyboard.press('Delete');
+  await expect(surface.locator('[data-picked]')).toHaveCount(0);
+  const { texts, at, ink } = await saved(page, tool, surface);
+  // Deleted text is taken out of the page content, not hidden under a patch in the colour it stood on.
+  expect([...texts.keys()]).toEqual(['Under me']);
+  for (const x of [56, 100, 300, 540]) expect(at(x, 312)).toBe('#ffffff');
+  expect(ink(50, 300, 550, 324)).toBe(false);
+  // One step back and the row is whole again.
+  await tool.getByRole('button', { name: 'Undo', exact: true }).click();
+  await expect(tool.getByRole('button', { name: 'Undo', exact: true })).toBeDisabled();
+  const again = await saved(page, tool, surface);
+  near(again.texts.get('Total 1 234,00'), 60, 317);
+  expect(again.at(300, 312)).toBe('#ffff00');
+});

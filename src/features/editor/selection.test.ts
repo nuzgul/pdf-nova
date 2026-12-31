@@ -104,3 +104,32 @@ describe('what a dragged box selects', () => {
     expect(stillPicked(picked, [whiteout('x', 9, 9, 102, 14), { ...cover, id: 'other' }])).toEqual([]);
   });
 });
+
+describe('the shapes of the page in a selection', () => {
+  const shape = (index: number, x: number, y: number, w: number, h: number) => ({
+    index,
+    kind: 'rect' as const,
+    box: { x, y, w, h },
+    d: '',
+    fill: '#ffff00',
+    stroke: null,
+    strokeWidth: 0,
+  });
+  const shapes = [shape(0, 50, 300, 500, 24), shape(1, 50, 400, 500, 24)];
+
+  it('a dragged box takes the shapes that lie wholly inside it, with the texts it touches', () => {
+    const found = itemsIn({ x: 30, y: 290, w: 540, h: 45 }, [], [run(60, 306)], shapes);
+    expect(found.shapes.map((s) => s.index)).toEqual([0]);
+    expect(found.runs).toHaveLength(1);
+    // A box drawn inside a band does not take the band: it would take every row background it crosses.
+    expect(itemsIn({ x: 100, y: 305, w: 50, h: 10 }, [], [], shapes).shapes).toEqual([]);
+  });
+
+  it('a shape taken up is not offered a second time, and its cover is never selected by itself', () => {
+    const cover: WhiteoutObject = { ...whiteout('c', 50, 300, 500, 24), pdfShape: { index: 0 } };
+    expect(selectableObjects([cover])).toEqual([]);
+    const picked = [{ cover, image: { ...rect('s', 50, 300, 500, 24), coverId: 'c' } as never }];
+    expect(stillPicked(picked, [])).toHaveLength(1);
+    expect(stillPicked(picked, [cover])).toHaveLength(0);
+  });
+});

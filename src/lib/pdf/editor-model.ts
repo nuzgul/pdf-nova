@@ -446,6 +446,12 @@ interface InkObject extends Base, Box {
 export interface WhiteoutObject extends Base, Box {
   type: 'whiteout';
   color: string;
+  /**
+   * The cover of a text of the page: how that text leaves the page content. Used when the cover is left alone
+   * (its text was deleted): the glyphs are then taken out of the content on save, and the cover is drawn only
+   * where they cannot be.
+   */
+  removal?: TextRemoval;
   /** The cover of a scanned line: its ink is cleared to the paper around it instead of a flat colour. */
   scan?: ScanLook;
   /**

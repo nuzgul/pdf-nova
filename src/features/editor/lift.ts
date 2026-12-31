@@ -362,6 +362,8 @@ export function liftRun(
     h: run.h + 2,
     color: run.scan?.paper ?? background,
     ...(rotation ? { rotation } : {}),
+    // A scanned line is ink in a picture: its cover clears that ink, so it is always drawn.
+    ...(run.removal && !run.scan ? { removal: run.removal } : {}),
   };
   // A scanned line: the pair is shown and saved as pixels of the scan (scan-look.ts), word by word while the text
   // keeps this style and place.

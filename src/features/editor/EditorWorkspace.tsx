@@ -450,7 +450,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         pageObjects.flatMap((o) =>
           o.type === 'text' && o.coverId && o.removal?.method === 'content' && o.removal.target
             ? [[o.coverId, o.removal.target]]
-            : [],
+            : // A deleted text's cover, left alone: its glyphs leave the page too (edit.ts).
+              o.type === 'whiteout' &&
+                o.removal?.method === 'content' &&
+                o.removal.target &&
+                !pageObjects.some((x) => x.type === 'text' && x.coverId === o.id)
+              ? [[o.id, o.removal.target]]
+              : [],
         ),
       ),
     [pageObjects],

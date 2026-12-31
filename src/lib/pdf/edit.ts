@@ -995,6 +995,14 @@ export async function exportEdits(
     if (!planned.has(cover.page)) planned.set(cover.page, new Map());
     planned.get(cover.page)!.set(cover.id, { text: o.id, target });
   }
+  // A text of the page that was deleted leaves its cover alone: its glyphs come out of the page content as well,
+  // so nothing of it stays in the file. Where they cannot, the cover hides them and it is reported as kept.
+  for (const c of objects) {
+    if (c.type !== 'whiteout' || c.removal?.method !== 'content' || !c.removal.target) continue;
+    if (objects.some((o) => o.type === 'text' && o.coverId === c.id)) continue;
+    if (!planned.has(c.page)) planned.set(c.page, new Map());
+    planned.get(c.page)!.set(c.id, { text: c.id, target: c.removal.target });
+  }
   const kept: EditExport['kept'] = [];
   const keptShapes: EditExport['keptShapes'] = [];
 
