@@ -174,7 +174,7 @@ function PageStepper({ page, count, onPage }: { page: number; count: number; onP
         }}
         className="h-7 w-11 [appearance:textfield] rounded border border-outline-variant bg-transparent text-center text-label-md tabular-nums [&::-webkit-inner-spin-button]:appearance-none"
       />
-      <span className="ms-1 text-label-md whitespace-nowrap text-on-surface-variant tabular-nums" dir="ltr">
+      <span className="ms-1 text-label-md whitespace-nowrap text-on-surface-variant tabular-nums">
         / {count}
       </span>
       <IconButton
