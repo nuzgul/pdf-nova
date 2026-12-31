@@ -1,6 +1,6 @@
 # Handoff — PDF NOVA web
 
-## ▶ 2026-12-31: Editor repair (room for the page, the page's own shapes, a click that resized a text) — NOT DEPLOYED YET, branch `claude/editor-repair-p0`
+## ▶ 2026-12-31: Editor repair (room for the page, the page's own shapes, a click that resized a text) — LIVE (`ec3c120`, tag `deploy-20261231-154322`), rollback image `pdf-nova-app:before-editor-repair-20261231-154322`
 
 Owner (three screenshots, three of his own PDFs, a long P0 brief, `docs/history/owner-requests.md`): a letter typed
 after a click in a heading landed at the end of its line in another face; the yellow band behind a totals row could
@@ -26,8 +26,17 @@ not be selected; too little room for the page (opened at 169 %). "THEY ARE STILL
 - **Known gaps:** shapes inside forms, patterns and annotations, clip paths, pattern/shading fills and page-wide
   backgrounds are not offered; the phone bar is still about three rows; a recolour is two undo steps (taking the
   shape up, then the colour); Firefox and Safari not run here; the owner's three files are not in the repository.
-**Next:** deploy `claude/editor-repair-p0` (push as the live branch, `bash scripts/deploy.sh editor-repair`), then
-check on the live site.
+- **Checks:** typecheck, lint, 3,098 unit tests, build, bundles; editor browser tests desktop + phone 131 (130 in the
+  run, the last alone); whole browser suite 344 passed, 27 skipped, 5 failed there: 4 pass alone or after a test
+  fix, `admin-row-actions.spec.ts:61` is the old stale test (the admin's own row shows "Make Pro"): still to fix.
+  Click-to-cursor sweeps of his three files at 100 % and 169 %: every click inside a line lands at the click.
+- **Live (his notice, no visit counted):** 18 of 18 checks (604 px page area at 1366×768, focus mode, fit width, the
+  band selected with fill `#ffff00`, a dragged box takes 14 items, Ctrl+A 84, Shift+click, the heading typed at the
+  click in the page's face, no scroll on a second press, a small label edited at the click). One real download: the
+  band saved `#00ff00`, "AVIS D'OOPERE" saved, the other 60 texts and the 4 pages unchanged.
+- Deploy note: the script's ssh calls swallow a piped answer; list the stale files read-only first, then
+  `yes | bash scripts/deploy.sh <label>`.
+**Next:** nothing required. Open: the phone bar (three rows), Firefox/Safari run, `admin-row-actions.spec.ts:61`.
 
 ## ▶ 2026-12-30: Edit Text cursor goes by the page's lines (a typed letter no longer lands on the other line) — LIVE (`b99fd74`, tag `deploy-20261230-173320`), rollback image `pdf-nova-app:before-caret-lines-20261230-173320`
 
