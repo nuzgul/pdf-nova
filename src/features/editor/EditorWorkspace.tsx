@@ -1657,7 +1657,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
             {quota?.limit != null && (
               <span
                 data-free-limit
-                className="text-label-sm leading-tight text-on-surface-variant lg:max-w-40 min-[120rem]:max-w-none"
+                className="text-label-sm leading-tight text-on-surface-variant max-lg:min-w-32 max-lg:flex-1 lg:max-w-40 min-[120rem]:max-w-none"
               >
                 {fmt(t.freeLimit.left, {
                   left: String(Math.max(0, quota.limit - quota.used)),

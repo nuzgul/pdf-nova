@@ -60,7 +60,9 @@ function IconButton({
   );
 }
 
-const Divider = () => <span className="h-5 w-px shrink-0 bg-surface-container-high" aria-hidden="true" />;
+const Divider = () => (
+  <span className="h-5 w-px shrink-0 bg-surface-container-high max-sm:hidden" aria-hidden="true" />
+);
 
 /**
  * A button with a panel below it: Escape and a press outside close it. A press on a `data-close` element in the
@@ -329,7 +331,7 @@ export function EditorBar({
   return (
     <div
       data-editor-bar
-      className="relative flex min-h-10 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-container-lowest px-2 py-0.5 shadow-sm"
+      className="relative flex min-h-10 shrink-0 flex-wrap items-center gap-x-2 gap-y-1 rounded-xl bg-surface-container-lowest px-2 py-0.5 shadow-sm max-sm:gap-x-0.5"
     >
       {identity && (
         // globals.css hides the page's own header while this is here; shown where the row has room for it.
@@ -425,7 +427,7 @@ export function EditorBar({
           />
         )}
       </div>
-      <div className="ms-auto flex flex-wrap items-center justify-end gap-2">{actions}</div>
+      <div className="ms-auto flex flex-wrap items-center justify-end gap-2 max-sm:w-full">{actions}</div>
     </div>
   );
 }

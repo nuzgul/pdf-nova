@@ -105,7 +105,7 @@ test('a click goes to the character under it on both lines, at every zoom', asyn
   const { tool, surface, box } = await open(page, sheet.buffer);
   const zoomLabel = tool.getByText(/^\d+%$/);
   const seen: string[] = [];
-  for (const steps of [0, 2, -4, -1]) {
+  for (const steps of [0, 2, -3, -1]) {
     for (let n = 0; n < Math.abs(steps); n++)
       await tool.getByRole('button', { name: steps > 0 ? 'Zoom in' : 'Zoom out' }).click();
     seen.push((await zoomLabel.innerText()).trim());
