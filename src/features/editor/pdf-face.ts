@@ -6,6 +6,8 @@ export interface PdfJsFont {
   loadedName?: string;
   data?: Uint8Array | null;
   toFontChar?: ArrayLike<number>;
+  /** A font the file does not embed, drawn by pdf.js with a font of this device (its own face, loaded by name). */
+  systemFontInfo?: { loadedName?: string } | null;
 }
 
 type Glyphs = Record<string, readonly [number, number]>;
@@ -79,6 +81,16 @@ export function programFace(program: Uint8Array | undefined): string | undefined
   face.load().catch(() => document.fonts.delete(face));
   faces.set(key, family);
   return family;
+}
+
+/**
+ * CSS family of the face pdf.js itself draws a font with when the file does not embed it: a font of this device,
+ * which pdf.js loads under its own name (document.fonts). The preview of an edited line must use it too: any other
+ * face has other shapes and widths than the page shows around it, while the saved file keeps the page's font.
+ */
+export function systemFace(font: PdfJsFont | null | undefined): string | undefined {
+  if (font?.data?.length) return undefined;
+  return font?.systemFontInfo?.loadedName || undefined;
 }
 
 const checksum = (b: Uint8Array) => {

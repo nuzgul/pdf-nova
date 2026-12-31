@@ -24,7 +24,7 @@ import { KEPT, onTarget } from '@/lib/pdf/remove-text';
 import type { DocumentFont, PageScan, ScannedShow } from '@/lib/pdf/scan-page';
 import en from '@/i18n/messages/en/workspaces/editor';
 import { standardFamily } from './font-resolver';
-import { programFace, unicodeFace, type PdfJsFont } from './pdf-face';
+import { programFace, systemFace, unicodeFace, type PdfJsFont } from './pdf-face';
 import {
   saneMetrics,
   separateNumbers,
@@ -700,7 +700,8 @@ function segmentOf(
             label: fontLabel,
             glyphs: glyphsOf(descriptor),
             // A Type 3 font's outlines (pdf.js has no program for it), else pdf.js's program of the font.
-            face: programFace(descriptor.program) ?? unicodeFace(font, glyphsOf(descriptor)),
+            face:
+              programFace(descriptor.program) ?? unicodeFace(font, glyphsOf(descriptor)) ?? systemFace(font),
             pdfjsName: pdfjsName || undefined,
           }
         : undefined,

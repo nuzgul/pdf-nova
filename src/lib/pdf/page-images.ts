@@ -44,7 +44,7 @@ interface Box {
   h: number;
 }
 
-type Pt = [number, number];
+export type Pt = [number, number];
 
 export interface PageImage {
   /** Position of this draw among the page's image draws, in drawing order (forms followed like the text scan). */
@@ -208,7 +208,7 @@ const MAX_STACK = 256;
 const DEVICE = new Set(['DeviceGray', 'DeviceRGB', 'DeviceCMYK', 'G', 'RGB', 'CMYK']);
 const N = (key: string) => PDFName.of(key);
 
-const at = (m: readonly number[], x: number, y: number): Pt => [
+export const at = (m: readonly number[], x: number, y: number): Pt => [
   x * m[0] + y * m[2] + m[4],
   x * m[1] + y * m[3] + m[5],
 ];
@@ -219,7 +219,7 @@ const rect = (m: readonly number[], x: number, y: number, w: number, h: number):
   at(m, x, y + h),
 ];
 
-function invert(m: Matrix): Matrix | null {
+export function invert(m: Matrix): Matrix | null {
   const det = m[0] * m[3] - m[1] * m[2];
   if (!(Math.abs(det) > 1e-12)) return null;
   return [
@@ -233,7 +233,7 @@ function invert(m: Matrix): Matrix | null {
 }
 
 /** A number as written in content, to 15 significant digits: a moved picture lands where it is asked to. */
-const fmt = (n: number) => {
+export const fmt = (n: number) => {
   if (!(Math.abs(n) >= 1e-12)) return '0';
   const digits = Math.min(20, Math.max(0, 15 - Math.ceil(Math.log10(Math.abs(n)))));
   const s = n.toFixed(digits);
@@ -634,7 +634,7 @@ const emptyStream: Stream = {
 // ---------------------------------------------------------------------------------------------- describing
 
 /** Whether every point lies inside the convex quad (either orientation), to 1e-6 pt. */
-function inside(points: readonly Pt[], quad: readonly Pt[]): boolean {
+export function inside(points: readonly Pt[], quad: readonly Pt[]): boolean {
   const d: number[] = [];
   for (let i = 0; i < quad.length; i++) {
     const [a, b] = [quad[i], quad[(i + 1) % quad.length]];

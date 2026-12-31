@@ -819,7 +819,7 @@ export function pageContentBytes(page: PDFPage): Uint8Array {
   return concat(pageContentParts(page).flatMap((bytes) => (bytes ? [bytes, Uint8Array.of(0x0a)] : [])));
 }
 
-function colorSpaceKind(owner: PDFDict, value: PDFObject | undefined): ColorSpaceKind | null {
+export function colorSpaceKind(owner: PDFDict, value: PDFObject | undefined): ColorSpaceKind | null {
   const name = nameOf(value);
   if (name)
     return name === 'DeviceGray'
