@@ -174,13 +174,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     resetZoom: 'Restablecer zoom',
     // Help
     help: 'Ayuda',
+    // More actions
+    more: 'Más acciones',
     // Shift+click or drag a box from an empty spot to select several things; drag or delete them together.
     selectionTips:
       'Mayús+clic o arrastra un recuadro desde un hueco vacío para seleccionar varios elementos; muévelos o elimínalos juntos.',
-    // Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
-    shortcutTips: 'Ctrl+A selecciona todo en la página. Ctrl con + o − cambia el zoom, Ctrl+0 lo restablece.',
+    // Ctrl+A selects all on the page. Ctrl+C copies what is selected, Ctrl+X cuts it and Ctrl+V pastes it, on this page or another. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
+    shortcutTips:
+      'Ctrl+A selecciona todo en la página. Ctrl+C copia la selección, Ctrl+X la corta y Ctrl+V la pega, en esta página o en otra. Ctrl con + o − cambia el zoom, Ctrl+0 lo restablece.',
   },
-
   hintBar: {
     // Select All
     selectAll: 'Seleccionar todo',
@@ -190,6 +192,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       // other: {count} selected
       other: '{count} seleccionados',
     },
+    // Copy
+    copy: 'Copiar',
+    // Copy (Ctrl+C)
+    copyTitle: 'Copiar (Ctrl+C)',
+    // Paste
+    paste: 'Pegar',
+    // Paste (Ctrl+V)
+    pasteTitle: 'Pegar (Ctrl+V)',
     // Duplicate
     duplicate: 'Duplicar',
     // Delete
@@ -818,8 +828,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     // A shape of this page could not be changed inside the page, so it stays as it was.
     shapeKept:
       'Una forma de esta página no se pudo modificar dentro de la página, así que queda como estaba.',
-    // Only a box-shaped page shape can be duplicated.
-    shapeCopy: 'Solo se puede duplicar una forma rectangular de la página.',
+    // Only a box-shaped page shape can be copied or duplicated.
+    shapeCopy: 'Solo se puede copiar o duplicar una forma rectangular de la página.',
+    copied: {
+      // one: {count} item copied. Paste it on this page or another one.
+      one: '{count} elemento copiado. Péguelo en esta página o en otra.',
+      // other: {count} items copied. Paste them on this page or another one.
+      other: '{count} elementos copiados. Péguelos en esta página o en otra.',
+    },
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'Esta imagen se separó del escaneo. Arrástrela para moverla, tire de una esquina para cambiar su tamaño, reemplácela en el panel o pulse Supr para quitarla.',
@@ -1007,17 +1023,28 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     chooseFirst: 'Elija primero una imagen.',
   },
   freeLimit: {
+    // {left} of {limit} free downloads left today.
     left: 'Le quedan {left} de {limit} descargas gratis hoy.',
+    // Unlimited with Pro
     unlimited: 'Ilimitado con Pro',
+    // You have used today’s {limit} free downloads
     title: 'Ha usado las {limit} descargas gratis de hoy',
+    // Your edits are saved in this browser, so nothing is lost. Get a 7-day pass or Pro to download them now, or come back tomorrow: free downloads start again at midnight UTC.
     body: 'Sus cambios están guardados en este navegador, así que no se pierde nada. Consiga un pase de 7 días o Pro para descargarlos ahora, o vuelva mañana: las descargas gratis se renuevan a medianoche UTC.',
+    // 7-day pass
     pass: 'Pase de 7 días',
+    // {price} once
     once: '{price} una vez',
+    // Pro
     pro: 'Pro',
+    // {price} / month
     perMonth: '{price} / mes',
+    // Plans open in a new tab. After paying, come back here and press Download again.
     after:
       'Los planes se abren en una pestaña nueva. Después de pagar, vuelva aquí y pulse Descargar otra vez.',
+    // Not now
     later: 'Ahora no',
+    // Close
     close: 'Cerrar',
   },
 };

@@ -174,13 +174,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     resetZoom: 'Réinitialiser le zoom',
     // Help
     help: 'Aide',
+    // More actions
+    more: 'Plus d’actions',
     // Shift+click or drag a box from an empty spot to select several things; drag or delete them together.
     selectionTips:
       'Maj+clic ou tracez un cadre depuis une zone vide pour sélectionner plusieurs éléments ; déplacez-les ou supprimez-les ensemble.',
-    // Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
-    shortcutTips: 'Ctrl+A sélectionne tout sur la page. Ctrl avec + ou − zoome, Ctrl+0 réinitialise le zoom.',
+    // Ctrl+A selects all on the page. Ctrl+C copies what is selected, Ctrl+X cuts it and Ctrl+V pastes it, on this page or another. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
+    shortcutTips:
+      'Ctrl+A sélectionne tout sur la page. Ctrl+C copie la sélection, Ctrl+X la coupe et Ctrl+V la colle, sur cette page ou une autre. Ctrl avec + ou − zoome, Ctrl+0 réinitialise le zoom.',
   },
-
   hintBar: {
     // Select All
     selectAll: 'Tout sélectionner',
@@ -190,6 +192,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       // other: {count} selected
       other: '{count} sélectionnés',
     },
+    // Copy
+    copy: 'Copier',
+    // Copy (Ctrl+C)
+    copyTitle: 'Copier (Ctrl+C)',
+    // Paste
+    paste: 'Coller',
+    // Paste (Ctrl+V)
+    pasteTitle: 'Coller (Ctrl+V)',
     // Duplicate
     duplicate: 'Dupliquer',
     // Delete
@@ -818,8 +828,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'Cette forme fait partie de la page. Faites-la glisser pour la déplacer, tirez une poignée pour la redimensionner, changez ses couleurs dans le panneau ou appuyez sur Suppr pour la retirer. Elle reste sous le texte dessiné par-dessus. Alt+clic sélectionne la forme située en dessous.',
     // A shape of this page could not be changed inside the page, so it stays as it was.
     shapeKept: 'Une forme de cette page n’a pas pu être modifiée dans la page ; elle reste telle quelle.',
-    // Only a box-shaped page shape can be duplicated.
-    shapeCopy: 'Seule une forme rectangulaire de la page peut être dupliquée.',
+    // Only a box-shaped page shape can be copied or duplicated.
+    shapeCopy: 'Seule une forme rectangulaire de la page peut être copiée ou dupliquée.',
+    copied: {
+      // one: {count} item copied. Paste it on this page or another one.
+      one: '{count} élément copié. Collez-le sur cette page ou sur une autre.',
+      // other: {count} items copied. Paste them on this page or another one.
+      other: '{count} éléments copiés. Collez-les sur cette page ou sur une autre.',
+    },
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'Cette image a été détachée du scan. Faites-la glisser pour la déplacer, tirez un coin pour la redimensionner, remplacez-la dans le panneau ou appuyez sur Suppr pour la retirer.',
@@ -1010,17 +1026,28 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     chooseFirst: 'Choisissez d’abord une image.',
   },
   freeLimit: {
+    // {left} of {limit} free downloads left today.
     left: 'Encore {left} téléchargement(s) gratuit(s) sur {limit} aujourd’hui.',
+    // Unlimited with Pro
     unlimited: 'Illimité avec Pro',
+    // You have used today’s {limit} free downloads
     title: 'Vous avez utilisé les {limit} téléchargements gratuits du jour',
+    // Your edits are saved in this browser, so nothing is lost. Get a 7-day pass or Pro to download them now, or come back tomorrow: free downloads start again at midnight UTC.
     body: 'Vos modifications sont enregistrées dans ce navigateur : rien n’est perdu. Prenez un pass 7 jours ou Pro pour les télécharger maintenant, ou revenez demain : les téléchargements gratuits repartent à minuit UTC.',
+    // 7-day pass
     pass: 'Pass 7 jours',
+    // {price} once
     once: '{price} une fois',
+    // Pro
     pro: 'Pro',
+    // {price} / month
     perMonth: '{price} / mois',
+    // Plans open in a new tab. After paying, come back here and press Download again.
     after:
       'Les offres s’ouvrent dans un nouvel onglet. Après le paiement, revenez ici et appuyez de nouveau sur Télécharger.',
+    // Not now
     later: 'Plus tard',
+    // Close
     close: 'Fermer',
   },
 };

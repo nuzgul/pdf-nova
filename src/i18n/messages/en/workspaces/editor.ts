@@ -87,15 +87,22 @@ const editor = {
     customZoom: 'Custom zoom (%)',
     resetZoom: 'Reset zoom',
     help: 'Help',
+    /** The phone's menu button: Select All, Copy, Paste, Duplicate, Delete and the help. */
+    more: 'More actions',
     selectionTips:
       'Shift+click or drag a box from an empty spot to select several things; drag or delete them together.',
-    shortcutTips: 'Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.',
+    shortcutTips:
+      'Ctrl+A selects all on the page. Ctrl+C copies what is selected, Ctrl+X cuts it and Ctrl+V pastes it, on this page or another. Ctrl with + or − zooms, Ctrl+0 resets the zoom.',
   },
 
   hintBar: {
     selectAll: 'Select All',
     /** Shown when several objects are selected (2 or more). */
     selected: { one: '{count} selected', other: '{count} selected' } as Plural,
+    copy: 'Copy',
+    copyTitle: 'Copy (Ctrl+C)',
+    paste: 'Paste',
+    pasteTitle: 'Paste (Ctrl+V)',
     duplicate: 'Duplicate',
     delete: 'Delete',
   },
@@ -528,8 +535,13 @@ const editor = {
       'This shape belongs to the page. Drag it to move it, pull a handle to resize it, change its colours in the panel, or press Delete to remove it. It stays under the text drawn over it. Alt+click selects the shape underneath.',
     /** A page shape could not be changed in the page content. */
     shapeKept: 'A shape of this page could not be changed inside the page, so it stays as it was.',
-    /** Duplicate was asked for a page shape that is not a box. */
-    shapeCopy: 'Only a box-shaped page shape can be duplicated.',
+    /** Copy or Duplicate was asked for a page shape that is not a box. */
+    shapeCopy: 'Only a box-shaped page shape can be copied or duplicated.',
+    /** After Copy. */
+    copied: {
+      one: '{count} item copied. Paste it on this page or another one.',
+      other: '{count} items copied. Paste them on this page or another one.',
+    } as Plural,
     /** A picture of a scanned page was clicked. */
     scanPicture:
       'This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.',

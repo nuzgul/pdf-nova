@@ -152,6 +152,7 @@ export { ic_menu_book } from './ic/menu_book';
 export { ic_message } from './ic/message';
 export { ic_monitor_heart } from './ic/monitor_heart';
 export { ic_monitoring } from './ic/monitoring';
+export { ic_more_vert } from './ic/more_vert';
 export { ic_near_me } from './ic/near_me';
 export { ic_north } from './ic/north';
 export { ic_north_east } from './ic/north_east';

@@ -275,11 +275,42 @@ for (const size of [
       // From tablet width the tools and the selection line are one line.
       if (size.width >= 640) expect(strip.height).toBeLessThanOrEqual(52);
       if (size.width < 640) {
-        // A phone: the tool's heading gives its place to the bar, and the bar is two lines (the file, undo and
-        // the actions; the page, the zoom and focus). It was three under the heading: 364 px before the page.
+        // A phone: the tool's heading gives its place to the bar, and the bar is one line (the file, undo and the
+        // actions; a thin line more where the Free plan's note shows). The page, the zoom and focus mode share
+        // the tools' second line with the menu. The page started 364 px down, then 278: now 210.
         expect(bar.y).toBeLessThanOrEqual(90);
-        expect(bar.height).toBeLessThanOrEqual(96);
-        expect((await viewport.boundingBox())!.y).toBeLessThanOrEqual(270);
+        expect(bar.height).toBeLessThanOrEqual(80);
+        expect(strip.height).toBeLessThanOrEqual(84);
+        expect((await viewport.boundingBox())!.y).toBeLessThanOrEqual(245);
+        const line = () =>
+          workspace.evaluate((root) => {
+            const end = root.querySelector('[role="toolbar"]')!.parentElement!.nextElementSibling!;
+            const shown = [...end.querySelectorAll('button, input')].filter(
+              (el) => (el as HTMLElement).offsetParent,
+            );
+            const boxes = shown.map((el) => el.getBoundingClientRect());
+            return {
+              rows: new Set(boxes.map((r) => Math.round((r.top + r.bottom) / 2))).size,
+              right: Math.max(...boxes.map((r) => r.right)) - innerWidth,
+              left: Math.min(...boxes.map((r) => r.left)),
+              stepper: !!end.querySelector('[data-page-stepper]'),
+            };
+          });
+        expect(await line()).toMatchObject({ rows: 1, stepper: true });
+        // Focus mode adds the two panel buttons to that line: still one line, inside the window.
+        // The focus button: the one pressed-state button shown in that line.
+        await workspace
+          .locator('[role="toolbar"]')
+          .locator('xpath=../following-sibling::*')
+          .locator('button[aria-pressed]:visible')
+          .last()
+          .click();
+        await expect(workspace).toHaveAttribute('data-focus', 'true');
+        const focused = await line();
+        expect(focused.rows).toBe(1);
+        expect(focused.right).toBeLessThanOrEqual(1);
+        expect(focused.left).toBeGreaterThanOrEqual(-1);
+        await page.keyboard.press('Escape');
         // Download keeps its name with only its icon shown.
         if (!path.startsWith('/ar'))
           await expect(workspace.getByRole('button', { name: 'Download PDF' })).toBeVisible();

@@ -174,14 +174,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     resetZoom: 'Zoom zurücksetzen',
     // Help
     help: 'Hilfe',
+    // More actions
+    more: 'Weitere Aktionen',
     // Shift+click or drag a box from an empty spot to select several things; drag or delete them together.
     selectionTips:
       'Umschalt+Klick oder einen Rahmen von einer leeren Stelle aufziehen, um mehrere Elemente auszuwählen; gemeinsam verschieben oder löschen.',
-    // Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
+    // Ctrl+A selects all on the page. Ctrl+C copies what is selected, Ctrl+X cuts it and Ctrl+V pastes it, on this page or another. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
     shortcutTips:
-      'Strg+A wählt alles auf der Seite aus. Strg mit + oder − zoomt, Strg+0 setzt den Zoom zurück.',
+      'Strg+A wählt alles auf der Seite aus. Strg+C kopiert die Auswahl, Strg+X schneidet sie aus und Strg+V fügt sie ein, auf dieser oder einer anderen Seite. Strg mit + oder − zoomt, Strg+0 setzt den Zoom zurück.',
   },
-
   hintBar: {
     // Select All
     selectAll: 'Alles auswählen',
@@ -191,6 +192,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       // other: {count} selected
       other: '{count} ausgewählt',
     },
+    // Copy
+    copy: 'Kopieren',
+    // Copy (Ctrl+C)
+    copyTitle: 'Kopieren (Strg+C)',
+    // Paste
+    paste: 'Einfügen',
+    // Paste (Ctrl+V)
+    pasteTitle: 'Einfügen (Strg+V)',
     // Duplicate
     duplicate: 'Duplizieren',
     // Delete
@@ -820,8 +829,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'Diese Form gehört zur Seite. Ziehen Sie sie zum Verschieben, ziehen Sie an einem Griff zum Skalieren, ändern Sie ihre Farben im Inspektor oder drücken Sie Entf, um sie zu entfernen. Sie bleibt unter dem darüber gezeichneten Text. Alt+Klick wählt die darunterliegende Form aus.',
     // A shape of this page could not be changed inside the page, so it stays as it was.
     shapeKept: 'Eine Form dieser Seite konnte nicht in der Seite geändert werden und bleibt, wie sie war.',
-    // Only a box-shaped page shape can be duplicated.
-    shapeCopy: 'Nur eine rechteckige Form der Seite kann dupliziert werden.',
+    // Only a box-shaped page shape can be copied or duplicated.
+    shapeCopy: 'Nur eine rechteckige Form der Seite kann kopiert oder dupliziert werden.',
+    copied: {
+      // one: {count} item copied. Paste it on this page or another one.
+      one: '{count} Element kopiert. Fügen Sie es auf dieser oder einer anderen Seite ein.',
+      // other: {count} items copied. Paste them on this page or another one.
+      other: '{count} Elemente kopiert. Fügen Sie sie auf dieser oder einer anderen Seite ein.',
+    },
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'Dieses Bild wurde aus dem Scan herausgelöst. Ziehen Sie es zum Verschieben, ziehen Sie an einer Ecke zum Skalieren, ersetzen Sie es im Inspektor oder drücken Sie Entf, um es zu entfernen.',
@@ -1011,17 +1026,28 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     chooseFirst: 'Wählen Sie zuerst ein Bild aus.',
   },
   freeLimit: {
+    // {left} of {limit} free downloads left today.
     left: 'Heute noch {left} von {limit} kostenlosen Downloads.',
+    // Unlimited with Pro
     unlimited: 'Unbegrenzt mit Pro',
+    // You have used today’s {limit} free downloads
     title: 'Sie haben die {limit} kostenlosen Downloads von heute genutzt',
+    // Your edits are saved in this browser, so nothing is lost. Get a 7-day pass or Pro to download them now, or come back tomorrow: free downloads start again at midnight UTC.
     body: 'Ihre Änderungen sind in diesem Browser gespeichert, es geht nichts verloren. Laden Sie sie jetzt mit einem 7-Tage-Pass oder Pro herunter, oder kommen Sie morgen wieder: Die kostenlosen Downloads starten um Mitternacht UTC neu.',
+    // 7-day pass
     pass: '7-Tage-Pass',
+    // {price} once
     once: '{price} einmalig',
+    // Pro
     pro: 'Pro',
+    // {price} / month
     perMonth: '{price} / Monat',
+    // Plans open in a new tab. After paying, come back here and press Download again.
     after:
       'Die Tarife öffnen sich in einem neuen Tab. Kommen Sie nach der Zahlung hierher zurück und tippen Sie erneut auf Herunterladen.',
+    // Not now
     later: 'Nicht jetzt',
+    // Close
     close: 'Schließen',
   },
 };

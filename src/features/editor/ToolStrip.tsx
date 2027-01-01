@@ -34,7 +34,7 @@ export function ToolStrip({ children, end }: { children: ReactNode; end?: ReactN
     };
   }, []);
   return (
-    // On a phone the end group has a line of its own, so a selection never moves the page under the pointer.
+    // On a phone the end group is a line of its own, from edge to edge (the page, the zoom, then the menu).
     <div className="flex shrink-0 flex-wrap items-center rounded-xl bg-surface-container-lowest shadow-sm sm:flex-nowrap">
       <div className="relative min-w-0 flex-1 max-sm:basis-full">
         <div
@@ -69,7 +69,11 @@ export function ToolStrip({ children, end }: { children: ReactNode; end?: ReactN
             ),
         )}
       </div>
-      {end && <div className="ms-auto flex min-h-8 shrink-0 items-center gap-2 px-1">{end}</div>}
+      {end && (
+        <div className="ms-auto flex min-h-8 shrink-0 items-center gap-2 px-1 max-sm:basis-full max-sm:justify-between max-sm:gap-0.5">
+          {end}
+        </div>
+      )}
     </div>
   );
 }

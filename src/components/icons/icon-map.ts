@@ -148,6 +148,7 @@ import { ic_menu_book } from './ic/menu_book';
 import { ic_message } from './ic/message';
 import { ic_monitor_heart } from './ic/monitor_heart';
 import { ic_monitoring } from './ic/monitoring';
+import { ic_more_vert } from './ic/more_vert';
 import { ic_near_me } from './ic/near_me';
 import { ic_north } from './ic/north';
 import { ic_north_east } from './ic/north_east';
@@ -382,6 +383,7 @@ export const ICON_PATHS = {
   "message": ic_message,
   "monitor_heart": ic_monitor_heart,
   "monitoring": ic_monitoring,
+  "more_vert": ic_more_vert,
   "near_me": ic_near_me,
   "north": ic_north,
   "north_east": ic_north_east,

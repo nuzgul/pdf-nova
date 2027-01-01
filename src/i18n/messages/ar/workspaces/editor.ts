@@ -174,13 +174,15 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     resetZoom: 'إعادة ضبط التكبير',
     // Help
     help: 'مساعدة',
+    // More actions
+    more: 'إجراءات أخرى',
     // Shift+click or drag a box from an empty spot to select several things; drag or delete them together.
     selectionTips:
       'اضغط Shift مع النقر أو اسحب مربعًا من مكان فارغ لتحديد عدة عناصر، ثم انقلها أو احذفها معًا.',
-    // Ctrl+A selects all on the page. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
-    shortcutTips: 'Ctrl+A يحدد كل ما في الصفحة. Ctrl مع + أو − للتكبير والتصغير، وCtrl+0 لإعادة ضبط التكبير.',
+    // Ctrl+A selects all on the page. Ctrl+C copies what is selected, Ctrl+X cuts it and Ctrl+V pastes it, on this page or another. Ctrl with + or − zooms, Ctrl+0 resets the zoom.
+    shortcutTips:
+      'Ctrl+A يحدد كل ما في الصفحة. Ctrl+C ينسخ المحدد، وCtrl+X يقصه، وCtrl+V يلصقه في هذه الصفحة أو في صفحة أخرى. Ctrl مع + أو − للتكبير والتصغير، وCtrl+0 لإعادة ضبط التكبير.',
   },
-
   hintBar: {
     // Select All
     selectAll: 'تحديد الكل',
@@ -198,6 +200,14 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       // other: {count} selected
       other: '{count} كائن محدد',
     },
+    // Copy
+    copy: 'نسخ',
+    // Copy (Ctrl+C)
+    copyTitle: 'نسخ (Ctrl+C)',
+    // Paste
+    paste: 'لصق',
+    // Paste (Ctrl+V)
+    pasteTitle: 'لصق (Ctrl+V)',
     // Duplicate
     duplicate: 'تكرار',
     // Delete
@@ -842,8 +852,22 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
       'هذا الشكل جزء من الصفحة. اسحبه لنقله، واسحب مقبضًا لتغيير حجمه، وغيّر ألوانه في لوحة الخصائص، أو اضغط Del لحذفه. يبقى تحت النص المرسوم فوقه. Alt+نقرة تحدد الشكل الموجود تحته.',
     // A shape of this page could not be changed inside the page, so it stays as it was.
     shapeKept: 'تعذّر تعديل أحد أشكال هذه الصفحة داخل الصفحة، فبقي كما كان.',
-    // Only a box-shaped page shape can be duplicated.
-    shapeCopy: 'لا يمكن تكرار إلا شكل مستطيل من أشكال الصفحة.',
+    // Only a box-shaped page shape can be copied or duplicated.
+    shapeCopy: 'لا يمكن نسخ أو تكرار إلا شكل مستطيل من أشكال الصفحة.',
+    copied: {
+      // zero: {count} items copied. Paste them on this page or another one.
+      zero: 'لم يُنسخ أي عنصر.',
+      // one: {count} item copied. Paste it on this page or another one.
+      one: 'تم نسخ عنصر واحد. الصقه في هذه الصفحة أو في صفحة أخرى.',
+      // two: {count} items copied. Paste them on this page or another one.
+      two: 'تم نسخ عنصرين. الصقهما في هذه الصفحة أو في صفحة أخرى.',
+      // few: {count} items copied. Paste them on this page or another one.
+      few: 'تم نسخ {count} عناصر. الصقها في هذه الصفحة أو في صفحة أخرى.',
+      // many: {count} items copied. Paste them on this page or another one.
+      many: 'تم نسخ {count} عنصرًا. الصقها في هذه الصفحة أو في صفحة أخرى.',
+      // other: {count} items copied. Paste them on this page or another one.
+      other: 'تم نسخ {count} عنصر. الصقها في هذه الصفحة أو في صفحة أخرى.',
+    },
     // This picture was taken off the scan. Drag it to move it, pull a corner to resize it, replace it in the panel, or press Delete to remove it.
     scanPicture:
       'رُفعت هذه الصورة عن الصفحة الممسوحة. اسحبها لنقلها، واسحب زاوية لتغيير حجمها، واستبدلها في لوحة الخصائص، أو اضغط Del لحذفها.',
@@ -1067,16 +1091,27 @@ const editor: DeepPartial<WorkspaceMessages['editor']> = {
     chooseFirst: 'اختر صورة أولًا.',
   },
   freeLimit: {
+    // {left} of {limit} free downloads left today.
     left: 'تبقّى لك {left} من {limit} تنزيلات مجانية اليوم.',
+    // Unlimited with Pro
     unlimited: 'غير محدود مع Pro',
+    // You have used today’s {limit} free downloads
     title: 'لقد استخدمت التنزيلات المجانية الـ {limit} لهذا اليوم',
+    // Your edits are saved in this browser, so nothing is lost. Get a 7-day pass or Pro to download them now, or come back tomorrow: free downloads start again at midnight UTC.
     body: 'تعديلاتك محفوظة في هذا المتصفح، فلا يضيع شيء. احصل على تذكرة 7 أيام أو Pro لتنزيلها الآن، أو عد غدًا: تتجدد التنزيلات المجانية عند منتصف الليل بتوقيت UTC.',
+    // 7-day pass
     pass: 'تذكرة 7 أيام',
+    // {price} once
     once: '{price} مرة واحدة',
+    // Pro
     pro: 'Pro',
+    // {price} / month
     perMonth: '{price} / شهر',
+    // Plans open in a new tab. After paying, come back here and press Download again.
     after: 'تُفتح الخطط في علامة تبويب جديدة. بعد الدفع، عد إلى هنا واضغط تنزيل مرة أخرى.',
+    // Not now
     later: 'ليس الآن',
+    // Close
     close: 'إغلاق',
   },
 };

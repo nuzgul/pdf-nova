@@ -35,8 +35,9 @@ import { MAX_ZOOM, MIN_ZOOM } from './useWorkspaceLayout';
 /** The editor's one-row document bar, and the popovers of its two bars. */
 
 const ICON_BUTTON =
-  'shrink-0 rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40 aria-pressed:bg-primary-fixed aria-pressed:text-primary pointer-coarse:p-2.5';
-const ITEM = 'rounded-lg px-3 py-1.5 text-start text-label-md hover:bg-surface-container-high';
+  'shrink-0 rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40 aria-pressed:bg-primary-fixed aria-pressed:text-primary max-sm:pointer-coarse:p-2 sm:pointer-coarse:p-2.5';
+export const MENU_ITEM =
+  'rounded-lg px-3 py-1.5 text-start text-label-md hover:bg-surface-container-high disabled:opacity-40';
 
 function IconButton({
   label,
@@ -68,7 +69,7 @@ const Divider = () => (
  * A button with a panel below it: Escape and a press outside close it. A press on a `data-close` element in the
  * panel, or a form sent in it, closes it too; focus goes back to the button.
  */
-function Popover({
+export function Popover({
   label,
   trigger,
   triggerClass,
@@ -153,12 +154,13 @@ function PageStepper({ page, count, onPage }: { page: number; count: number; onP
     }
   };
   return (
-    // The arrows go on the narrowest phones (under 376 px): the pages scroll, and the number can be typed.
-    <div className="flex shrink-0 items-center max-sm:order-2" data-page-stepper>
+    // The arrows go under 376 px and in a phone's focus mode (the panels' buttons take their place): the pages
+    // scroll, and the number can be typed.
+    <div className="flex shrink-0 items-center" data-page-stepper>
       <IconButton
         label={t.prevPage}
         icon={ic_keyboard_arrow_left}
-        className="max-[23.5rem]:hidden rtl:-scale-x-100"
+        className="in-data-focus:max-sm:hidden max-[23.5rem]:hidden rtl:-scale-x-100"
         disabled={page === 0}
         onClick={() => onPage(page - 1)}
       />
@@ -177,13 +179,14 @@ function PageStepper({ page, count, onPage }: { page: number; count: number; onP
         }}
         className="h-7 w-11 [appearance:textfield] rounded border border-outline-variant bg-transparent text-center text-label-md tabular-nums [&::-webkit-inner-spin-button]:appearance-none"
       />
-      <span className="ms-1 text-label-md whitespace-nowrap text-on-surface-variant tabular-nums">
+      {/* Under 376 px and in a phone's focus mode the count gives its place (the panels' buttons are there). */}
+      <span className="ms-1 text-label-md whitespace-nowrap text-on-surface-variant tabular-nums in-data-focus:max-sm:hidden max-[23.5rem]:hidden">
         / {count}
       </span>
       <IconButton
         label={t.nextPage}
         icon={ic_keyboard_arrow_right}
-        className="max-[23.5rem]:hidden rtl:-scale-x-100"
+        className="in-data-focus:max-sm:hidden max-[23.5rem]:hidden rtl:-scale-x-100"
         disabled={page >= count - 1}
         onClick={() => onPage(page + 1)}
       />
@@ -205,27 +208,27 @@ function ZoomGroup({ zoom }: { zoom: ZoomControls }) {
   const value = fmt(t.toolbar.zoomValue, { value: percent });
   const [custom, setCustom] = useState('');
   return (
-    <div className="flex shrink-0 items-center max-sm:order-2">
+    <div className="flex shrink-0 items-center">
       <IconButton label={t.toolbar.zoomOut} icon={ic_zoom_out} onClick={() => zoom.step(-1)} />
       <Popover
         label={`${t.bar.zoomMenu} (${value})`}
-        triggerClass="flex h-7 min-w-16 items-center justify-center gap-0.5 rounded-lg px-1 text-label-md tabular-nums hover:bg-surface-container-high"
+        triggerClass="flex h-7 min-w-16 max-sm:min-w-12 items-center justify-center gap-0.5 rounded-lg px-1 text-label-md tabular-nums hover:bg-surface-container-high"
         trigger={
           <>
             <span data-zoom-value aria-live="polite">
               {value}
             </span>
-            <SvgIcon d={ic_expand_more} size={16} />
+            <SvgIcon d={ic_expand_more} size={16} className="max-sm:hidden" />
           </>
         }
       >
-        <button type="button" className={ITEM} data-close onClick={() => zoom.fit('page')}>
+        <button type="button" className={MENU_ITEM} data-close onClick={() => zoom.fit('page')}>
           {t.bar.fitPage}
         </button>
-        <button type="button" className={ITEM} data-close onClick={() => zoom.fit('width')}>
+        <button type="button" className={MENU_ITEM} data-close onClick={() => zoom.fit('width')}>
           {t.toolbar.fitWidth}
         </button>
-        <button type="button" className={ITEM} data-close onClick={() => zoom.set(1)}>
+        <button type="button" className={MENU_ITEM} data-close onClick={() => zoom.set(1)}>
           {t.bar.actualSize}
         </button>
         <div className="grid grid-cols-3 gap-0.5 border-y border-hairline py-1">
@@ -265,7 +268,7 @@ function ZoomGroup({ zoom }: { zoom: ZoomControls }) {
             />
           </label>
         </form>
-        <button type="button" className={ITEM} data-close onClick={() => zoom.fit('initial')}>
+        <button type="button" className={MENU_ITEM} data-close onClick={() => zoom.fit('initial')}>
           {t.bar.resetZoom}
         </button>
       </Popover>
@@ -278,12 +281,90 @@ export function HelpButton({ hint }: { hint?: string }) {
   const t = useWorkspaceMessages('editor', en).bar;
   return (
     <Popover label={t.help} trigger={<SvgIcon d={ic_help} size={18} />}>
-      <div className="flex flex-col gap-2 p-1 text-body-sm">
-        {hint && <p>{hint}</p>}
-        <p className="text-on-surface-variant">{t.selectionTips}</p>
-        <p className="text-on-surface-variant">{t.shortcutTips}</p>
-      </div>
+      <HelpText hint={hint} />
     </Popover>
+  );
+}
+
+export function HelpText({ hint }: { hint?: string }) {
+  const t = useWorkspaceMessages('editor', en).bar;
+  return (
+    <div className="flex flex-col gap-2 p-1 text-body-sm">
+      {hint && <p>{hint}</p>}
+      <p className="text-on-surface-variant">{t.selectionTips}</p>
+      <p className="text-on-surface-variant">{t.shortcutTips}</p>
+    </div>
+  );
+}
+
+interface Layout {
+  pages: boolean;
+  pinned: boolean;
+  focus: boolean;
+  togglePages: () => void;
+  toggleInspector: () => void;
+  toggleFocus: () => void;
+}
+
+/** The page, the zoom, the panels and focus mode: in the document bar, or on a phone in the tools' second line. */
+export function ViewControls({
+  page,
+  pageCount,
+  onPage,
+  zoom,
+  layout,
+}: {
+  page: number;
+  pageCount: number;
+  onPage: (page: number) => void;
+  zoom: ZoomControls;
+  layout: Layout;
+}) {
+  const t = useWorkspaceMessages('editor', en);
+  // In focus mode there are panels on every screen size; else only from lg up.
+  const panelButton = layout.focus ? '' : 'max-lg:hidden';
+  return (
+    <>
+      <PageStepper page={page} count={pageCount} onPage={onPage} />
+      <Divider />
+      <ZoomGroup zoom={zoom} />
+      <div className="flex shrink-0 items-center gap-0.5">
+        <IconButton
+          label={t.bar.pagesPanel}
+          icon={ic_photo_library}
+          className={panelButton}
+          aria-pressed={layout.pages}
+          onClick={layout.togglePages}
+        />
+        <IconButton
+          label={t.bar.inspectorPanel}
+          icon={ic_view_sidebar}
+          // The icon's panel is on the right; mirrored where the Inspector is on the left.
+          className={cn('rtl:-scale-x-100', panelButton)}
+          aria-pressed={layout.pinned}
+          onClick={layout.toggleInspector}
+        />
+        {layout.focus ? (
+          <button
+            type="button"
+            onClick={layout.toggleFocus}
+            title={t.bar.focusTitle}
+            className="flex shrink-0 items-center gap-1 rounded-lg bg-primary-fixed px-2 py-1.5 text-label-md whitespace-nowrap text-primary"
+          >
+            <SvgIcon d={ic_fullscreen_exit} size={18} />
+            <span className="max-sm:sr-only">{t.bar.exitFocus}</span>
+          </button>
+        ) : (
+          <IconButton
+            label={t.bar.focus}
+            title={t.bar.focusTitle}
+            icon={ic_fullscreen}
+            aria-pressed={false}
+            onClick={layout.toggleFocus}
+          />
+        )}
+      </div>
+    </>
   );
 }
 
@@ -294,11 +375,7 @@ export function EditorBar({
   canRedo,
   onUndo,
   onRedo,
-  page,
-  pageCount,
-  onPage,
-  zoom,
-  layout,
+  view,
   actions,
 }: {
   file: WorkFile;
@@ -307,18 +384,8 @@ export function EditorBar({
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  page: number;
-  pageCount: number;
-  onPage: (page: number) => void;
-  zoom: ZoomControls;
-  layout: {
-    pages: boolean;
-    pinned: boolean;
-    focus: boolean;
-    togglePages: () => void;
-    toggleInspector: () => void;
-    toggleFocus: () => void;
-  };
+  /** ViewControls; nothing on a phone, where they are in the tools' second line. */
+  view: ReactNode;
   /** Save status, Save, Download and the free-limit note, at the end side. */
   actions: ReactNode;
 }) {
@@ -327,8 +394,6 @@ export function EditorBar({
   const identity = useToolIdentity();
   const source = m.workspace.sourceFile;
   const broken = file.status === 'encrypted' || file.status === 'invalid';
-  // In focus mode there are panels on every screen size; else only from lg up.
-  const panelButton = layout.focus ? '' : 'max-lg:hidden';
   return (
     <div
       data-editor-bar
@@ -389,47 +454,8 @@ export function EditorBar({
         />
       </div>
       <Divider />
-      <PageStepper page={page} count={pageCount} onPage={onPage} />
-      <Divider />
-      <ZoomGroup zoom={zoom} />
-      <div className="flex shrink-0 items-center gap-0.5 max-sm:order-2">
-        <IconButton
-          label={t.bar.pagesPanel}
-          icon={ic_photo_library}
-          className={panelButton}
-          aria-pressed={layout.pages}
-          onClick={layout.togglePages}
-        />
-        <IconButton
-          label={t.bar.inspectorPanel}
-          icon={ic_view_sidebar}
-          // The icon's panel is on the right; mirrored where the Inspector is on the left.
-          className={cn('rtl:-scale-x-100', panelButton)}
-          aria-pressed={layout.pinned}
-          onClick={layout.toggleInspector}
-        />
-        {layout.focus ? (
-          <button
-            type="button"
-            onClick={layout.toggleFocus}
-            title={t.bar.focusTitle}
-            className="flex shrink-0 items-center gap-1 rounded-lg bg-primary-fixed px-2 py-1.5 text-label-md whitespace-nowrap text-primary"
-          >
-            <SvgIcon d={ic_fullscreen_exit} size={18} />
-            {t.bar.exitFocus}
-          </button>
-        ) : (
-          <IconButton
-            label={t.bar.focus}
-            title={t.bar.focusTitle}
-            icon={ic_fullscreen}
-            aria-pressed={false}
-            onClick={layout.toggleFocus}
-          />
-        )}
-      </div>
-      {/* On a phone the bar is two lines: the file, undo and the actions; then the page, the zoom and focus. */}
-      <span aria-hidden="true" className="hidden h-0 basis-full max-sm:order-1 max-sm:block" />
+      {view}
+      {/* On a phone the free-limit note has a line of its own (max-sm:basis-full on it). */}
       <div className="ms-auto flex flex-wrap items-center justify-end gap-2 max-sm:contents">{actions}</div>
     </div>
   );

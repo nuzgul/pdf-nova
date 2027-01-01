@@ -32,6 +32,7 @@ import {
   ic_keep,
   ic_near_me,
   ic_pending,
+  ic_more_vert,
   ic_save,
   ic_signature,
   ic_tune,
@@ -107,7 +108,8 @@ import { ToolStrip } from './ToolStrip';
 import { initialToolDefaults, applyToolDefaults } from './tool-defaults';
 import { Inspector } from './Inspector';
 import { PageStage, translate, type Tool } from './PageStage';
-import { EditorBar, HelpButton } from './EditorBar';
+import { EditorBar, HelpButton, HelpText, MENU_ITEM, Popover, ViewControls } from './EditorBar';
+import { useMediaQuery } from '@/hooks/useMediaQuery';
 import { fitZooms, useWorkspaceLayout } from './useWorkspaceLayout';
 import { flattenScans, ocrLanguages, scanArea, scanPictureAt, scanText } from './scan-text';
 import { SignatureDialog, type SignatureImage } from './SignatureDialog';
@@ -351,6 +353,10 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   const [docFonts, setDocFonts] = useState<{ file: Blob; fonts: DocumentFont[] } | null>(null);
   const [sigOpen, setSigOpen] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
+  // What Copy took: pasted on any page of this document, forgotten when the document is closed.
+  const [clip, setClip] = useState<{ objects: EditorObject[]; page: number; pastes: number } | null>(null);
+  // Tailwind's max-sm: the page, the zoom and focus mode are then in the tools' second line (one-line bar).
+  const phone = useMediaQuery('(width < 40rem)');
   /** The open file carries a digital signature, which any saved change invalidates. */
   const [signed, setSigned] = useState<{ file: Blob; signed: boolean } | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -1070,7 +1076,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
    * Page items of the selection taken off the page: `place` adds them to the objects (pictures under everything
    * added on the page, texts over it), `objects` are the ones that move.
    */
-  function liftPicked(items: Picked[]) {
+  function liftPicked(items: Picked[], say = true) {
     const [under, covers, texts]: [EditorObject[], EditorObject[], TextObject[]] = [[], [], []];
     for (const item of items) {
       if ('run' in item) {
@@ -1084,7 +1090,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     }
     // One original that cannot leave the file is what there is to say.
     const said = texts.find((o) => o.removal?.method !== 'content') ?? texts[0];
-    if (said) setNotice(replaceNotice(said));
+    if (said && say) setNotice(replaceNotice(said));
     return {
       place: (list: EditorObject[]) => (items.length ? [...under, ...list, ...covers, ...texts] : list),
       objects: [...under.filter((o) => o.type !== 'whiteout'), ...texts] as EditorObject[],
@@ -1111,24 +1117,67 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     if (!selectedCount) return;
     picking.current++;
     const lifted = liftPicked(picked);
-    const all = [...objects.filter((o) => selectedIds.includes(o.id)), ...lifted.objects];
-    // A page shape that is not a plain box has no object of its own kind to be copied as.
-    const copied = all.filter((o) => !(isPageShape(o) && o.pdfShape.kind !== 'rect'));
-    if (copied.length < all.length) setNotice(t.notices.shapeCopy);
-    const copies = copied
-      // A copy of a picture or a shape of the page is an object of its own, not the page's a second time.
-      .map((o) =>
-        normalize({
-          ...translate(o, 12, 12),
-          id: newId(),
-          ...(o.type === 'image' ? { pdfImage: undefined, coverId: undefined } : {}),
-          ...(isPageShape(o) ? { pdfShape: undefined, coverId: undefined } : {}),
-        }),
-      );
+    const copies = selectionCopies(lifted.objects).map((o) =>
+      normalize({ ...translate(o, 12, 12), id: newId() }),
+    );
     history.set((list) => [...lifted.place(list), ...copies]);
     setSelectedIds(copies.map((o) => o.id));
     setPicked([]);
     setEditingId(null);
+  }
+
+  /** What is selected (with `lifted`, its items of the page), as what a copy of it is made from. */
+  function selectionCopies(lifted: EditorObject[]) {
+    const all = [...objects.filter((o) => selectedIds.includes(o.id)), ...lifted];
+    // A page shape that is not a plain box has no object of its own kind to be copied as.
+    const copied = all.filter((o) => !(isPageShape(o) && o.pdfShape.kind !== 'rect'));
+    if (copied.length < all.length) setNotice(t.notices.shapeCopy);
+    // A copy of a picture or a shape of the page is an object of its own, not the page's a second time.
+    return copied.map(
+      (o) =>
+        ({
+          ...o,
+          ...(o.type === 'image' ? { pdfImage: undefined, coverId: undefined } : {}),
+          ...(isPageShape(o) ? { pdfShape: undefined, coverId: undefined } : {}),
+        }) as EditorObject,
+    );
+  }
+
+  /**
+   * Copy: the page and the document stay as they are; a text of the page is copied as a text of its own. Says
+   * whether all of the selection was copied (Cut removes it only then).
+   */
+  function copy() {
+    const copies = selectionCopies(liftPicked(picked, false).objects).map((o) =>
+      o.type === 'text'
+        ? { ...o, coverId: undefined, removal: undefined, source: undefined, lineTexts: undefined }
+        : o,
+    );
+    if (copies.length) setClip({ objects: copies, page, pastes: 0 });
+    const all = copies.length > 0 && copies.length === selectedCount;
+    if (all) setNotice(plural(locale, t.notices.copied, copies.length));
+    return all;
+  }
+
+  /** Paste on the page shown: where it was copied from on another page, a step aside on the same one. */
+  function paste() {
+    if (!clip) return;
+    picking.current++;
+    leaveText();
+    const pastes = clip.page === page ? clip.pastes + 1 : 0;
+    const copies = clip.objects.map((o) =>
+      normalize({
+        ...translate(o, 12 * pastes, 12 * pastes),
+        id: newId(),
+        page,
+        // A scanned text slides its own pixels along its page: on another page it is an ordinary text.
+        ...(o.type === 'text' && o.page !== page ? { scan: undefined } : {}),
+      }),
+    );
+    history.set((list) => [...list, ...copies]);
+    setSelectedIds(copies.map((o) => o.id));
+    setPicked([]);
+    setClip({ ...clip, page, pastes });
   }
 
   /** The text opened from the page and not yet changed: put back when left as it was (finishEditing). */
@@ -1380,6 +1429,13 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     } else if (mod && e.key.toLowerCase() === 'd' && selectedCount) {
       e.preventDefault();
       duplicate();
+    } else if (mod && 'cx'.includes(e.key.toLowerCase()) && selectedCount && !String(getSelection())) {
+      // Text marked in the window (a notice, the help) is the browser's to copy.
+      e.preventDefault();
+      if (copy() && e.key.toLowerCase() === 'x') removeSelected();
+    } else if (mod && e.key.toLowerCase() === 'v' && clip) {
+      e.preventDefault();
+      paste();
     } else if ((e.key === 'Delete' || e.key === 'Backspace') && selectedCount) {
       e.preventDefault();
       removeSelected();
@@ -1599,6 +1655,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     setRunCache({ file: null, pages: NO_PAGES });
     setDocFonts(null);
     setNotice(null);
+    setClip(null);
   }
 
   const { setNode: workspaceRef, ...layout } = useWorkspaceLayout({
@@ -1668,6 +1725,15 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
     task.state.status === 'running' ||
     task.state.status === 'error';
 
+  const view = (
+    <ViewControls page={page} pageCount={pageCount} onPage={goToPage} zoom={zoomControls} layout={layout} />
+  );
+  const selectAllNow = () => {
+    selectAll();
+    viewport.current?.querySelector<SVGSVGElement>('svg[role="application"]')?.focus({ preventScroll: true });
+  };
+  const several = selectedCount > 1 || picked.length > 0;
+
   return (
     <div
       ref={workspaceRef}
@@ -1688,11 +1754,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         canRedo={history.canRedo}
         onUndo={history.undo}
         onRedo={history.redo}
-        page={page}
-        pageCount={pageCount}
-        onPage={goToPage}
-        zoom={zoomControls}
-        layout={layout}
+        view={phone ? null : view}
         actions={
           <>
             {/* Where the work stands: unsaved, saved on this device, downloaded. */}
@@ -1762,32 +1824,111 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         <>
           <ToolStrip
             end={
-              <>
-                <button
-                  type="button"
-                  className="rounded-lg px-2 py-1.5 text-label-md whitespace-nowrap text-primary hover:bg-surface-container-high"
-                  onClick={() => {
-                    selectAll();
-                    viewport.current
-                      ?.querySelector<SVGSVGElement>('svg[role="application"]')
-                      ?.focus({ preventScroll: true });
-                  }}
-                >
-                  {t.hintBar.selectAll}
-                </button>
-                {(selectedCount > 1 || picked.length > 0) && (
-                  <span className="flex items-center gap-2 text-label-md whitespace-nowrap">
-                    {plural(locale, t.hintBar.selected, selectedCount)}{' '}
-                    <button type="button" className="text-primary" onClick={duplicate}>
+              phone ? (
+                // One line: the page, the zoom and focus mode, then the selection's actions and the help.
+                <>
+                  <div className="flex items-center gap-0.5">{view}</div>
+                  <Popover
+                    label={t.bar.more}
+                    triggerClass="relative shrink-0 rounded-lg p-2 hover:bg-surface-container-high"
+                    trigger={
+                      <>
+                        <SvgIcon d={ic_more_vert} size={18} />
+                        {/* How many are selected, as a badge: the line keeps its width whatever the number. */}
+                        {selectedCount > 0 && (
+                          <span
+                            data-selected-count
+                            className="absolute end-0 top-0 min-w-4 rounded-full bg-primary px-1 text-center text-label-sm leading-4 text-on-primary tabular-nums"
+                          >
+                            {selectedCount}
+                          </span>
+                        )}
+                      </>
+                    }
+                  >
+                    <button type="button" className={MENU_ITEM} data-close onClick={selectAllNow}>
+                      {t.hintBar.selectAll}
+                    </button>
+                    <button
+                      type="button"
+                      className={MENU_ITEM}
+                      data-close
+                      disabled={!selectedCount}
+                      onClick={copy}
+                    >
+                      {t.hintBar.copy}
+                    </button>
+                    <button type="button" className={MENU_ITEM} data-close disabled={!clip} onClick={paste}>
+                      {t.hintBar.paste}
+                    </button>
+                    <button
+                      type="button"
+                      className={MENU_ITEM}
+                      data-close
+                      disabled={!selectedCount}
+                      onClick={duplicate}
+                    >
                       {t.hintBar.duplicate}
                     </button>
-                    <button type="button" className="text-error" onClick={removeSelected}>
+                    <button
+                      type="button"
+                      className={cn(MENU_ITEM, 'text-error')}
+                      data-close
+                      disabled={!selectedCount}
+                      onClick={removeSelected}
+                    >
                       {t.hintBar.delete}
                     </button>
-                  </span>
-                )}
-                <HelpButton hint={hint} />
-              </>
+                    <div className="border-t border-hairline pt-1">
+                      <HelpText hint={hint} />
+                    </div>
+                  </Popover>
+                </>
+              ) : (
+                <>
+                  <button
+                    type="button"
+                    className="rounded-lg px-2 py-1.5 text-label-md whitespace-nowrap text-primary hover:bg-surface-container-high"
+                    onClick={selectAllNow}
+                  >
+                    {t.hintBar.selectAll}
+                  </button>
+                  {selectedCount > 0 && (
+                    <span className="flex items-center gap-2 text-label-md whitespace-nowrap">
+                      {several && plural(locale, t.hintBar.selected, selectedCount)}
+                      <button
+                        type="button"
+                        className="text-primary"
+                        title={t.hintBar.copyTitle}
+                        onClick={copy}
+                      >
+                        {t.hintBar.copy}
+                      </button>
+                      {several && (
+                        <>
+                          <button type="button" className="text-primary" onClick={duplicate}>
+                            {t.hintBar.duplicate}
+                          </button>
+                          <button type="button" className="text-error" onClick={removeSelected}>
+                            {t.hintBar.delete}
+                          </button>
+                        </>
+                      )}
+                    </span>
+                  )}
+                  {clip && (
+                    <button
+                      type="button"
+                      className="text-label-md whitespace-nowrap text-primary"
+                      title={t.hintBar.pasteTitle}
+                      onClick={paste}
+                    >
+                      {t.hintBar.paste}
+                    </button>
+                  )}
+                  <HelpButton hint={hint} />
+                </>
+              )
             }
           >
             {toolIds.map((id) => {
