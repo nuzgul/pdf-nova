@@ -2922,7 +2922,8 @@ no claim that every PDF is perfectly editable, keep a rollback. Closing lines: "
 "FIX THE ENGINEERING REASONS WHY ANY CHARACTER COULD EVER BE INSERTED INTO THE WRONG POSITION."
 
 → The cursor, clicks, selection and cursor keys go by the page's own lines; each line keeps what is typed on it
-(`docs/HANDOFF.md` 2026-12-30, `docs/EDIT_PDF_PRECISION.md` section 15).
+(`docs/HANDOFF.md` 2026-12-30, `docs/EDIT_PDF_PRECISION.md` section 15).
+
 
 ### 2026-12-30 (Edit PDF: select several items)
 
@@ -2968,3 +2969,15 @@ answered:
 > Ur decision
 
 Taken: the phone bar (two lines, heading hidden while a document is open). Live `c7cf005`.
+
+### 2027-01-01 (one-line phone bar; copy and paste of what is selected)
+
+Asked whether to go on to a single-line phone bar, the owner answered:
+
+> One-line bar
+> Move page and zoom controls into the Select All line, test and deploy
+> add also to all tools copy and paste item selected
+
+Done: on phones the page, the zoom and focus mode are in the tools' second line with one menu (Select All, Copy,
+Paste, Duplicate, Delete, help); Copy / Paste (Ctrl+C, Ctrl+X, Ctrl+V and buttons) for whatever is selected, with
+every tool of the editor, on the same page or another one (`docs/HANDOFF.md` 2027-01-01).
