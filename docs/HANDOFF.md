@@ -1,5 +1,38 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2027-01-01: Edit PDF: one-line phone bar; copy and paste of what is selected — LIVE (`27d34ce`, tag `deploy-20270101-222434`), rollback image `pdf-nova-app:before-phone-one-line-copy-20270101-222434`
+
+Owner: "One-line bar. Move page and zoom controls into the Select All line, test and deploy. add also to all tools
+copy and paste item selected" (`docs/history/owner-requests.md`).
+- **Phone (under 640 px):** the document bar is one line (file, close, undo/redo, Save, Download; the Free-plan
+  note keeps its thin line). The page number, the zoom and focus mode are in the tools' second line with one menu
+  button (Select All, Copy, Paste, Duplicate, Delete, help; the selection count is a badge on it, so the line
+  never changes width). One instance of the controls: `ViewControls` (`EditorBar.tsx`) is given to the bar, or on
+  a phone to the strip (`useMediaQuery('(width < 40rem)')` in `EditorWorkspace.tsx`). Last round's CSS ordering
+  in the bar is gone. Page arrows: hidden under 376 px and in a phone's focus mode; the "/ N" count too.
+- **Copy / paste, every tool of the editor** (`copy()`, `paste()` in `EditorWorkspace.tsx`): Ctrl+C, Ctrl+X,
+  Ctrl+V, a Copy and a Paste button in the strip (the menu on phones). Copy changes nothing (no object, nothing to
+  save or undo). Paste: same page a step aside (12 pt per paste), another page at the same place; the copies are
+  selected; one undo step. A copied page text is a text of its own (`coverId`, `removal`, `source`, `lineTexts`
+  dropped; on another page `scan` too), a page picture or box an object of its own, as Duplicate does. Cut removes
+  only when everything selected could be copied. The clipboard is the document's: forgotten on Close Document.
+  Keys are left to the browser while typing in a field and when text is marked in the window.
+- Page area starts, his notice, live with the Free note: 390×844 278 → 228 px; 360×640 visible 362 → 412 px;
+  focus mode 390×844 672 px of page. Tablet, landscape and desktop unchanged.
+- Checks: typecheck, lint, 3,098 unit tests, build, bundles, i18n complete (6 languages); editor browser tests
+  desktop + phone 141 (139 in the run, two browser-launch flakes rerun), new `editor-copy-paste.spec.ts` (4, the
+  saved file read back; one timing failure once in the Cut test, hardened, then 12 of 12). His notice, locally and
+  on the live site (one download): all of page 1 copied (84 selected, 59 copyable: 51 texts, 7 boxes, 1 picture)
+  and pasted on page 2: page 1 unchanged, page 2 keeps its own 61 texts and gets the copies at the same place.
+  Live: phone measures equal the local ones (en/fr/ar), desktop 18 of 18.
+- Deploy note: the script's SEO check failed once with status 0 while my live browser checks ran at the same
+  time; run alone it passes (606 URLs, 0 failures). `npm run i18n:extract` also rewrites unrelated locale files
+  (comments of invoice, resume, create, admin): revert those, keep `editor.ts`.
+- Not done / limits: page shapes that are not boxes are not copied (said in a notice); a paste on a smaller page
+  can land outside it; no paste between two documents or from the system clipboard (an image copied elsewhere);
+  copy of scanned text was not tested on a real scan; tablet and landscape phones keep the two-line bar.
+  Open as before: Firefox/Safari run, `admin-row-actions.spec.ts:61`.
+
 ## ▶ 2026-12-31: Edit PDF on phones: two-line bar, no heading — LIVE (`c7cf005`, tag `deploy-20261231-171023`), rollback image `pdf-nova-app:before-phone-bar-20261231-171023`
 
 Owner, after the editor repair ("Ur decision" on what to take next): the phone bar.
@@ -81,7 +114,8 @@ centred heading became "Od'achat…" on line two. "DO NOT JUST FIX THE LETTER O.
   (WebKit), clicks on both lines at four zoom levels (Chromium and WebKit), the phone tap (iPhone profile): 4 passed.
   The owner's case in Chromium passed on screen and stopped at its download: the address had used the day's 3 free
   downloads. The other cursor tests that download were not run live for the same reason.
-**Next:** nothing required.
+**Next:** nothing required.
+
 
 ## ▶ 2026-12-30: Edit PDF selects several items at once — LIVE (`1500067`, tag `deploy-20261230-165140`), rollback image `pdf-nova-app:before-multi-select-20261230-165140`
 
