@@ -2981,3 +2981,13 @@ Asked whether to go on to a single-line phone bar, the owner answered:
 Done: on phones the page, the zoom and focus mode are in the tools' second line with one menu (Select All, Copy,
 Paste, Duplicate, Delete, help); Copy / Paste (Ctrl+C, Ctrl+X, Ctrl+V and buttons) for whatever is selected, with
 every tool of the editor, on the same page or another one (`docs/HANDOFF.md` 2027-01-01).
+
+### 2027-01-02 (one-line bar on tablets and landscape phones)
+
+Asked what to take next on the editor, the owner answered:
+
+> Tablet one-line bar
+> Make the bar one line on tablets and landscape phones too, then deploy
+
+Done: under 1024 px, and on touch tablets under 1280 px, the page, the zoom and focus mode are with the tools and
+the document bar is one line (`docs/HANDOFF.md` 2027-01-02).
