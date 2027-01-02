@@ -1,0 +1,37 @@
+# Gotenberg alone, for running PDF NOVA with `npm run dev` / `npm start` on this machine.
+# Start: docker compose -f deploy/compose.gotenberg.yml up -d
+# Set server-only GOTENBERG_URL=http://127.0.0.1:3001 and rebuild PDF NOVA.
+# For a live server use compose.yml in the repository root instead (docs/DEPLOY.md): there the
+# converter also sits on an internal network with no internet access.
+# Reviewed against https://gotenberg.dev/docs/configuration (2026-09-30).
+services:
+  gotenberg:
+    image: gotenberg/gotenberg:8.37.0@sha256:f29984bd1e226bf1b93ba90af06000afa8b315853e99d27b9aaa41b93f15c769
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:3001:3000'
+    environment:
+      API_TIMEOUT: 90s
+      API_BODY_LIMIT: 100MB
+      API_DISABLE_DOWNLOAD_FROM: 'true'
+      WEBHOOK_DISABLE: 'true'
+      # Documents may load only their own files: no network, no other local files (the default deny list,
+      # replaced by this setting, only blocked file:// outside /tmp). Regex with look-ahead (Gotenberg's syntax).
+      CHROMIUM_DENY_LIST: '(?i)^(?:https?:|wss?:|ftp:|file:(?!///tmp/)|file:.*/\.\./).*'
+      CHROMIUM_DENY_PRIVATE_IPS: 'true'
+      CHROMIUM_DENY_PUBLIC_IPS: 'true'
+      CHROMIUM_DISABLE_JAVASCRIPT: 'true'
+      CHROMIUM_MAX_QUEUE_SIZE: '8'
+      LIBREOFFICE_DENY_LIST: '.*'
+      LIBREOFFICE_DENY_PRIVATE_IPS: 'true'
+      LIBREOFFICE_DENY_PUBLIC_IPS: 'true'
+      LIBREOFFICE_MAX_QUEUE_SIZE: '8'
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 256
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Published on 127.0.0.1 only. An `internal: true` network would make the port unreachable, so
+    # outbound requests are blocked by the deny lists above instead.

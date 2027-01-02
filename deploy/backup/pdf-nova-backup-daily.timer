@@ -1,0 +1,10 @@
+[Unit]
+Description=PDF NOVA daily database backup (03:15 Paris time, keeps 7)
+
+[Timer]
+OnCalendar=*-*-* 03:15:00 Europe/Paris
+Persistent=true
+Unit=pdf-nova-backup@daily.service
+
+[Install]
+WantedBy=timers.target

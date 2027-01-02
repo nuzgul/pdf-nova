@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#005137", "surface-dim": "#d2d9f4", "on-primary-fixed": "#0f0069", "surface-container-high": "#e2e7ff", "error": "#ba1a1a", "on-tertiary": "#ffffff", "secondary-fixed-dim": "#c3c0ff", "primary-fixed-dim": "#c3c0ff", "surface-container": "#eaedff", "primary-container": "#4f46e5", "tertiary-container": "#006e4c", "surface-bright": "#faf8ff", "background": "#faf8ff", "on-tertiary-fixed": "#002114", "inverse-primary": "#c3c0ff", "tertiary-fixed": "#85f8c4", "primary-fixed": "#e2dfff", "on-error-container": "#93000a", "secondary-fixed": "#e3dfff", "tertiary": "#005338", "tertiary-fixed-dim": "#68dba9", "on-surface-variant": "#464555", "inverse-surface": "#283044", "on-primary": "#ffffff", "surface-variant": "#dae2fd", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#372abf", "on-secondary-container": "#fffbff", "outline-variant": "#c7c4d8", "outline": "#777587", "surface": "#faf8ff", "on-surface": "#131b2e", "inverse-on-surface": "#eef0ff", "on-secondary": "#ffffff", "secondary": "#4e45d5", "on-tertiary-container": "#7df1bd", "surface-container-highest": "#dae2fd", "error-container": "#ffdad6", "on-secondary-fixed": "#100069", "surface-tint": "#4d44e3", "on-primary-container": "#dad7ff", "on-background": "#131b2e", "on-error": "#ffffff", "on-primary-fixed-variant": "#3323cc", "surface-container-low": "#f2f3ff", "primary": "#3525cd", "secondary-container": "#6860ef" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-desktop": "1.5rem", "margin": "1rem", "space-xs": "0.375rem", "space-lg": "1rem", "space-2xs": "0.25rem", "space-sm": "0.5rem", "gutter-tablet": "1.5rem", "margin-desktop": "2rem", "gutter": "1rem", "margin-tablet": "1.5rem", "space-xl": "1.5rem", "space-2xl": "2rem", "space-md": "0.75rem" }, "fontFamily": { "headline-xl": ["Inter"], "body-sm": ["Inter"], "title-sm": ["Inter"], "section-header": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "headline-md": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Inter"], "headline-xl-mobile": ["Inter"], "body-md": ["Inter"], "title-md": ["Inter"], "headline-sm": ["Inter"] }, "fontSize": { "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)] overflow-y-auto"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center gap-space-sm"><img alt="Brand logo. - Primary color: #4f46e5 - Font: inter - Mode: light - Roundness: rounded-md" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="flex flex-col"><div class="flex items-center gap-space-2xs"><span class="font-title-sm text-title-sm tracking-tight text-on-surface font-bold">PDF NOW</span><span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded">PRO</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-medium tracking-wider uppercase">STUDIO</span></div></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Workspace</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary shadow-sm font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="home-dashboard" href="#">Home Dashboard</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="pdf-studio" href="#">PDF Studio</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="ai-copilot" href="#">AI Copilot</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="create-pdf" href="#">Create PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="all-tools" href="#">All Tools</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="files-and-cloud" href="#">Files &amp; Cloud</a></nav></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Tools Studio</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary shadow-sm font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="unlock-pdf" href="#">Unlock PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="split-pdf" href="#">Split PDF</a><a aria-current="page" class="flex items-center px-space-md py-space-sm rounded-lg transition-colors bg-primary-container text-on-primary shadow-sm font-semibold" data-path="crop-pdf" href="#">Crop PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="merge-pdf" href="#">Merge PDF</a></nav></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Account</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="subscription" href="#">Subscription</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="settings" href="#">Settings</a></nav></div></div><div class="px-space-md pt-space-lg"><div class="bg-surface-container-lowest p-space-md rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface font-semibold">Cloud Storage</span><span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[14px]">lock</span>Encrypted</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-primary h-full w-[8.4%] rounded-full"></div></div><div class="flex items-center justify-between pt-space-2xs"><span class="font-body-sm text-body-sm text-on-surface-variant">4.2 / 50 GB</span><a class="font-label-sm text-label-sm text-primary hover:text-on-primary-fixed-variant font-semibold transition-colors" data-path="subscription" href="#">Upgrade</a></div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant">search</span><input class="w-full bg-surface-container-low pl-10 pr-12 py-space-xs rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Search documents, tools, actions..." type="text"/><div class="absolute right-space-md flex items-center gap-0.5 bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm"><span>⌘</span><span>K</span></div></div><div class="hidden xl:flex items-center gap-space-xs whitespace-nowrap bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed-dim opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Sync: Google Drive • E2EE Active</span></div></div><div class="flex items-center gap-space-md"><button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-md text-label-md font-semibold px-space-md py-space-xs rounded-xl flex items-center gap-space-2xs transition-colors"><span class="material-symbols-outlined text-[18px]">add</span><span>New / Upload</span></button><button class="relative p-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface"><div class="flex flex-col w-full">
+<div class="px-gutter-desktop py-space-md bg-surface-container-low flex flex-col gap-space-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-md text-label-md">
+<span class="hover:text-primary cursor-pointer transition-colors">Workspace</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="hover:text-primary cursor-pointer transition-colors">Tools</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface font-semibold">Precision Crop &amp; Margin Studio</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-xs">
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-primary animate-pulse"></span>
+          Sub-Millimeter Vector Bounding
+        </span>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[13px] text-tertiary">speed</span>
+          GPU Loupe Active
+        </span>
+<span class="inline-flex items-center gap-1.5 px-space-sm py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[13px]">verified</span>
+          Print Prepress Ready
+        </span>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-lg bg-primary-fixed flex items-center justify-center text-primary flex-shrink-0">
+<span class="material-symbols-outlined text-[24px]">crop</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface truncate font-bold">Architectural_Schematics_and_Elevation_Plans.pdf</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wide">Arch D / A1</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">16 Pages • 38.6 MB • 841 × 594 mm Native Raster+Vector Composite</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<div class="flex items-center gap-1 px-space-sm py-1 bg-surface-container-low rounded-lg text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[16px] text-primary">view_timeline</span>
+<span>Profile: ISO 15930-7 (PDF/X-4)</span>
+</div>
+<button class="px-space-md py-1.5 bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md rounded-lg flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+          Switch File
+        </button>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-md p-gutter-desktop">
+<div class="xl:col-span-3 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface flex items-center gap-space-xs font-semibold">
+<span class="material-symbols-outlined text-primary text-[18px]">straighten</span>
+            Measurement Unit
+          </span>
+<span class="font-label-sm text-label-sm text-primary font-mono font-semibold">Δ 0.05 mm precision</span>
+</div>
+<div class="grid grid-cols-4 gap-1 p-1 bg-surface-container-low rounded-lg">
+<button class="py-1 px-2 text-center rounded font-label-sm text-label-sm bg-primary-container text-on-primary font-semibold shadow-sm transition-all">mm</button>
+<button class="py-1 px-2 text-center rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-all">in</button>
+<button class="py-1 px-2 text-center rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-all">pt</button>
+<button class="py-1 px-2 text-center rounded font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface transition-all">%</button>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Standard Crop Presets</span>
+<div class="flex flex-col gap-1.5">
+<button class="w-full text-left p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg flex items-center justify-between transition-colors group">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">auto_fix_high</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">Auto-Detect Vector Content</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</button>
+<button class="w-full text-left p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg flex items-center justify-between transition-colors group">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-medium">ISO Standard A4 Trim</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">210.0 × 297.0 mm (Centered)</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</button>
+<button class="w-full text-left p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg flex items-center justify-between transition-colors group">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-medium">US Letter Clean Crop</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">215.9 × 279.4 mm (8.5 × 11 in)</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</button>
+<button class="w-full text-left p-space-sm bg-surface-container-low hover:bg-surface-container rounded-lg flex items-center justify-between transition-colors group">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary text-[18px]">crop_free</span>
+<span class="font-label-md text-label-md text-on-surface font-medium">Strip Bleed &amp; Slug Slugs</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant group-hover:translate-x-0.5 transition-transform">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Granular Margin Steppers</span>
+<button class="flex items-center gap-1 font-label-sm text-label-sm text-primary hover:text-on-primary-fixed-variant transition-colors" id="lockToggleBtn">
+<span class="material-symbols-outlined text-[15px]">link</span>
+<span>Linked (Symmetric)</span>
+</button>
+</div>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="flex flex-col gap-1 p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<span>Top</span>
+<span class="material-symbols-outlined text-[13px]">arrow_upward</span>
+</div>
+<div class="flex items-center justify-between">
+<input class="w-16 bg-transparent font-title-sm text-title-sm text-on-surface font-mono font-bold focus:outline-none" type="text" value="14.5"/>
+<span class="font-label-sm text-label-sm text-on-surface-variant">mm</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<span>Bottom</span>
+<span class="material-symbols-outlined text-[13px]">arrow_downward</span>
+</div>
+<div class="flex items-center justify-between">
+<input class="w-16 bg-transparent font-title-sm text-title-sm text-on-surface font-mono font-bold focus:outline-none" type="text" value="14.5"/>
+<span class="font-label-sm text-label-sm text-on-surface-variant">mm</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<span>Left (Inner Gutter)</span>
+<span class="material-symbols-outlined text-[13px]">arrow_back</span>
+</div>
+<div class="flex items-center justify-between">
+<input class="w-16 bg-transparent font-title-sm text-title-sm text-on-surface font-mono font-bold focus:outline-none" type="text" value="22.0"/>
+<span class="font-label-sm text-label-sm text-on-surface-variant">mm</span>
+</div>
+</div>
+<div class="flex flex-col gap-1 p-space-sm bg-surface-container-low rounded-lg">
+<div class="flex justify-between items-center text-on-surface-variant font-label-sm text-label-sm">
+<span>Right (Outer Edge)</span>
+<span class="material-symbols-outlined text-[13px]">arrow_forward</span>
+</div>
+<div class="flex items-center justify-between">
+<input class="w-16 bg-transparent font-title-sm text-title-sm text-on-surface font-mono font-bold focus:outline-none" type="text" value="22.0"/>
+<span class="font-label-sm text-label-sm text-on-surface-variant">mm</span>
+</div>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">PDF Standard Box Target</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant" title="Target PDF geometry layer according to Adobe spec ISO 32000-1">info</span>
+</div>
+<div class="grid grid-cols-2 gap-1.5">
+<button class="p-2 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface text-left font-label-sm text-label-sm transition-colors">MediaBox</button>
+<button class="p-2 rounded-lg bg-primary-container text-on-primary text-left font-label-sm text-label-sm font-semibold shadow-sm flex items-center justify-between">
+<span>CropBox</span>
+<span class="material-symbols-outlined text-[14px]">check</span>
+</button>
+<button class="p-2 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface text-left font-label-sm text-label-sm transition-colors">TrimBox</button>
+<button class="p-2 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface text-left font-label-sm text-label-sm transition-colors">BleedBox</button>
+<button class="col-span-2 p-2 rounded-lg bg-surface-container-low text-on-surface-variant hover:text-on-surface text-left font-label-sm text-label-sm transition-colors">ArtBox (Bounded Graphic Shell)</button>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Auto-Center Geometry</span>
+</div>
+<input checked="" class="w-4 h-4 text-primary rounded accent-primary cursor-pointer" type="checkbox"/>
+</div>
+</div>
+<div class="xl:col-span-6 flex flex-col gap-space-md">
+<div class="relative w-full h-[620px] bg-inverse-surface rounded-2xl overflow-hidden shadow-md flex items-center justify-center select-none">
+<div class="absolute inset-0 opacity-20 pointer-events-none" style="background-image: radial-gradient(circle, #c3c0ff 1px, transparent 1px); background-size: 24px 24px;"></div>
+<div class="absolute top-4 left-4 z-20 flex items-center gap-space-xs bg-inverse-surface/80 backdrop-blur-md px-3 py-1.5 rounded-full text-inverse-on-surface font-label-sm text-label-sm shadow-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary-fixed-dim"></span>
+<span>Vector Rasterization: Engine 4K Native</span>
+</div>
+<div class="absolute top-4 right-4 z-20 flex items-center gap-2 bg-inverse-surface/80 backdrop-blur-md p-1 rounded-xl text-inverse-on-surface shadow-sm">
+<button class="p-1.5 rounded-lg bg-primary text-on-primary hover:opacity-90 transition-opacity" id="gridToggleBtn" title="Toggle Guidelines">
+<span class="material-symbols-outlined text-[18px]">grid_4x4</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-highest/20 transition-colors" title="Loupe Inspector">
+<span class="material-symbols-outlined text-[18px]">filter_center_focus</span>
+</button>
+<button class="p-1.5 rounded-lg hover:bg-surface-container-highest/20 transition-colors" title="Rulers">
+<span class="material-symbols-outlined text-[18px]">square_foot</span>
+</button>
+</div>
+<div class="relative w-[500px] h-[375px] bg-[#0c1a30] rounded shadow-2xl flex items-center justify-center overflow-hidden">
+<svg class="w-full h-full p-4" viewbox="0 0 500 375" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="20" id="cad-grid" patternunits="userSpaceOnUse" width="20">
+<path d="M 20 0 L 0 0 0 20" fill="none" stroke="#1e3a6a" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="#081426" height="375" width="500"></rect>
+<rect fill="url(#cad-grid)" height="375" width="500"></rect>
+<g fill="none" opacity="0.85" stroke="#3b82f6" stroke-width="1.2">
+<line x1="40" x2="460" y1="280" y2="280"></line>
+<line stroke-dasharray="4 2" x1="40" x2="460" y1="285" y2="285"></line>
+<polygon points="60,280 60,140 180,90 300,90 380,140 440,140 440,280"></polygon>
+<rect height="70" width="50" x="90" y="160"></rect>
+<rect height="90" width="80" x="170" y="140"></rect>
+<rect height="90" width="70" x="280" y="140"></rect>
+<line stroke="#60a5fa" stroke-width="2" x1="170" x2="250" y1="230" y2="230"></line>
+<path d="M 90,160 L 140,230 M 140,160 L 90,230" stroke="#1d4ed8" stroke-width="0.6"></path>
+<path d="M 280,140 L 350,230 M 350,140 L 280,230" stroke="#1d4ed8" stroke-width="0.6"></path>
+<circle cx="210" cy="115" r="16" stroke="#93c5fd" stroke-width="0.8"></circle>
+</g>
+<g fill="#94a3b8" font-family="monospace" font-size="8" stroke="#64748b" stroke-width="0.6">
+<line x1="40" x2="440" y1="310" y2="310"></line>
+<line x1="40" x2="40" y1="305" y2="315"></line>
+<line x1="440" x2="440" y1="305" y2="315"></line>
+<text text-anchor="middle" x="215" y="322">SPAN: 24,000 mm</text>
+<line x1="465" x2="465" y1="90" y2="280"></line>
+<line x1="460" x2="470" y1="90" y2="90"></line>
+<line x1="460" x2="470" y1="280" y2="280"></line>
+<text text-anchor="middle" transform="rotate(90, 480, 190)" x="480" y="190">ELEV: +11.45 m</text>
+</g>
+<rect fill="#0b1b36" height="32" stroke="#2563eb" stroke-width="0.8" width="120" x="330" y="240"></rect>
+<text fill="#93c5fd" font-family="sans-serif" font-size="6" font-weight="bold" x="336" y="252">ARCH-PLAN LEVEL 03</text>
+<text fill="#64748b" font-family="sans-serif" font-size="5" x="336" y="262">SCALE 1:100 • REV B-2</text>
+</svg>
+<div class="absolute inset-0 bg-primary/30 pointer-events-none"></div>
+<div class="absolute inset-[30px] shadow-[0_0_0_9999px_rgba(4,10,24,0.7)] pointer-events-none">
+<div class="absolute inset-0 bg-transparent" style="box-shadow: inset 0 0 0 2px #4f46e5;"></div>
+<div class="absolute inset-0 grid grid-cols-3 grid-rows-3 pointer-events-none opacity-40">
+<div class="border-r border-b border-primary/50"></div>
+<div class="border-r border-b border-primary/50"></div>
+<div class="border-b border-primary/50"></div>
+<div class="border-r border-b border-primary/50"></div>
+<div class="border-r border-b border-primary/50"></div>
+<div class="border-b border-primary/50"></div>
+<div class="border-r border-primary/50"></div>
+<div class="border-r border-primary/50"></div>
+<div></div>
+</div>
+<div class="absolute inset-3 border border-dashed border-[#22d3ee]/60 pointer-events-none"></div>
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 px-2 py-0.5 bg-primary rounded text-on-primary font-label-sm text-label-sm font-mono shadow-md whitespace-nowrap">
+              W: 420.0 mm
+            </div>
+<div class="absolute -left-3 top-1/2 -translate-y-1/2 -rotate-90 px-2 py-0.5 bg-primary rounded text-on-primary font-label-sm text-label-sm font-mono shadow-md whitespace-nowrap">
+              H: 297.0 mm (A3 Trim)
+            </div>
+<div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-nwse-resize"></div>
+<div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-nesw-resize"></div>
+<div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-nesw-resize"></div>
+<div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-nwse-resize"></div>
+<div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-ns-resize"></div>
+<div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-ns-resize"></div>
+<div class="absolute top-1/2 -left-1.5 -translate-y-1/2 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-ew-resize"></div>
+<div class="absolute top-1/2 -right-1.5 -translate-y-1/2 w-3 h-3 bg-white rounded-sm shadow-md pointer-events-auto cursor-ew-resize"></div>
+</div>
+</div>
+<div class="absolute bottom-4 right-4 z-20 w-36 h-36 bg-surface-container-lowest/90 backdrop-blur-md rounded-xl p-2 shadow-xl flex flex-col gap-1 overflow-hidden pointer-events-none hidden sm:flex">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-1 font-semibold text-primary">
+<span class="material-symbols-outlined text-[14px]">search</span> 8× Loupe
+            </span>
+<span class="font-mono text-[10px]">T-Left Vector</span>
+</div>
+<div class="relative flex-1 bg-[#081426] rounded overflow-hidden flex items-center justify-center">
+<div class="absolute w-12 h-12 rounded-full border-2 border-primary/80 animate-ping opacity-30"></div>
+<div class="w-full h-full flex items-center justify-center text-primary-fixed font-mono text-[10px]">
+<svg class="w-full h-full" viewbox="0 0 100 100">
+<circle cx="50" cy="50" fill="none" r="48" stroke="#4f46e5" stroke-dasharray="2 2" stroke-width="1.5"></circle>
+<line stroke="#22d3ee" stroke-width="0.8" x1="50" x2="50" y1="0" y2="100"></line>
+<line stroke="#22d3ee" stroke-width="0.8" x1="0" x2="100" y1="50" y2="50"></line>
+<line stroke="#3b82f6" stroke-width="2" x1="20" x2="80" y1="80" y2="20"></line>
+<rect fill="#4f46e5" height="6" width="6" x="47" y="47"></rect>
+</svg>
+</div>
+<div class="absolute bottom-1 right-1 px-1 bg-surface-container-lowest text-on-surface text-[9px] font-mono rounded">
+              0.00mm Intact
+            </div>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs bg-surface-container-low p-1 rounded-lg">
+<button class="px-space-sm py-1 rounded hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium">Fit</button>
+<button class="px-space-sm py-1 rounded hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium">50%</button>
+<button class="px-space-sm py-1 rounded bg-surface-container-lowest text-primary font-label-sm text-label-sm font-bold shadow-sm">100%</button>
+<button class="px-space-sm py-1 rounded hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm font-medium">200%</button>
+<div class="w-[1px] h-4 bg-surface-container-highest my-auto"></div>
+<button class="p-1 rounded hover:bg-surface-container-high text-on-surface-variant" title="Zoom In">
+<span class="material-symbols-outlined text-[16px]">zoom_in</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container-high text-on-surface-variant" title="Zoom Out">
+<span class="material-symbols-outlined text-[16px]">zoom_out</span>
+</button>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-primary">filter_center_focus</span>
+<span>Center Box</span>
+</button>
+<button class="px-space-sm py-1.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm flex items-center gap-1 transition-colors">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">restart_alt</span>
+<span>Reset Bounds</span>
+</button>
+</div>
+<div class="flex items-center gap-space-xs bg-surface-container-low px-space-sm py-1 rounded-lg">
+<button class="p-1 text-on-surface-variant hover:text-on-surface transition-colors" title="Previous Page">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Page 3 of 16</span>
+<button class="p-1 text-on-surface-variant hover:text-on-surface transition-colors" title="Next Page">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</div>
+</div>
+<div class="xl:col-span-3 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[18px]">pages</span>
+            Application Scope
+          </span>
+<span class="px-2 py-0.5 rounded bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm font-bold">16 Pages</span>
+</div>
+<div class="flex flex-col gap-1.5">
+<label class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<span class="font-label-md text-label-md text-on-surface">Current Page Only (Page 3)</span>
+<input class="w-4 h-4 text-primary accent-primary" name="scope" type="radio"/>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded-lg bg-primary-container text-on-primary cursor-pointer transition-colors shadow-sm">
+<span class="font-label-md text-label-md font-semibold">Apply to All Pages (16 Pages)</span>
+<input checked="" class="w-4 h-4 text-primary accent-primary" name="scope" type="radio"/>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Odd Pages Only (Facing Binding)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Pages 1, 3, 5, 7...</span>
+</div>
+<input class="w-4 h-4 text-primary accent-primary" name="scope" type="radio"/>
+</label>
+<label class="flex items-center justify-between p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface">Even Pages Only</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Pages 2, 4, 6, 8...</span>
+</div>
+<input class="w-4 h-4 text-primary accent-primary" name="scope" type="radio"/>
+</label>
+<div class="flex flex-col gap-1 p-space-sm rounded-lg bg-surface-container-low">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface">Custom Range</span>
+<input class="w-4 h-4 text-primary accent-primary" name="scope" type="radio"/>
+</div>
+<input class="w-full mt-1 bg-surface-container-lowest px-space-sm py-1 rounded text-on-surface font-body-sm text-body-sm focus:outline-none" type="text" value="1-8, 12"/>
+</div>
+</div>
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant font-semibold">Aspect Ratio Constraint</span>
+<div class="grid grid-cols-3 gap-1.5">
+<button class="py-1.5 text-center rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">1:1</button>
+<button class="py-1.5 text-center rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">4:3</button>
+<button class="py-1.5 text-center rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">16:9</button>
+<button class="py-1.5 text-center rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-semibold shadow-sm">1:√2 (ISO)</button>
+<button class="col-span-2 py-1.5 text-center rounded bg-surface-container-low hover:bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Custom / Freeform</button>
+</div>
+</div>
+<div class="p-space-md rounded-xl bg-tertiary-fixed text-on-tertiary-fixed-variant flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-tertiary">security</span>
+<span class="font-label-md text-label-md font-bold">Vector Guard Intersect Check</span>
+</div>
+<p class="font-body-sm text-body-sm leading-tight opacity-90">
+            Zero vector elements or typography glyphs intersect with proposed crop boundaries. 100% of blueprint geometry is preserved.
+          </p>
+</div>
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<button class="w-full py-2.5 px-space-md bg-primary hover:bg-on-primary-fixed-variant text-on-primary rounded-xl font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs shadow-md transition-all active:scale-[0.99]">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Apply Crop &amp; Export PDF</span>
+</button>
+<button class="w-full py-2.5 px-space-md bg-surface-container hover:bg-surface-container-high text-on-surface rounded-xl font-label-md text-label-md font-semibold flex items-center justify-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[18px]">layers_clear</span>
+<span>Rasterize &amp; Flatten Crop</span>
+</button>
+</div>
+<div class="pt-space-xs flex flex-col gap-1 text-on-surface-variant font-body-sm text-body-sm">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span>
+<span>Lossless PDF /CropBox re-indexing</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span>
+<span>Non-destructive: original stream retained</span>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-low p-space-md rounded-xl flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm">
+<span class="font-mono">Output: A3 Normalized (Landscape)</span>
+<span class="font-semibold text-primary">Pre-flight clean</span>
+</div>
+</div>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for layout feel
+  const lockBtn = document.getElementById('lockToggleBtn');
+  if (lockBtn) {
+    let locked = true;
+    lockBtn.addEventListener('click', () => {
+      locked = !locked;
+      lockBtn.querySelector('span:first-child').textContent = locked ? 'link' : 'link_off';
+      lockBtn.querySelector('span:last-child').textContent = locked ? 'Linked (Symmetric)' : 'Independent Margins';
+    });
+  }
+</script></main></div></body></html>

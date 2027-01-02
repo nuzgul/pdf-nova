@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <title>PDF NOVA</title>
+    <style>
+      body {
+        font:
+          16px/1.5 system-ui,
+          sans-serif;
+        margin: 2rem;
+        color: #1f1b16;
+        background: #fffbf7;
+      }
+      @media (prefers-color-scheme: dark) {
+        body {
+          color: #ece0d9;
+          background: #1a1210;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <p>You can close this window and return to PDF NOVA.</p>
+    <script>
+      // Cloud-drive sign-in landing page (docs/CLOUD_DRIVES.md). Hands the provider's answer (code + state, or an
+      // error) to the PDF NOVA tab that asked for it, then closes. A BroadcastChannel reaches same-origin tabs only
+      // and still works when the provider's page cut the window.opener link. Nothing is stored or sent anywhere.
+      new BroadcastChannel('pdfnova-drive-auth').postMessage(location.search || location.hash);
+      history.replaceState(null, '', location.pathname);
+      setTimeout(function () {
+        window.close();
+      }, 100);
+    </script>
+  </body>
+</html>

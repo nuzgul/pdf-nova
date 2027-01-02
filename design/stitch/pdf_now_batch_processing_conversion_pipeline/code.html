@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full">
+<!-- TOP CONTEXT & METRICS BAR -->
+<header class="flex flex-col gap-space-md pb-space-lg">
+<!-- Breadcrumb & Mode indicator -->
+<div class="flex items-center justify-between">
+<nav class="flex items-center gap-space-2xs font-label-sm text-label-sm text-on-surface-variant">
+<span>Workspace</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span>Batch Engine</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">High-Throughput Processing Pipeline</span>
+</nav>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm bg-tertiary-container/10 text-tertiary px-space-sm py-1 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-semibold tracking-wide">AIR-GAPPED ENCLAVE ACTIVATED</span>
+</div>
+</div>
+<!-- Title & Executive Action Header -->
+<div class="flex flex-col xl:flex-row xl:items-center justify-between gap-space-md">
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">Batch Engine &amp; Automated Pipeline v4.2</h1>
+<span class="px-2 py-0.5 rounded-md bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-bold">SIMD PRO</span>
+</div>
+<div class="flex items-center gap-space-md mt-1 font-body-sm text-body-sm text-on-surface-variant">
+<span class="flex items-center gap-1 font-medium text-on-surface">
+<span class="material-symbols-outlined text-[16px] text-primary">memory</span>
+            Local WASM Multi-Thread: 8 Cores Active
+          </span>
+<span>•</span>
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-tertiary">speed</span>
+            145 MB/s OPFS Stream
+          </span>
+<span>•</span>
+<span class="text-on-surface-variant">Pipeline Session: #EP-88219</span>
+</div>
+</div>
+<!-- Action Toolbar -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<button class="h-10 px-space-md rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-colors flex items-center gap-space-2xs cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">drive_folder_upload</span>
+<span>Add Files (+)</span>
+</button>
+<button class="h-10 px-space-md rounded-xl bg-surface-container-lowest text-on-surface font-label-md text-label-md shadow-sm hover:bg-surface-container transition-colors flex items-center gap-space-2xs cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">bookmark_add</span>
+<span>Save Recipe</span>
+</button>
+<button class="h-10 px-space-md rounded-xl bg-surface-container-lowest text-on-surface-variant font-label-md text-label-md shadow-sm hover:bg-surface-container hover:text-error transition-colors flex items-center gap-space-2xs cursor-pointer">
+<span class="material-symbols-outlined text-[18px]">pause_circle</span>
+<span>Pause Queue</span>
+</button>
+<button class="h-10 px-space-xl rounded-xl bg-primary text-on-primary font-label-md text-label-md shadow-md hover:bg-primary-container transition-all flex items-center gap-space-sm cursor-pointer hover:shadow-lg">
+<span class="material-symbols-outlined text-[18px]">play_arrow</span>
+<span>Run Batch Pipeline (18 Files)</span>
+</button>
+</div>
+</div>
+<!-- Quick Presets Carousel Strip -->
+<div class="flex items-center gap-space-sm overflow-x-auto py-1">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider shrink-0">Preset Workflows:</span>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest shadow-sm hover:bg-surface-container-high transition-colors font-label-sm text-label-sm text-on-surface flex items-center gap-space-xs shrink-0 cursor-pointer">
+<span class="material-symbols-outlined text-[16px] text-primary">mark_email_read</span>
+<span>Sanitize &amp; Compress for Email</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold flex items-center gap-space-xs shrink-0 cursor-pointer shadow-sm">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>Convert Office Docs to PDF/A-1b</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest shadow-sm hover:bg-surface-container-high transition-colors font-label-sm text-label-sm text-on-surface flex items-center gap-space-xs shrink-0 cursor-pointer">
+<span class="material-symbols-outlined text-[16px] text-primary">translate</span>
+<span>OCR &amp; Make Searchable (Multilingual)</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-lowest shadow-sm hover:bg-surface-container-high transition-colors font-label-sm text-label-sm text-on-surface flex items-center gap-space-xs shrink-0 cursor-pointer">
+<span class="material-symbols-outlined text-[16px] text-error">policy</span>
+<span>Redact PII &amp; Purge Metadata</span>
+</button>
+</div>
+</header>
+<!-- PIPELINE RECIPE CONFIGURATOR STRIP -->
+<section class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-7 h-7 rounded-lg bg-secondary-fixed flex items-center justify-center text-primary font-bold font-label-md text-label-md">01</div>
+<span class="font-title-sm text-title-sm text-on-surface">Active Pipeline Sequence Configuration</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">(Strict Deterministic Pipeline Graph)</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<button class="font-label-sm text-label-sm text-primary flex items-center gap-1 hover:underline cursor-pointer">
+<span class="material-symbols-outlined text-[16px]">tune</span>
+          Inspect Nodes
+        </button>
+<span class="text-outline-variant">•</span>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface flex items-center gap-1 cursor-pointer">
+<span class="material-symbols-outlined text-[16px]">history</span>
+          Reset Graph
+        </button>
+</div>
+</div>
+<!-- Stepper Pipeline Ribbon -->
+<div class="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-space-sm items-stretch">
+<!-- Node 1 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between relative group hover:bg-surface-container transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-2xs">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold">1</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Input Ingestion</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-tertiary">task_alt</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">18 documents / 42.6 MB parsed directly into RAM ring buffer.</p>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="font-mono">100% Ingested</span>
+<span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">tune</span>
+</div>
+</div>
+<!-- Node 2 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between relative group hover:bg-surface-container transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-2xs">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold">2</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">OCR Searchable</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-primary animate-spin">sync</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Tesseract 5.3 WASM • English, German, French layout models.</p>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-primary font-mono font-medium">Worker 4 Active</span>
+<span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">tune</span>
+</div>
+</div>
+<!-- Node 3 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between relative group hover:bg-surface-container transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-2xs">
+<span class="w-5 h-5 rounded-full bg-primary text-on-primary font-label-sm text-label-sm flex items-center justify-center font-bold">3</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">PII Scrubbing</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-primary animate-pulse">shield</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Heuristic entity parser: Auto-redact SSN, Credit Cards, GPS tags.</p>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="text-primary font-mono font-medium">Worker 3 Active</span>
+<span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">tune</span>
+</div>
+</div>
+<!-- Node 4 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between relative group hover:bg-surface-container transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-2xs">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center justify-center font-bold">4</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">Compression</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">hourglass_empty</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">JBIG2 monochrome &amp; Flate image re-quantization (~65% reduction).</p>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="font-mono">Standby</span>
+<span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">tune</span>
+</div>
+</div>
+<!-- Node 5 -->
+<div class="bg-surface-container-low rounded-xl p-space-md flex flex-col justify-between relative group hover:bg-surface-container transition-all">
+<div class="flex items-start justify-between">
+<div class="flex items-center gap-space-2xs">
+<span class="w-5 h-5 rounded-full bg-surface-container-high text-on-surface font-label-sm text-label-sm flex items-center justify-center font-bold">5</span>
+<span class="font-label-md text-label-md text-on-surface font-semibold">PDF/A-2b Packaging</span>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline">verified_user</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-2">Color profiles mapped to sRGB. Validates ISO 19005-2 compliance.</p>
+<div class="mt-space-md pt-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span class="font-mono">Standby</span>
+<span class="material-symbols-outlined text-[16px] text-outline cursor-pointer hover:text-on-surface">tune</span>
+</div>
+</div>
+<!-- Append Step Trigger -->
+<div class="rounded-xl p-space-md bg-surface-container-lowest hover:bg-surface-container-low transition-all flex flex-col items-center justify-center text-center cursor-pointer min-h-[140px] group shadow-inner">
+<div class="w-10 h-10 rounded-full bg-surface-container flex items-center justify-center text-primary group-hover:bg-primary group-hover:text-on-primary transition-all">
+<span class="material-symbols-outlined text-[20px]">add</span>
+</div>
+<span class="mt-space-xs font-label-md text-label-md text-on-surface font-semibold">Add Pipeline Step</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Watermark, Sign, Split...</span>
+</div>
+</div>
+</section>
+<!-- WORKSPACE SPLIT: QUEUE TABLE + PERFORMANCE & HARDWARE ENCLAVE -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg mt-space-lg">
+<!-- LEFT & CENTER: BATCH QUEUE DATA GRID (8 COLUMNS) -->
+<section class="lg:col-span-8 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden flex flex-col">
+<!-- Control Ribbon -->
+<div class="p-space-md bg-surface-container-lowest flex flex-col md:flex-row md:items-center justify-between gap-space-md">
+<!-- Filters & Counts -->
+<div class="flex items-center gap-space-2xs overflow-x-auto">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container-high text-primary font-label-md text-label-md font-semibold cursor-pointer">
+              All <span class="ml-1 text-primary-container font-mono">18</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md cursor-pointer transition-colors">
+              Processing <span class="ml-1 bg-surface-container-high px-1.5 py-0.5 rounded-md text-primary font-mono text-xs">2</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md cursor-pointer transition-colors">
+              Queued <span class="ml-1 bg-surface-container px-1.5 py-0.5 rounded-md text-on-surface-variant font-mono text-xs">8</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md cursor-pointer transition-colors">
+              Completed <span class="ml-1 bg-tertiary/10 px-1.5 py-0.5 rounded-md text-tertiary font-mono text-xs font-semibold">8</span>
+</button>
+<button class="px-space-md py-1.5 rounded-lg hover:bg-surface-container text-on-surface-variant font-label-md text-label-md cursor-pointer transition-colors">
+              Failed <span class="ml-1 bg-surface-container px-1.5 py-0.5 rounded-md text-on-surface-variant font-mono text-xs">0</span>
+</button>
+</div>
+<!-- Quick Search & Actions -->
+<div class="flex items-center gap-space-sm">
+<div class="relative w-48 sm:w-60">
+<span class="material-symbols-outlined absolute left-2.5 top-1/2 -translate-y-1/2 text-[18px] text-on-surface-variant">filter_list</span>
+<input class="w-full h-8 pl-8 pr-3 text-body-sm font-body-sm bg-surface-container-low rounded-lg text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container" placeholder="Filter batch items..." type="text"/>
+</div>
+<div class="flex items-center gap-space-2xs text-on-surface-variant">
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-on-surface cursor-pointer" title="Select All">
+<span class="material-symbols-outlined text-[20px]">select_all</span>
+</button>
+<button class="p-1 rounded hover:bg-surface-container text-on-surface-variant hover:text-error cursor-pointer" title="Purge Selection">
+<span class="material-symbols-outlined text-[20px]">delete_sweep</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Table View -->
+<div class="w-full overflow-x-auto">
+<table class="w-full text-left font-body-sm text-body-sm">
+<thead>
+<tr class="bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider">
+<th class="py-2.5 px-space-md w-8">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox"/>
+</th>
+<th class="py-2.5 px-space-sm">Document &amp; Format</th>
+<th class="py-2.5 px-space-sm">Size Delta</th>
+<th class="py-2.5 px-space-sm">Pages</th>
+<th class="py-2.5 px-space-sm">Status &amp; Progress</th>
+<th class="py-2.5 px-space-sm">Worker Node</th>
+<th class="py-2.5 px-space-md text-right">Actions</th>
+</tr>
+</thead>
+<tbody class="divide-y-0">
+<!-- Row 1: Completed -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3 px-space-md">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-error-container/40 flex items-center justify-center text-error shrink-0">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Q3_Consolidated_Financials.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hash: #f38a...480b</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono whitespace-nowrap">
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">5.2 MB</span>
+<span class="text-tertiary font-label-sm text-label-sm">18.4 MB (-71%)</span>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface">64</td>
+<td class="py-3 px-space-sm">
+<div class="flex flex-col gap-1 w-44">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-tertiary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Complete
+                      </span>
+<span class="text-tertiary font-mono">100%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="bg-tertiary h-full w-full rounded-full"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono">
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm">Worker #1</span>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-2xs text-on-surface-variant">
+<button class="p-1 hover:text-primary transition-colors cursor-pointer" title="Preview Result"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 hover:text-primary transition-colors cursor-pointer" title="Pipeline Log"><span class="material-symbols-outlined text-[18px]">receipt_long</span></button>
+<button class="p-1 hover:text-on-surface transition-colors cursor-pointer" title="More Options"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Completed -->
+<tr class="hover:bg-surface-container-low/70 transition-colors">
+<td class="py-3 px-space-md">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-error-container/40 flex items-center justify-center text-error shrink-0">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Patient_Intake_Batch_Scans_Oct26.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Hash: #90be...12ac</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono whitespace-nowrap">
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">11.8 MB</span>
+<span class="text-tertiary font-label-sm text-label-sm">34.2 MB (-65%)</span>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface">112</td>
+<td class="py-3 px-space-sm">
+<div class="flex flex-col gap-1 w-44">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-tertiary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> Complete
+                      </span>
+<span class="text-tertiary font-mono">100%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="bg-tertiary h-full w-full rounded-full"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono">
+<span class="px-2 py-0.5 rounded-md bg-surface-container text-on-surface font-label-sm text-label-sm">Worker #2</span>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-2xs text-on-surface-variant">
+<button class="p-1 hover:text-primary transition-colors cursor-pointer" title="Preview Result"><span class="material-symbols-outlined text-[18px]">visibility</span></button>
+<button class="p-1 hover:text-primary transition-colors cursor-pointer" title="Pipeline Log"><span class="material-symbols-outlined text-[18px]">receipt_long</span></button>
+<button class="p-1 hover:text-on-surface transition-colors cursor-pointer" title="More Options"><span class="material-symbols-outlined text-[18px]">more_vert</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Processing (Step 3) -->
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors">
+<td class="py-3 px-space-md">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Executive_Board_Minutes_Confidential.docx</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">Scrubbing PII &amp; Metadata tags</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono whitespace-nowrap">
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">Est. ~1.4 MB</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">4.8 MB input</span>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface">16</td>
+<td class="py-3 px-space-sm">
+<div class="flex flex-col gap-1 w-44">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-primary font-semibold">Step 3/5: Sanitizing</span>
+<span class="text-primary font-mono font-bold">68%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="bg-primary h-full w-[68%] rounded-full animate-pulse"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono">
+<span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary font-label-sm text-label-sm font-medium">Worker #3</span>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-2xs text-on-surface-variant">
+<button class="p-1 hover:text-primary transition-colors cursor-pointer" title="Inspect Current Chunk"><span class="material-symbols-outlined text-[18px]">terminal</span></button>
+<button class="p-1 hover:text-error transition-colors cursor-pointer" title="Abort Document"><span class="material-symbols-outlined text-[18px]">cancel</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Processing (Step 2) -->
+<tr class="bg-primary-fixed/20 hover:bg-primary-fixed/30 transition-colors">
+<td class="py-3 px-space-md">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-error-container/40 flex items-center justify-center text-error shrink-0">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Cross_Border_Vendor_Contracts_Bundle.pdf</span>
+<span class="font-label-sm text-label-sm text-primary font-medium">OCR Recognition (p. 34/84)</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono whitespace-nowrap">
+<div class="flex flex-col">
+<span class="text-on-surface font-semibold">Est. ~8.9 MB</span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">28.1 MB input</span>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface">84</td>
+<td class="py-3 px-space-sm">
+<div class="flex flex-col gap-1 w-44">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-primary font-semibold">Step 2/5: Multilingual OCR</span>
+<span class="text-primary font-mono font-bold">42%</span>
+</div>
+<div class="w-full h-1.5 rounded-full bg-surface-container overflow-hidden">
+<div class="bg-primary h-full w-[42%] rounded-full animate-pulse"></div>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono">
+<span class="px-2 py-0.5 rounded-md bg-primary-container text-on-primary font-label-sm text-label-sm font-medium">Worker #4</span>
+</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-2xs text-on-surface-variant">
+<button class="p-1 hover:text-primary transition-colors cursor-pointer" title="Inspect Current Chunk"><span class="material-symbols-outlined text-[18px]">terminal</span></button>
+<button class="p-1 hover:text-error transition-colors cursor-pointer" title="Abort Document"><span class="material-symbols-outlined text-[18px]">cancel</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Queued -->
+<tr class="hover:bg-surface-container-low/70 transition-colors opacity-85">
+<td class="py-3 px-space-md">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-tertiary-container/30 flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[18px]">table_chart</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Tax_Return_Schedules_FY2025.xlsx</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Queued in RAM ring #1</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono whitespace-nowrap">
+<span class="text-on-surface font-semibold">2.1 MB</span>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface">6</td>
+<td class="py-3 px-space-sm">
+<span class="px-2.5 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Standby in Queue
+                  </span>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface-variant font-label-sm text-label-sm">Pending Idle</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-2xs text-on-surface-variant">
+<button class="p-1 hover:text-error transition-colors cursor-pointer" title="Remove"><span class="material-symbols-outlined text-[18px]">close</span></button>
+</div>
+</td>
+</tr>
+<!-- Row 6: Queued -->
+<tr class="hover:bg-surface-container-low/70 transition-colors opacity-85">
+<td class="py-3 px-space-md">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary cursor-pointer" type="checkbox"/>
+</td>
+<td class="py-3 px-space-sm">
+<div class="flex items-center gap-space-sm min-w-0">
+<div class="w-8 h-8 rounded-lg bg-error-container/40 flex items-center justify-center text-error shrink-0">
+<span class="material-symbols-outlined text-[18px]">picture_as_pdf</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-title-sm text-title-sm text-on-surface truncate">Vendor_Receipts_Scan_Bundle_04.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Queued in RAM ring #2</span>
+</div>
+</div>
+</td>
+<td class="py-3 px-space-sm font-mono whitespace-nowrap">
+<span class="text-on-surface font-semibold">14.6 MB</span>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface">45</td>
+<td class="py-3 px-space-sm">
+<span class="px-2.5 py-1 rounded-full bg-surface-container font-label-sm text-label-sm text-on-surface-variant inline-flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-outline"></span> Standby in Queue
+                  </span>
+</td>
+<td class="py-3 px-space-sm font-mono text-on-surface-variant font-label-sm text-label-sm">Pending Idle</td>
+<td class="py-3 px-space-md text-right">
+<div class="flex items-center justify-end gap-space-2xs text-on-surface-variant">
+<button class="p-1 hover:text-error transition-colors cursor-pointer" title="Remove"><span class="material-symbols-outlined text-[18px]">close</span></button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Pagination & Selection Summary Footer -->
+<div class="px-space-md py-space-sm bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-space-md">
+<span>Showing 6 of 18 files</span>
+<span>•</span>
+<span class="text-on-surface font-medium">18 selected (146.4 MB total footprint)</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="px-2 py-1 rounded bg-surface-container text-on-surface cursor-pointer">Previous</button>
+<span class="px-2 font-mono">Page 1 of 3</span>
+<button class="px-2 py-1 rounded bg-surface-container hover:bg-surface-container-high text-on-surface cursor-pointer">Next</button>
+</div>
+</div>
+</div>
+<!-- VISUAL CONVERSION SPOTLIGHT & BENCHMARK PREVIEW -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-primary">analytics</span>
+<h3 class="font-title-sm text-title-sm text-on-surface">Compression &amp; PII Scrubbing Efficiency Vector</h3>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold bg-tertiary/10 px-2 py-0.5 rounded">67.4% Net Aggregate Reduction</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md items-center">
+<!-- Visual Size Comparison Metric Card -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-col gap-space-sm">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase">Byte Storage Compression</span>
+<div class="flex items-end justify-between">
+<div>
+<span class="font-headline-lg text-headline-lg text-on-surface font-mono">42.6 MB</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant block">Raw Ingestion Total</span>
+</div>
+<span class="material-symbols-outlined text-[24px] text-primary mb-2">arrow_forward</span>
+<div class="text-right">
+<span class="font-headline-lg text-headline-lg text-tertiary font-mono">13.8 MB</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant block">Estimated Processed Output</span>
+</div>
+</div>
+<!-- Comparative Bar Diagram -->
+<div class="w-full flex h-3 rounded-full overflow-hidden bg-surface-container mt-1">
+<div class="bg-tertiary h-full" style="width: 32.4%" title="Retained Document Weight: 32.4%"></div>
+<div class="bg-secondary-fixed-dim h-full opacity-60" style="width: 67.6%" title="Eliminated Redundancies: 67.6%"></div>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Retained Payload (32.4%)</span>
+<span>Purged Metadata &amp; Redundant Pixels (-67.6%)</span>
+</div>
+</div>
+<!-- Document Inspection Preview -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center gap-space-md">
+<div class="w-20 h-24 rounded-lg overflow-hidden shrink-0 shadow-sm relative">
+<img class="w-full h-full object-cover" data-alt="High quality scanned corporate document preview with redacted black censor bars covering personal identification numbers and verified audit checkmarks on clean stationery" src="https://lh3.googleusercontent.com/aida-public/AB6AXuArZazGdKNhTNXrMJCCEzXgkMZi8zR-MnLpF4jCU2VOoI6qKuzomU1U_nq3Sf22VuF5bj3rUwAA0m7fTI1S82BGzH42AKU9RmXu6hMEPOfELQoc98lY2KD89DGFI69gTzVSe1II-jX9CGDKN5OTfS58BXoMoNiI0_DflX9Q_1fylSwTcTh__Zlh1cB5NerWbLS1g0ZYhDIGnFSBmQTdCdI-l8R-PWk43r_SAbcZtjkuJ4MWPl0fSETq"/>
+<div class="absolute inset-0 bg-primary/10"></div>
+</div>
+<div class="flex flex-col gap-1 min-w-0">
+<span class="font-label-sm text-label-sm text-primary font-bold uppercase tracking-wider">Live Frame Sampler</span>
+<span class="font-title-sm text-title-sm text-on-surface truncate">Q3_Consolidated_Financials.pdf</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">
+                42 PII vectors masked (12 SSNs, 8 Bank IBANs, 22 Signature metadata blocks). 100% ISO PDF/A compliance validated.
+              </p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- RIGHT: HARDWARE METRICS, OPFS ENCLAVE & EXPORT DESTINATION (4 COLUMNS) -->
+<aside class="lg:col-span-4 flex flex-col gap-space-lg">
+<!-- Live Engine Hardware Monitor -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">developer_board</span>
+<h2 class="font-title-sm text-title-sm text-on-surface">Client Engine Telemetry</h2>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary/10 text-tertiary font-label-sm text-label-sm font-semibold">Zero Server Egress</span>
+</div>
+<!-- Telemetry Gauges List -->
+<div class="flex flex-col gap-space-md">
+<!-- Metric 1: Buffer Memory -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">OPFS WebAssembly Buffer</span>
+<span class="font-mono text-on-surface font-semibold">482 MB / 2.0 GB</span>
+</div>
+<div class="w-full h-2 rounded-full bg-surface-container overflow-hidden">
+<div class="bg-primary h-full w-[24.1%] rounded-full"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Allocated via Chrome Origin Private File System</span>
+</div>
+<!-- Metric 2: Throughput -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Processing Throughput</span>
+<span class="font-mono text-primary font-bold">1,420 pgs/min</span>
+</div>
+<!-- Sparkline visualization (inline SVG under 2KB) -->
+<div class="w-full h-8 flex items-end">
+<svg class="w-full h-8 text-primary overflow-visible" preserveaspectratio="none" viewbox="0 0 100 24">
+<path d="M0,18 L10,16 L20,19 L30,12 L40,14 L50,8 L60,11 L70,5 L80,7 L90,3 L100,4" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"></path>
+<path d="M0,18 L10,16 L20,19 L30,12 L40,14 L50,8 L60,11 L70,5 L80,7 L90,3 L100,4 L100,24 L0,24 Z" fill="currentColor" opacity="0.08"></path>
+</svg>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">SIMD 128-bit Vector Matrix Enabled</span>
+</div>
+<!-- Metric 3: Time Remaining -->
+<div class="grid grid-cols-2 gap-space-sm pt-space-xs">
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase">Time Remaining</span>
+<span class="font-headline-sm text-headline-sm text-on-surface font-mono font-bold mt-1">~18s</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">10 documents left</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-low flex flex-col">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase">Network Egress</span>
+<span class="font-headline-sm text-headline-sm text-tertiary font-mono font-bold mt-1">0 Bytes</span>
+<span class="font-label-sm text-label-sm text-tertiary font-medium">100% Local Enclave</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Output Configuration & Export Dispatcher -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">output</span>
+<h3 class="font-title-sm text-title-sm text-on-surface">Target Output Packaging</h3>
+</div>
+<span class="material-symbols-outlined text-[18px] text-outline cursor-pointer hover:text-on-surface">tune</span>
+</div>
+<div class="flex flex-col gap-space-sm">
+<!-- Selection 1 -->
+<label class="p-space-md rounded-xl bg-primary-fixed/20 flex items-start gap-space-sm cursor-pointer transition-all">
+<input checked="" class="mt-0.5 w-4 h-4 text-primary accent-primary" name="output_pack" type="radio"/>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Save to Local Enclave Vault</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Encrypted sandbox storage folder in browser OPFS filesystem.</span>
+</div>
+</label>
+<!-- Selection 2 -->
+<label class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container flex items-start gap-space-sm cursor-pointer transition-all">
+<input class="mt-0.5 w-4 h-4 text-primary accent-primary" name="output_pack" type="radio"/>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Download Consolidated ZIP</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">One-click uncompressed download bundle including SHA256 checksums.</span>
+</div>
+</label>
+<!-- Selection 3 -->
+<label class="p-space-md rounded-xl bg-surface-container-low hover:bg-surface-container flex items-start gap-space-sm cursor-pointer transition-all">
+<input class="mt-0.5 w-4 h-4 text-primary accent-primary" name="output_pack" type="radio"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface">Sync to Cloud Drive</span>
+<span class="text-tertiary font-label-sm text-label-sm font-semibold">(E2EE)</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Google Drive / Microsoft OneDrive connector stream.</span>
+</div>
+</label>
+</div>
+<!-- Archival Standard Check -->
+<div class="pt-space-xs flex flex-col gap-space-xs">
+<label class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+<span>Generate RFC 3161 Digital Timestamp Manifest</span>
+</label>
+<label class="flex items-center gap-space-sm font-body-sm text-body-sm text-on-surface cursor-pointer">
+<input checked="" class="w-4 h-4 rounded text-primary accent-primary" type="checkbox"/>
+<span>Enforce Strict PDF/A ISO Compliance Check</span>
+</label>
+</div>
+<button class="w-full mt-space-sm py-space-md px-space-md rounded-xl bg-primary text-on-primary font-label-md text-label-md font-semibold hover:bg-secondary-container transition-all flex items-center justify-center gap-space-sm cursor-pointer shadow-md">
+<span class="material-symbols-outlined text-[18px]">download_for_offline</span>
+<span>Commit &amp; Export Completed (8 Files)</span>
+</button>
+</div>
+<!-- Quick Session Log & Security Enclave Certificate -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-tertiary/10 text-tertiary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">lock_reset</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Zero-Knowledge Attestation</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant font-mono">SHA-256: e8c2a981bf0...41</span>
+</div>
+</div>
+<button class="px-space-sm py-1 rounded-lg bg-surface-container hover:bg-surface-container-high font-label-sm text-label-sm text-on-surface font-medium cursor-pointer">
+          Verify
+        </button>
+</div>
+</aside>
+</div>
+</div>
+<script>
+  // Simple micro-interaction for client pipeline visual simulation
+  document.addEventListener('DOMContentLoaded', () => {
+    const runBtn = document.querySelector('button:has(span:contains("Run Batch Pipeline"))');
+    // Simple state toggle simulation if present
+    const checkBoxes = document.querySelectorAll('input[type="checkbox"]');
+    checkBoxes.forEach(box => {
+      box.addEventListener('change', () => {
+        // Toggle responsive visual response if required
+      });
+    });
+  });
+</script></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

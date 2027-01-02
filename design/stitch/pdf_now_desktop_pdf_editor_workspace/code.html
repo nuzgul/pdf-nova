@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full font-body-md text-body-md text-on-surface">
+<!-- Sub-Header & Main Document Status Ribbon -->
+<div class="w-full bg-surface-container-lowest shadow-sm px-space-xl py-space-sm flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="flex items-center gap-space-xs min-w-0">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs">
+<span class="font-title-sm text-title-sm text-on-surface truncate max-w-[260px]">Q3_Financial_Review_Consolidated.pdf</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[16px] cursor-pointer hover:text-primary">edit</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="flex items-center gap-space-2xs text-[11px] font-label-sm text-error bg-error-container/40 px-2 py-0.5 rounded-full">
+<span class="w-1.5 h-1.5 rounded-full bg-error animate-pulse"></span>
+              Local WASM Sync • Unsaved Changes
+            </span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">Page 4 of 32</span>
+</div>
+</div>
+</div>
+<div class="h-6 w-px bg-surface-container-high hidden md:block"></div>
+<!-- Quick Canvas Navigation (Undo, Redo, Zoom, View Modes) -->
+<div class="flex items-center gap-space-2xs bg-surface-container-low p-1 rounded-xl">
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" title="Undo (Cmd+Z)">
+<span class="material-symbols-outlined text-[18px]">undo</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" title="Redo (Cmd+Shift+Z)">
+<span class="material-symbols-outlined text-[18px]">redo</span>
+</button>
+<div class="h-4 w-px bg-surface-container-high mx-1"></div>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" title="Zoom Out">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<button class="px-2 h-7 flex items-center justify-center rounded-lg text-on-surface font-label-sm text-label-sm hover:bg-surface-container transition-all">
+          100%
+        </button>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" title="Zoom In">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" title="Fit to Width">
+<span class="material-symbols-outlined text-[18px]">fit_screen</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" title="Dual Page Spread">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</button>
+<div class="h-4 w-px bg-surface-container-high mx-1"></div>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-primary bg-surface-container-high transition-all" title="Pointer Tool">
+<span class="material-symbols-outlined text-[18px]">arrow_selector_tool</span>
+</button>
+<button class="w-7 h-7 flex items-center justify-center rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all" title="Hand Canvas Drag Tool">
+<span class="material-symbols-outlined text-[18px]">pan_tool</span>
+</button>
+</div>
+</div>
+<!-- Right Primary Action CTAs -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center gap-space-xs px-3 py-1.5 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high transition-colors font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">history</span>
+<span class="hidden sm:inline">Audit Trail</span>
+</button>
+<button class="flex items-center gap-space-xs px-3 py-1.5 rounded-xl bg-surface-container-low text-primary hover:bg-primary-fixed transition-colors font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">download</span>
+<span class="hidden sm:inline">Flattened PDF</span>
+</button>
+<!-- Split Save Button -->
+<div class="inline-flex rounded-xl shadow-sm bg-primary-container overflow-hidden">
+<button class="flex items-center gap-space-xs px-4 py-2 bg-primary-container text-on-primary hover:bg-secondary-container transition-colors font-label-md text-label-md font-semibold">
+<span class="material-symbols-outlined text-[18px]">save</span>
+<span>Save Changes</span>
+</button>
+<button class="px-2 py-2 bg-secondary-container text-on-primary hover:bg-primary transition-colors flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">arrow_drop_down</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Segmented Tool Selection Ribbon -->
+<div class="w-full bg-surface-container-lowest/80 backdrop-blur-md px-space-xl py-2 flex items-center justify-between gap-space-md overflow-x-auto shadow-[0_1px_4px_rgba(0,0,0,0.03)]">
+<div class="flex items-center gap-space-2xs min-w-max">
+<!-- Active Tool Pill -->
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-fixed text-primary font-label-md text-label-md transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">near_me</span>
+<span>Select</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">edit_note</span>
+<span>Edit Text</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">title</span>
+<span>Add Text</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">ink_highlighter</span>
+<span>Annotate &amp; Note</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">category</span>
+<span>Shapes</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">add_photo_alternate</span>
+<span>Image</span>
+</button>
+<div class="h-5 w-px bg-surface-container-high mx-1"></div>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">format_paint</span>
+<span>Whiteout</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-error bg-error-container/30 hover:bg-error-container/60 transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">block</span>
+<span>Redact</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-tertiary bg-tertiary-fixed/30 hover:bg-tertiary-fixed/60 transition-all font-label-md text-label-md font-medium">
+<span class="material-symbols-outlined text-[18px]">draw</span>
+<span>Sign &amp; Certify</span>
+</button>
+<button class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all font-label-md text-label-md">
+<span class="material-symbols-outlined text-[18px]">check_box</span>
+<span>Form Fields</span>
+</button>
+</div>
+<!-- Fast Smart OCR & Search -->
+<div class="flex items-center gap-2 shrink-0">
+<span class="font-label-sm text-label-sm text-on-surface-variant hidden xl:inline">Snap Guides: On</span>
+<div class="w-7 h-4 bg-primary-container rounded-full p-0.5 flex items-center justify-end cursor-pointer">
+<div class="w-3 h-3 bg-surface-container-lowest rounded-full shadow"></div>
+</div>
+</div>
+</div>
+<!-- Three-Column Desktop Layout Canvas -->
+<div class="w-full flex-1 flex flex-row min-h-[calc(100vh-172px)] bg-surface-container-low/40 overflow-hidden relative">
+<!-- COLUMN 1: Left Page Manager & Thumbnails Panel -->
+<div class="w-72 bg-surface-container-lowest flex flex-col shrink-0 shadow-sm z-10 transition-all">
+<!-- Tab headers -->
+<div class="flex items-center justify-around bg-surface-container-low p-1.5 rounded-none text-center">
+<button class="flex-1 py-1.5 rounded-lg bg-surface-container-lowest shadow-sm font-label-md text-label-md text-primary font-semibold flex items-center justify-center gap-1">
+<span>Pages</span>
+<span class="text-[11px] bg-primary-fixed px-1.5 rounded-full">32</span>
+</button>
+<button class="flex-1 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md">Outlines</button>
+<button class="flex-1 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md flex items-center justify-center gap-1">
+<span>Notes</span>
+<span class="text-[11px] bg-surface-container-high px-1.5 rounded-full">8</span>
+</button>
+</div>
+<!-- Batch Actions Bar -->
+<div class="px-space-md py-space-xs flex items-center justify-between bg-surface-container-lowest text-on-surface-variant font-label-sm text-label-sm">
+<label class="flex items-center gap-1.5 cursor-pointer">
+<input class="rounded w-3.5 h-3.5 text-primary accent-primary" type="checkbox"/>
+<span>Select All</span>
+</label>
+<div class="flex items-center gap-space-xs">
+<button class="hover:text-primary transition-colors flex items-center" title="Rotate clockwise">
+<span class="material-symbols-outlined text-[16px]">rotate_right</span>
+</button>
+<button class="hover:text-primary transition-colors flex items-center" title="Extract pages">
+<span class="material-symbols-outlined text-[16px]">drive_file_move</span>
+</button>
+</div>
+</div>
+<!-- Page Thumbnail Cards Strip (Pages 1 to 5) -->
+<div class="flex-1 overflow-y-auto px-space-md py-space-xs flex flex-col gap-space-md">
+<!-- Page 1 -->
+<div class="group relative flex flex-col gap-1 p-2 rounded-xl bg-surface-container-low/70 hover:bg-surface-container transition-all cursor-pointer">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm px-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-outline-variant cursor-grab">drag_indicator</span>
+<span>Pg 1</span>
+</div>
+<div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+<button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">rotate_right</span></button>
+<button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+<!-- Thumbnail Sheet Representation -->
+<div class="w-full aspect-[1/1.4] bg-surface-container-lowest rounded-lg shadow-sm p-2 flex flex-col justify-between overflow-hidden">
+<div class="flex flex-col gap-1">
+<div class="w-12 h-1.5 bg-primary-container/40 rounded"></div>
+<div class="w-full h-1 bg-surface-container-high rounded"></div>
+<div class="w-3/4 h-1 bg-surface-container-high rounded"></div>
+</div>
+<div class="w-full h-8 bg-surface-container-low rounded flex items-center justify-center">
+<span class="font-section-header text-[8px] text-on-surface-variant uppercase">Executive Summary</span>
+</div>
+</div>
+</div>
+<!-- Page 2 -->
+<div class="group relative flex flex-col gap-1 p-2 rounded-xl bg-surface-container-low/70 hover:bg-surface-container transition-all cursor-pointer">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm px-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-outline-variant cursor-grab">drag_indicator</span>
+<span>Pg 2</span>
+</div>
+<div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+<button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">rotate_right</span></button>
+<button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+<div class="w-full aspect-[1/1.4] bg-surface-container-lowest rounded-lg shadow-sm p-2 flex flex-col gap-1 overflow-hidden">
+<div class="w-16 h-1 bg-on-surface-variant/30 rounded"></div>
+<div class="grid grid-cols-2 gap-1 my-auto">
+<div class="h-6 bg-surface-container-low rounded"></div>
+<div class="h-6 bg-surface-container-low rounded"></div>
+</div>
+<div class="w-full h-1 bg-surface-container-high rounded"></div>
+</div>
+</div>
+<!-- Page 3 -->
+<div class="group relative flex flex-col gap-1 p-2 rounded-xl bg-surface-container-low/70 hover:bg-surface-container transition-all cursor-pointer">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm px-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-outline-variant cursor-grab">drag_indicator</span>
+<span>Pg 3</span>
+</div>
+<div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+<button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">rotate_right</span></button>
+<button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+<div class="w-full aspect-[1/1.4] bg-surface-container-lowest rounded-lg shadow-sm p-2 flex flex-col justify-between overflow-hidden">
+<div class="w-full h-1.5 bg-surface-container-high rounded"></div>
+<div class="w-full h-12 bg-surface-container-low rounded flex items-center justify-center">
+<span class="material-symbols-outlined text-outline-variant text-[16px]">bar_chart</span>
+</div>
+<div class="w-2/3 h-1 bg-surface-container-high rounded"></div>
+</div>
+</div>
+<!-- Page 4 (CURRENT ACTIVE PAGE) -->
+<div class="group relative flex flex-col gap-1 p-2 rounded-xl bg-primary-fixed/40 transition-all cursor-pointer shadow-[0_0_0_2px_#4f46e5]">
+<div class="flex items-center justify-between text-primary font-label-sm text-label-sm px-1 font-semibold">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-primary cursor-grab">drag_indicator</span>
+<span>Pg 4 (Active)</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="hover:text-secondary"><span class="material-symbols-outlined text-[14px]">rotate_right</span></button>
+<button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+<div class="w-full aspect-[1/1.4] bg-surface-container-lowest rounded-lg shadow-md p-2 flex flex-col justify-between relative overflow-hidden">
+<div class="w-full flex flex-col gap-1">
+<div class="w-20 h-2 bg-primary-container/80 rounded"></div>
+<div class="w-full h-1 bg-surface-container-high rounded"></div>
+<div class="w-4/5 h-1 bg-primary-container/30 rounded"></div>
+</div>
+<div class="p-1 rounded bg-tertiary-fixed/30 self-end">
+<span class="material-symbols-outlined text-[10px] text-tertiary">verified</span>
+</div>
+<div class="absolute right-0 top-0 w-1.5 h-full bg-primary"></div>
+</div>
+</div>
+<!-- Page 5 -->
+<div class="group relative flex flex-col gap-1 p-2 rounded-xl bg-surface-container-low/70 hover:bg-surface-container transition-all cursor-pointer">
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm px-1">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px] text-outline-variant cursor-grab">drag_indicator</span>
+<span>Pg 5</span>
+</div>
+<div class="opacity-0 group-hover:opacity-100 flex items-center gap-1 transition-opacity">
+<button class="hover:text-primary"><span class="material-symbols-outlined text-[14px]">rotate_right</span></button>
+<button class="hover:text-error"><span class="material-symbols-outlined text-[14px]">delete</span></button>
+</div>
+</div>
+<div class="w-full aspect-[1/1.4] bg-surface-container-lowest rounded-lg shadow-sm p-2 flex flex-col gap-1 overflow-hidden">
+<div class="w-14 h-1 bg-surface-container-high rounded"></div>
+<div class="w-full h-1 bg-surface-container-high rounded"></div>
+<div class="w-full h-1 bg-surface-container-high rounded"></div>
+<div class="w-1/2 h-1 bg-surface-container-high rounded"></div>
+</div>
+</div>
+</div>
+<!-- Add / Insert Page Footer Button -->
+<div class="p-space-md bg-surface-container-lowest shadow-[0_-1px_4px_rgba(0,0,0,0.03)]">
+<button class="w-full py-2 px-3 rounded-xl bg-surface-container-low text-primary hover:bg-surface-container font-label-md text-label-md flex items-center justify-center gap-2 transition-all">
+<span class="material-symbols-outlined text-[18px]">add_box</span>
+<span>Insert New Page</span>
+</button>
+</div>
+</div>
+<!-- COLUMN 2: Center Main PDF Rendering Canvas Workspace -->
+<div class="flex-1 overflow-auto p-space-xl flex flex-col items-center justify-start relative bg-[#f1f3f9]">
+<!-- Canvas Alignment / Guide Indicators -->
+<div class="absolute top-2 left-6 flex items-center gap-space-sm text-on-surface-variant/70 font-label-sm text-[11px] select-none pointer-events-none">
+<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>X: 142px</span>
+<span class="flex items-center gap-1"><span class="w-1.5 h-1.5 rounded-full bg-primary"></span>Y: 280px</span>
+<span>• A4 (8.27 × 11.69 in)</span>
+</div>
+<!-- Actual Vector A4 Paper Sheet (Whiteboard representation) -->
+<div class="relative w-full max-w-[760px] min-h-[1040px] bg-surface-container-lowest rounded-xl shadow-2xl p-12 flex flex-col justify-between my-4 select-none">
+<!-- Document Page Content -->
+<div class="flex flex-col gap-6 relative">
+<!-- Document Header Segment -->
+<div class="flex justify-between items-start pb-6 border-b border-surface-container">
+<div>
+<span class="font-section-header text-section-header uppercase tracking-widest text-primary font-bold">Confidential Executive Document</span>
+<h1 class="font-headline-md text-headline-md text-on-surface mt-1">FINANCIAL APPRAISAL &amp; PERFORMANCE OVERVIEW</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">FY 2026 Consolidated Operating Segment - Q3 Closure</p>
+</div>
+<div class="text-right flex flex-col items-end">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Ref: FIN-2026-Q3-094</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Validated: October 24, 2026</span>
+</div>
+</div>
+<!-- Section 1 Content -->
+<div class="flex flex-col gap-3">
+<h2 class="font-title-sm text-title-sm text-on-surface font-semibold">1.0 Executive Performance Synthesis</h2>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed">
+              Consolidated net revenue expanded in accordance with forecast baseline scenarios. Operating efficiency demonstrated significant resilience against fluctuating cross-border exchange vectors, buoyed by the structural deployment of WASM-accelerated local automation workflows.
+            </p>
+</div>
+<!-- SELECTED INTERACTIVE ELEMENT (Surrounded by Bounding Box + Floating Inspector Ribbon) -->
+<div class="relative my-4">
+<!-- Floating Quick Formatting Toolbar (Snaps above the selected bounding box) -->
+<div class="absolute -top-14 left-0 bg-inverse-surface text-inverse-on-surface rounded-xl shadow-xl px-2.5 py-1.5 flex items-center gap-space-xs z-30 select-none">
+<div class="flex items-center gap-1 pr-2 border-r border-inverse-on-surface/20">
+<span class="font-label-sm text-label-sm text-inverse-on-surface/80">Inter</span>
+<span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+</div>
+<button class="w-6 h-6 flex items-center justify-center rounded bg-primary-container text-on-primary font-bold text-[12px]">B</button>
+<button class="w-6 h-6 flex items-center justify-center rounded hover:bg-inverse-on-surface/10 italic text-[12px]">I</button>
+<button class="w-6 h-6 flex items-center justify-center rounded hover:bg-inverse-on-surface/10 underline text-[12px]">U</button>
+<div class="h-4 w-px bg-inverse-on-surface/20 mx-0.5"></div>
+<div class="flex items-center gap-1 font-label-sm text-label-sm">
+<span>24pt</span>
+<span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+</div>
+<div class="h-4 w-px bg-inverse-on-surface/20 mx-0.5"></div>
+<div class="w-4 h-4 rounded-full bg-[#1e1b4b] cursor-pointer ring-1 ring-white/40"></div>
+<div class="flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[16px] text-primary-fixed">format_align_left</span>
+<span class="material-symbols-outlined text-[16px] text-inverse-on-surface/60">format_align_center</span>
+<span class="material-symbols-outlined text-[16px] text-inverse-on-surface/60">format_align_right</span>
+</div>
+<div class="h-4 w-px bg-inverse-on-surface/20 mx-0.5"></div>
+<button class="text-error hover:text-error-container"><span class="material-symbols-outlined text-[16px]">delete</span></button>
+</div>
+<!-- Active Bounding Box with 8 Resizing Anchors -->
+<div class="relative p-2.5 rounded-lg bg-primary-fixed/20 shadow-[0_0_0_1.5px_#4f46e5]">
+<!-- 8 Anchor Points -->
+<div class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<div class="absolute -top-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<div class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<div class="absolute top-1/2 -translate-y-1/2 -left-1.5 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<div class="absolute top-1/2 -translate-y-1/2 -right-1.5 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<div class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<div class="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<div class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-surface-container-lowest rounded-sm shadow-sm border border-primary"></div>
+<!-- Selected Text Payload -->
+<div class="font-headline-sm text-headline-sm text-[#1e1b4b] font-bold tracking-tight">
+                Quarterly Operating Margin Growth: +14.2% YoY
+              </div>
+</div>
+</div>
+<!-- High-End Visual Element: Analytical Breakdown Chart & Data Panel -->
+<div class="p-space-lg rounded-2xl bg-surface-container-low flex flex-col gap-4">
+<div class="flex items-center justify-between">
+<div>
+<span class="font-title-sm text-title-sm text-on-surface">Capital Efficiency Matrix</span>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Regional performance metrics normalized to index</p>
+</div>
+<span class="font-label-sm text-label-sm font-bold text-tertiary bg-tertiary-fixed/40 px-2 py-0.5 rounded">Target Exceeded</span>
+</div>
+<!-- Inline Scalable Spark Vector Chart -->
+<div class="w-full h-32 flex items-end gap-3 pt-4 px-2">
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-primary-fixed-dim rounded-t-lg transition-all" style="height: 48px;"></div>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Q1</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-primary-fixed-dim rounded-t-lg transition-all" style="height: 64px;"></div>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Q2</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-primary-container rounded-t-lg transition-all shadow-sm" style="height: 98px;"></div>
+<span class="font-label-sm text-[10px] text-primary font-bold">Q3 (Curr)</span>
+</div>
+<div class="flex-1 flex flex-col items-center gap-1">
+<div class="w-full bg-surface-container-high rounded-t-lg transition-all" style="height: 110px;"></div>
+<span class="font-label-sm text-[10px] text-on-surface-variant">Q4 (Proj)</span>
+</div>
+</div>
+</div>
+<!-- Section 2: Verification Stamp / eSignature Seal -->
+<div class="mt-4 pt-4 border-t border-surface-container flex items-center justify-between">
+<div class="flex flex-col gap-1 max-w-sm">
+<span class="font-title-sm text-title-sm text-on-surface">Authorization &amp; Endorsement</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Signatures affixed hereunder are cryptographically verified against standard RFC 3161 timestamps.</p>
+</div>
+<!-- Digital Signature Stamp Element -->
+<div class="p-3 rounded-xl bg-surface-container-lowest shadow-md flex items-center gap-3 relative overflow-hidden group cursor-pointer hover:bg-surface-bright transition-all">
+<div class="w-10 h-10 rounded-lg bg-tertiary-fixed flex items-center justify-center text-tertiary shrink-0">
+<span class="material-symbols-outlined text-[24px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-1">
+<span class="font-label-md text-label-md font-bold text-on-surface">Marcus Vance, CFO</span>
+<span class="material-symbols-outlined text-tertiary text-[16px]">check_circle</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Digitally Certified • AES-256 Validated</span>
+<span class="font-label-sm text-[10px] text-outline">ID: SHA-256: 4b9f…780a (2026-10-24 14:12 UTC)</span>
+</div>
+<div class="absolute left-0 top-0 bottom-0 w-1 bg-tertiary"></div>
+</div>
+</div>
+</div>
+<!-- Document Sheet Footer -->
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-8 border-t border-surface-container">
+<span>Global Institutional Financial Systems</span>
+<span class="font-medium text-on-surface">Page 4 / 32</span>
+<span>Confidentiality Class: Tier 1</span>
+</div>
+</div>
+</div>
+<!-- COLUMN 3: Right Inspector & Contextual Properties Sidebar -->
+<div class="w-80 bg-surface-container-lowest flex flex-col shrink-0 shadow-sm z-10 transition-all overflow-y-auto">
+<!-- Inspector Header with Mode Toggle -->
+<div class="p-space-md border-b border-surface-container flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Inspector</span>
+</div>
+<span class="font-label-sm text-label-sm px-2 py-0.5 bg-primary-fixed text-primary font-bold rounded-full">Text Object</span>
+</div>
+<!-- Element vs Page Segmented Toggle -->
+<div class="flex bg-surface-container-low p-1 rounded-xl">
+<button class="flex-1 py-1 rounded-lg bg-surface-container-lowest font-label-md text-label-md text-primary font-semibold shadow-sm">Element</button>
+<button class="flex-1 py-1 rounded-lg font-label-md text-label-md text-on-surface-variant hover:text-on-surface">Page (A4)</button>
+</div>
+</div>
+<!-- Transform Coordinates Group -->
+<div class="p-space-md border-b border-surface-container flex flex-col gap-space-xs">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Transform &amp; Geometry</span>
+<div class="grid grid-cols-2 gap-space-xs">
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant">X</span>
+<span class="font-mono font-medium">142 px</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Y</span>
+<span class="font-mono font-medium">280 px</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant">W</span>
+<span class="font-mono font-medium">460 px</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm text-label-sm">
+<span class="text-on-surface-variant">H</span>
+<span class="font-mono font-medium">58 px</span>
+</div>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low text-on-surface font-label-sm text-label-sm mt-1">
+<span class="text-on-surface-variant">Rotation</span>
+<span class="font-mono font-medium">0.0°</span>
+</div>
+</div>
+<!-- Typography Controls Group -->
+<div class="p-space-md border-b border-surface-container flex flex-col gap-space-xs">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Typography Specs</span>
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
+<span class="font-body-sm text-body-sm text-on-surface">Inter Display</span>
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">unfold_more</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs mt-1">
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Weight</span>
+<span class="font-semibold text-on-surface">Bold (700)</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Tracking</span>
+<span class="font-mono text-on-surface">-0.015em</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low mt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Word Wrap</span>
+<span class="font-label-sm text-label-sm font-medium text-on-surface">Break Word (Smart)</span>
+</div>
+</div>
+<!-- Color, Stroke & Opacity Group -->
+<div class="p-space-md border-b border-surface-container flex flex-col gap-space-xs">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Fill, Stroke &amp; Effects</span>
+<div class="flex items-center justify-between p-2 rounded-xl bg-surface-container-low">
+<div class="flex items-center gap-2">
+<div class="w-5 h-5 rounded-md bg-[#1e1b4b] shadow-sm"></div>
+<span class="font-mono font-label-sm text-label-sm text-on-surface">#1E1B4B</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">100% Fill</span>
+</div>
+<div class="grid grid-cols-2 gap-space-xs mt-1">
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Stroke</span>
+<span class="font-mono text-on-surface">0 px</span>
+</div>
+<div class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-surface-container-low font-label-sm text-label-sm">
+<span class="text-on-surface-variant">Radius</span>
+<span class="font-mono text-on-surface">8 px</span>
+</div>
+</div>
+</div>
+<!-- Layer Arrangement Actions -->
+<div class="p-space-md border-b border-surface-container flex flex-col gap-space-xs">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Layer Hierarchy</span>
+<div class="grid grid-cols-3 gap-1">
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm flex flex-col items-center gap-0.5" title="Bring to Forward">
+<span class="material-symbols-outlined text-[18px]">flip_to_front</span>
+<span class="text-[10px]">Forward</span>
+</button>
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm flex flex-col items-center gap-0.5" title="Send to Backward">
+<span class="material-symbols-outlined text-[18px]">flip_to_back</span>
+<span class="text-[10px]">Backward</span>
+</button>
+<button class="py-1.5 px-2 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface-variant font-label-sm text-label-sm flex flex-col items-center gap-0.5" title="Lock In Place">
+<span class="material-symbols-outlined text-[18px]">lock_open</span>
+<span class="text-[10px]">Lock</span>
+</button>
+</div>
+</div>
+<!-- Quick Context Operations -->
+<div class="p-space-md flex flex-col gap-2">
+<span class="font-section-header text-section-header text-on-surface-variant uppercase tracking-wider">Quick Actions</span>
+<button class="w-full py-1.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-between transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">content_copy</span>
+<span>Duplicate Element</span>
+</div>
+<span class="font-mono text-[10px] text-on-surface-variant">⌘D</span>
+</button>
+<button class="w-full py-1.5 px-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-on-surface font-label-md text-label-md flex items-center justify-between transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px] text-primary">document_scanner</span>
+<span>Extract Text (OCR)</span>
+</div>
+<span class="font-label-sm text-[10px] bg-tertiary-fixed/60 text-tertiary px-1.5 rounded">99.8% AI</span>
+</button>
+<button class="w-full py-1.5 px-3 rounded-xl bg-error-container/20 hover:bg-error-container/40 text-error font-label-md text-label-md flex items-center justify-between transition-colors">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">blur_on</span>
+<span>Convert to Redaction Box</span>
+</div>
+</button>
+</div>
+<!-- Engine Status & Privacy Badge in Sidebar Bottom -->
+<div class="mt-auto p-space-md bg-surface-container-low/60 m-space-md rounded-2xl flex flex-col gap-1.5">
+<div class="flex items-center gap-1.5 text-tertiary font-bold font-label-sm text-label-sm">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span>WASM Local Client Active</span>
+</div>
+<p class="font-body-sm text-[11px] text-on-surface-variant leading-tight">
+          0ms Latency rendering pipeline. File stays in private hardware sandbox with Zero Cloud Retention.
+        </p>
+</div>
+</div>
+</div>
+</div></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

@@ -1,0 +1,9 @@
+.next
+node_modules
+design
+src/components/icons/paths.ts
+package-lock.json
+public/vendor
+src/components/icons/icon-map.ts
+src/components/icons/ic
+marketing

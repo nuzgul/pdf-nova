@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full gap-space-md">
+<!-- Top Workspace Utility Bar -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col xl:flex-row items-start xl:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[22px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-sm flex-wrap">
+<h1 class="font-title-sm text-title-sm text-on-surface truncate">Master_SaaS_Agreement_2026_Enterprise.pdf</h1>
+<span class="px-space-xs py-0.5 rounded bg-tertiary-container text-on-tertiary-container font-label-sm text-label-sm">Active Enclave</span>
+</div>
+<div class="flex items-center gap-space-sm text-on-surface-variant font-body-sm text-body-sm flex-wrap">
+<span>Page 4 of 28</span>
+<span>•</span>
+<span>14.8 MB</span>
+<span>•</span>
+<span class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">lock</span>
+            AES-256 Vault Encrypted
+          </span>
+</div>
+</div>
+</div>
+<!-- Mode Selector Pills -->
+<div class="flex items-center gap-space-2xs bg-surface-container-low p-1 rounded-xl shrink-0 overflow-x-auto max-w-full">
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md shadow-sm">
+<span class="material-symbols-outlined text-[16px]">neurology</span>
+<span>AI Copilot &amp; Insights</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">compare_arrows</span>
+<span>Compare Versions</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">translate</span>
+<span>Translate</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">hub</span>
+<span>Citation Graph</span>
+</button>
+</div>
+<!-- Action Buttons -->
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">folder_special</span>
+<span>Ask Across 4 Vault Files</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-sm py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">share</span>
+<span>Share</span>
+</button>
+<button class="flex items-center gap-1.5 px-space-md py-2 rounded-lg bg-secondary text-on-secondary font-label-md text-label-md shadow-sm hover:bg-primary transition-colors">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Export AI Brief</span>
+</button>
+</div>
+</div>
+<!-- Three-Column Desktop Productivity Layout -->
+<div class="grid grid-cols-12 gap-space-md items-start w-full">
+<!-- Column 1: Page & Outline Navigator (2.5 cols) -->
+<div class="col-span-12 lg:col-span-3 xl:col-span-2 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<!-- Switch tabs -->
+<div class="flex items-center justify-between bg-surface-container-low p-1 rounded-lg">
+<button class="flex-1 py-1 text-center font-label-sm text-label-sm rounded-md bg-surface-container-lowest text-primary font-semibold shadow-xs">Pages (28)</button>
+<button class="flex-1 py-1 text-center font-label-sm text-label-sm rounded-md text-on-surface-variant hover:text-on-surface">Citations (12)</button>
+<button class="flex-1 py-1 text-center font-label-sm text-label-sm rounded-md text-on-surface-variant hover:text-on-surface">Entities (8)</button>
+</div>
+<!-- Thumbnails Stack -->
+<div class="flex flex-col gap-space-sm max-h-[340px] overflow-y-auto pr-1">
+<!-- Page 1 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition cursor-pointer flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-10 bg-surface-container-lowest rounded shadow-xs flex flex-col p-1 gap-0.5 justify-center">
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-3/4 bg-outline-variant"></div>
+<div class="h-0.5 w-5/6 bg-outline-variant"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Page 1 (Preamble)</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">OK</span>
+</div>
+<!-- Page 2 - Flagged -->
+<div class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition cursor-pointer flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-10 bg-surface-container-lowest rounded shadow-xs flex flex-col p-1 gap-0.5 justify-center relative">
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-4/6 bg-primary"></div>
+<span class="absolute -top-1 -right-1 w-2 h-2 rounded-full bg-secondary-container"></span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Page 2 (License)</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-label-sm text-label-sm">2 Flags</span>
+</div>
+<!-- Page 3 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition cursor-pointer flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-10 bg-surface-container-lowest rounded shadow-xs flex flex-col p-1 gap-0.5 justify-center">
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-3/4 bg-outline-variant"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Page 3 (Pricing)</span>
+</div>
+</div>
+<!-- Page 4 - Active View -->
+<div class="p-space-sm rounded-lg bg-surface-container-high transition cursor-pointer flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-10 bg-surface-container-lowest rounded shadow-xs flex flex-col p-1 gap-0.5 justify-center relative ring-2 ring-primary">
+<div class="h-0.5 w-full bg-secondary-container"></div>
+<div class="h-0.5 w-full bg-error"></div>
+<div class="h-0.5 w-1/2 bg-outline-variant"></div>
+<span class="absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-error flex items-center justify-center text-[8px] text-on-error">!</span>
+</div>
+<span class="font-title-sm text-title-sm text-primary">Page 4 (Indemnity)</span>
+</div>
+<span class="px-1.5 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold">Risk §4.2</span>
+</div>
+<!-- Page 5 -->
+<div class="p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container transition cursor-pointer flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<div class="w-8 h-10 bg-surface-container-lowest rounded shadow-xs flex flex-col p-1 gap-0.5 justify-center">
+<div class="h-0.5 w-full bg-outline-variant"></div>
+<div class="h-0.5 w-2/3 bg-outline-variant"></div>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface">Page 5 (SLA)</span>
+</div>
+</div>
+</div>
+<!-- Document Outline -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Document Outline</span>
+<div class="flex flex-col gap-1">
+<a class="px-space-xs py-1 rounded hover:bg-surface-container font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface flex items-center justify-between" href="#">
+<span>1. Definitions</span>
+</a>
+<a class="px-space-xs py-1 rounded hover:bg-surface-container font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface flex items-center justify-between" href="#">
+<span>2. License Scope</span>
+</a>
+<a class="px-space-xs py-1 rounded hover:bg-surface-container font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface flex items-center justify-between" href="#">
+<span>3. Payment &amp; Invoicing</span>
+</a>
+<a class="px-space-xs py-1 rounded bg-secondary-fixed text-on-secondary-fixed font-title-sm text-title-sm flex items-center justify-between" href="#">
+<span>4. Warranties &amp; Indemnity</span>
+<span class="material-symbols-outlined text-error text-[16px]">warning</span>
+</a>
+<a class="px-space-xs py-1 rounded hover:bg-surface-container font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface flex items-center justify-between" href="#">
+<span>5. Term &amp; Termination</span>
+</a>
+<a class="px-space-xs py-1 rounded hover:bg-surface-container font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface flex items-center justify-between" href="#">
+<span>6. Confidentiality</span>
+</a>
+</div>
+</div>
+<!-- Security / Processing Status Mini-Card -->
+<div class="bg-surface-container-low rounded-lg p-space-sm flex flex-col gap-1">
+<div class="flex items-center gap-1.5 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">verified_user</span>
+<span>Local WASM Embedding</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-tight">Zero vector egress. Documents processed exclusively in client sandbox.</p>
+</div>
+</div>
+</div>
+<!-- Column 2: Document Reader Viewport (center canvas, 5.5 cols) -->
+<div class="col-span-12 lg:col-span-9 xl:col-span-6 flex flex-col gap-space-sm items-center">
+<!-- Simulated High-Res Document Paper View -->
+<div class="w-full bg-surface-container-lowest rounded-xl shadow-md p-8 md:p-12 relative flex flex-col gap-space-md">
+<!-- Floating Contextual Mini-Pill Above Selection -->
+<div class="absolute top-28 left-8 right-8 z-30 flex items-center justify-between bg-inverse-surface text-inverse-on-surface px-space-md py-2 rounded-xl shadow-xl">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="material-symbols-outlined text-tertiary-fixed text-[18px]">smart_toy</span>
+<span class="font-label-md text-label-md text-inverse-on-surface font-semibold mr-2">Copilot Selection:</span>
+<button class="px-2 py-1 rounded bg-surface-container-highest/20 hover:bg-surface-container-highest/30 font-label-sm text-label-sm text-inverse-on-surface transition">Ask Copilot</button>
+<button class="px-2 py-1 rounded bg-surface-container-highest/20 hover:bg-surface-container-highest/30 font-label-sm text-label-sm text-inverse-on-surface transition">Explain Simply</button>
+<button class="px-2 py-1 rounded bg-error/30 hover:bg-error/40 font-label-sm text-label-sm text-error-container font-semibold transition">Check Risk Matrix</button>
+<button class="px-2 py-1 rounded bg-surface-container-highest/20 hover:bg-surface-container-highest/30 font-label-sm text-label-sm text-inverse-on-surface transition flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">content_copy</span>
+<span>Copy Citation</span>
+</button>
+</div>
+<button class="text-inverse-on-surface/70 hover:text-inverse-on-surface">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<!-- Document Header Area -->
+<div class="flex items-center justify-between pb-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant uppercase tracking-widest font-semibold">CONFIDENTIAL • MASTER CLOUD SERVICES AGREEMENT</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">EXECUTION COPY • 2026-v4</span>
+</div>
+<!-- Document Legal Text -->
+<div class="flex flex-col gap-space-md text-on-surface">
+<div class="flex items-baseline justify-between">
+<h2 class="font-title-md text-title-md text-on-surface font-bold">SECTION 4: WARRANTIES, INDEMNIFICATION &amp; LIABILITIES</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Page 4 of 28</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed text-justify">
+            4.1 <strong class="font-semibold">Mutual Warranties.</strong> Each party represents and warrants that it has the full legal power and authority to enter into this Agreement, that the execution and delivery of this Agreement have been duly authorized, and that this Agreement constitutes a valid and binding obligation.
+          </p>
+<!-- Highlighted Passage Section with Citation indicator -->
+<div class="relative p-space-md rounded-xl bg-surface-container-high transition shadow-xs flex flex-col gap-2">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm font-bold text-primary flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">priority_high</span>
+                ACTIVE AI AUDIT TARGET
+              </span>
+<!-- Citation Tag Bubble [1] -->
+<span class="flex items-center justify-center w-6 h-6 rounded-full bg-primary-container text-on-primary font-bold text-xs shadow-sm">
+                1
+              </span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed bg-surface-tint/10 p-2 rounded-lg text-justify font-medium">
+              4.2 <strong class="font-semibold text-primary">Indemnification by Vendor.</strong> Vendor shall defend, indemnify, and hold harmless Customer, its corporate affiliates, directors, officers, employees, and designated successors from and against any third-party claims, suits, liabilities, damages, or settlements arising out of intellectual property infringement claims with <span class="bg-error-container text-on-error-container px-1 py-0.5 rounded font-bold">zero aggregate liability cap</span> and without deduction for Customer's proportional contribution to code repository integrations.
+            </p>
+<div class="flex items-center justify-between text-xs text-on-surface-variant pt-1">
+<span class="font-label-sm text-label-sm text-error font-medium">Severity: High Deviation from Standard Mutual Terms</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Linked to Insight #AI-772</span>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed text-justify">
+            4.3 <strong class="font-semibold">Indemnification Procedures.</strong> The indemnified party must give prompt written notice to the indemnifying party of any claim. The indemnifying party shall have sole control over the defense and settlement, provided that no settlement requiring an admission of culpability may be executed without prior written consent.
+          </p>
+<p class="font-body-md text-body-md text-on-surface-variant leading-relaxed text-justify">
+            4.4 <strong class="font-semibold">Limitation of Consequential Damages.</strong> Except for breaches of Section 6 (Confidentiality) and liabilities governed under Section 4.2 above, neither party shall be liable to the other for indirect, special, incidental, punitive, or consequential damages arising out of this Agreement.
+          </p>
+</div>
+<div class="pt-space-lg flex items-center justify-between text-on-surface-variant text-xs">
+<span>Enterprise License #SaaS-2026-X99</span>
+<span>DocID: 7a93-b12e-4091-fe88</span>
+</div>
+</div>
+<!-- Zoom & Canvas Floating Controls -->
+<div class="bg-surface-container-lowest/90 backdrop-blur-md px-space-md py-space-xs rounded-xl shadow-md flex items-center gap-space-sm text-on-surface">
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">remove</span>
+</button>
+<span class="font-label-md text-label-md font-semibold px-2">110%</span>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface">
+<span class="material-symbols-outlined text-[18px]">add</span>
+</button>
+<div class="w-px h-4 bg-outline-variant mx-1"></div>
+<button class="px-2 py-1 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">Fit Page</button>
+<button class="px-2 py-1 rounded-md bg-surface-container font-label-sm text-label-sm text-primary font-semibold">Fit Width</button>
+<button class="px-2 py-1 rounded-md hover:bg-surface-container font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface">2-Page Spread</button>
+</div>
+</div>
+<!-- Column 3: AI Cognitive Intelligence Panel (4 cols) -->
+<div class="col-span-12 xl:col-span-4 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col gap-space-md">
+<!-- AI Header & Engine Status -->
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-space-sm">
+<div class="w-9 h-9 rounded-xl bg-primary-container text-on-primary flex items-center justify-center shadow-xs">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div class="flex flex-col">
+<h2 class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW AI Intelligence</h2>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+                Claude 3.7 + WASM Local Core
+              </span>
+</div>
+</div>
+<span class="px-2 py-1 rounded-md bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">24ms Latency</span>
+</div>
+<!-- Quick AI Prompt Chips Carousel -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-label-sm text-label-sm whitespace-nowrap transition">
+            ⚡ Summarize 1-Page
+          </button>
+<button class="px-2.5 py-1.5 rounded-lg bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm whitespace-nowrap transition font-semibold">
+            ⚠️ Identify Key Risks
+          </button>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm whitespace-nowrap transition">
+            📅 Extract Deadlines
+          </button>
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-sm text-label-sm whitespace-nowrap transition">
+            💵 Financials
+          </button>
+</div>
+<!-- Active Conversation & Insight Stream -->
+<div class="flex flex-col gap-space-md max-h-[460px] overflow-y-auto pr-1">
+<!-- User Query Bubble -->
+<div class="flex gap-space-sm items-start justify-end">
+<div class="bg-surface-container-high p-space-sm rounded-2xl rounded-tr-none text-on-surface max-w-[85%] shadow-xs">
+<p class="font-body-sm text-body-sm leading-snug">
+                Does this contract contain an uncapped liability clause or unusual indemnity terms?
+              </p>
+</div>
+<div class="w-7 h-7 rounded-full bg-primary flex items-center justify-center text-on-primary text-xs shrink-0 font-semibold">
+              YOU
+            </div>
+</div>
+<!-- AI Response Card with Structured Breakdown -->
+<div class="flex gap-space-sm items-start">
+<div class="w-7 h-7 rounded-full bg-primary-container text-on-primary flex items-center justify-center text-xs shrink-0">
+<span class="material-symbols-outlined text-[16px]">smart_toy</span>
+</div>
+<div class="flex flex-col gap-space-sm bg-surface-container-low p-space-md rounded-2xl rounded-tl-none flex-1">
+<!-- Warning Badge -->
+<div class="flex items-center gap-space-xs text-error font-title-sm text-title-sm">
+<span class="material-symbols-outlined text-[20px]">report</span>
+<span>High Risk Identified in Section 4.2</span>
+</div>
+<!-- Finding Details -->
+<p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+<strong>Uncapped Indemnity:</strong> Section 4.2 requires unlimited IP indemnification without standard aggregate liability caps.
+              </p>
+<!-- Interactive Citation Link -->
+<a class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-surface-container-lowest text-primary font-label-sm text-label-sm font-semibold shadow-xs hover:bg-surface-container transition w-fit" href="#">
+<span class="flex items-center justify-center w-4 h-4 rounded-full bg-primary-container text-on-primary text-[10px]">1</span>
+<span>Citation: Page 4, §4.2 (Jump to Text)</span>
+<span class="material-symbols-outlined text-[14px]">arrow_forward</span>
+</a>
+<!-- Benchmark Comparison Box -->
+<div class="bg-surface-container-lowest p-space-sm rounded-xl flex flex-col gap-1 shadow-xs">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-semibold">Industry Benchmark:</span>
+<p class="font-body-sm text-body-sm text-on-surface leading-tight">
+                  Mutual indemnity is standard, but typically capped at 12 months of paid fees (<span class="font-semibold text-primary">$240,000</span> for this tier).
+                </p>
+</div>
+<!-- Suggested Action Button -->
+<div class="pt-1">
+<button class="w-full py-2 px-space-sm rounded-lg bg-primary-container hover:bg-secondary-container text-on-primary font-label-sm text-label-sm font-semibold flex items-center justify-center gap-1.5 transition shadow-xs">
+<span class="material-symbols-outlined text-[16px]">edit_note</span>
+<span>Draft standard carve-out clause</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Extracted Tasks & Timeline Card -->
+<div class="bg-surface-container-low rounded-xl p-space-sm flex flex-col gap-space-xs">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">event_note</span>
+              Extracted Key Deadlines
+            </span>
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center justify-between p-1.5 bg-surface-container-lowest rounded-lg">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Renewal Non-Notice Window</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Required 60 days before Dec 31, 2026</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Page 18</span>
+</div>
+<div class="flex items-center justify-between p-1.5 bg-surface-container-lowest rounded-lg">
+<div class="flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface font-semibold">Audit Notice Window</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant text-[11px]">Annual audit requires 14 business days notice</span>
+</div>
+<span class="font-label-sm text-label-sm text-primary font-semibold">Page 22</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Floating Query Input Bar -->
+<div class="bg-surface-container-low p-2 rounded-xl flex flex-col gap-2 shadow-sm">
+<div class="flex items-center gap-2">
+<input class="w-full bg-transparent text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none px-2 py-1" placeholder="Ask anything, request translations, or cross-check vault files..." type="text"/>
+</div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex items-center gap-1">
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition" title="Attach Document from Vault">
+<span class="material-symbols-outlined text-[18px]">add_circle</span>
+</button>
+<button class="w-8 h-8 rounded-lg hover:bg-surface-container flex items-center justify-center text-on-surface-variant transition" title="Voice Input">
+<span class="material-symbols-outlined text-[18px]">mic</span>
+</button>
+<span class="font-label-sm text-label-sm text-on-surface-variant px-1">Multi-Doc mode on</span>
+</div>
+<button class="px-space-md py-1.5 rounded-lg bg-primary text-on-primary font-label-md text-label-md flex items-center gap-1 shadow-xs hover:bg-secondary transition">
+<span>Send</span>
+<span class="material-symbols-outlined text-[16px]">arrow_upward</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Workspace Telemetry Bar -->
+<div class="w-full bg-surface-container-lowest rounded-xl p-space-sm px-space-md shadow-xs flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant">
+<div class="flex items-center gap-space-sm flex-wrap">
+<span class="flex items-center gap-1 text-tertiary font-label-sm text-label-sm font-semibold">
+<span class="material-symbols-outlined text-[16px]">security</span>
+        Zero-Data Retention Guaranteed
+      </span>
+<span>•</span>
+<span class="font-body-sm text-body-sm">Embeddings computed in client memory via WebGPU &amp; WASM. No cloud data leakage.</span>
+</div>
+<div class="flex items-center gap-space-md text-on-surface-variant font-label-sm text-label-sm">
+<span>Vector Cache: 148 / 148 chunks synced</span>
+<span>GPU Shader VRAM: 142 MB</span>
+</div>
+</div>
+</div></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

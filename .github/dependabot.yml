@@ -1,0 +1,20 @@
+# Weekly dependency update pull requests against the live branch (main only holds the first commit).
+# Minor and patch updates come grouped in one PR; majors one by one. CI runs on each PR.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    target-branch: claude/inspiring-galileo-9g9wm8
+    schedule: { interval: weekly }
+    open-pull-requests-limit: 5
+    groups:
+      minor-and-patch:
+        update-types: [minor, patch]
+  - package-ecosystem: docker
+    directory: /
+    target-branch: claude/inspiring-galileo-9g9wm8
+    schedule: { interval: weekly }
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: claude/inspiring-galileo-9g9wm8
+    schedule: { interval: weekly }

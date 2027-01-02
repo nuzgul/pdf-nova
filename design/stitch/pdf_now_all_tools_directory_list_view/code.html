@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full">
+<div class="flex flex-col gap-space-lg w-full max-w-[1400px] mx-auto">
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md pt-2 pb-1">
+<div class="flex flex-col gap-space-2xs">
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span class="hover:text-primary transition-colors cursor-pointer">Workspace</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-semibold">Utilities Catalog</span>
+</div>
+<div class="flex flex-wrap items-baseline gap-x-space-md gap-y-1">
+<h1 class="font-headline-lg text-headline-lg text-on-surface tracking-tight">PDF Utilities &amp; Tools Directory</h1>
+<div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary animate-pulse"></span>
+<span>64 Operations • 100% Client-Side WASM Enclave</span>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-start md:self-auto">
+<div class="flex items-center p-1 rounded-xl bg-surface-container shadow-sm">
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface transition-all font-label-sm text-label-sm" id="viewGridBtn">
+<span class="material-symbols-outlined text-[18px]">grid_view</span>
+<span class="hidden sm:inline">Grid</span>
+</button>
+<button class="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-semibold shadow-sm transition-all font-label-sm text-label-sm" id="viewListBtn">
+<span class="material-symbols-outlined text-[18px]">view_list</span>
+<span class="hidden sm:inline">List View</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-space-md p-space-md bg-surface-container-lowest rounded-2xl shadow-sm">
+<div class="relative flex-1 max-w-2xl">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span>
+<input class="w-full h-11 pl-11 pr-20 rounded-xl bg-surface-container-low text-on-surface placeholder:text-on-surface-variant font-body-md text-body-md outline-none focus:bg-surface-container-lowest focus:ring-2 focus:ring-primary/20 transition-all" id="toolSearchInput" placeholder="Search 60+ tools, operations, or format conversions... (⌘K)" type="text"/>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1">
+<kbd class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shadow-2xs">⌘K</kbd>
+</div>
+</div>
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center p-1 rounded-xl bg-surface-container-low" id="tierFilterGroup">
+<button class="filter-tier-btn active px-3.5 py-1.5 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md transition-all shadow-sm" data-filter="all">All (64)</button>
+<button class="filter-tier-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all" data-filter="free">Free (38)</button>
+<button class="filter-tier-btn px-3.5 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface font-label-md text-label-md transition-all flex items-center gap-1" data-filter="pro">
+<span class="material-symbols-outlined text-[16px] text-secondary">workspace_premium</span>
+<span>Pro Features (26)</span>
+</button>
+</div>
+<div class="h-6 w-[1px] bg-surface-container-high hidden xl:block"></div>
+<div class="flex items-center gap-2">
+<span class="text-on-surface-variant font-label-sm text-label-sm hidden sm:inline">Sort:</span>
+<select class="h-9 px-3 rounded-lg bg-surface-container-low text-on-surface font-label-md text-label-md outline-none cursor-pointer" id="sortSelect">
+<option value="popularity">Most Popular</option>
+<option value="name">Alphabetical (A-Z)</option>
+<option value="tier">Access Tier (Free first)</option>
+<option value="speed">Processing Speed</option>
+</select>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+<div class="lg:col-span-3 flex flex-col gap-space-lg sticky top-20">
+<div class="bg-surface-container-lowest rounded-2xl p-space-md shadow-sm flex flex-col gap-1">
+<div class="px-space-sm py-space-xs font-section-header text-section-header text-on-surface-variant tracking-wider uppercase">
+            Catalog Categories
+          </div>
+<nav class="flex flex-col gap-0.5" id="categoryNav">
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl bg-surface-container-high text-primary font-title-sm text-title-sm transition-all text-left" data-category="all">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">dataset</span>
+<span>All Tools</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-primary/10 text-primary font-label-sm text-label-sm">64</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="organize">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">view_quilt</span>
+<span>Organize &amp; Pages</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">10</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="edit">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">draw</span>
+<span>Edit &amp; Markup</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">9</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="ai">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px] text-secondary">neurology</span>
+<span>AI &amp; Cognitive</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-secondary/10 text-secondary font-label-sm text-label-sm font-semibold">11</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="convert">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">sync_alt</span>
+<span>Convert &amp; Export</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">12</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="security">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Security &amp; Legal</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">7</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="sign">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">stylus</span>
+<span>Sign &amp; Forms</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">4</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="templates">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">dashboard_customize</span>
+<span>Templates &amp; Create</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">6</span>
+</button>
+<button class="category-btn w-full flex items-center justify-between px-space-sm py-2 rounded-xl text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface font-body-md text-body-md transition-all text-left" data-category="cloud">
+<span class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[18px]">cloud_sync</span>
+<span>Cloud &amp; Storage</span>
+</span>
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface-variant font-label-sm text-label-sm">5</span>
+</button>
+</nav>
+</div>
+<div class="relative overflow-hidden bg-gradient-to-br from-primary-container to-secondary-container rounded-2xl p-space-lg text-on-primary shadow-md">
+<div class="absolute -right-4 -bottom-4 w-28 h-28 rounded-full bg-surface/10 blur-xl pointer-events-none"></div>
+<div class="flex items-center justify-between mb-3">
+<span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-white/20 backdrop-blur-sm font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">bolt</span> Native WASM
+            </span>
+<span class="font-label-sm text-label-sm opacity-80">v4.2-SIMD</span>
+</div>
+<h3 class="font-headline-sm text-headline-sm text-white mb-1">Batch WASM Runner</h3>
+<p class="font-body-sm text-body-sm text-on-primary-container mb-4">Run chained operations on up to 500 documents with zero network transfers.</p>
+<div class="space-y-2 mb-4 bg-black/15 p-2.5 rounded-xl">
+<div class="flex justify-between font-label-sm text-label-sm text-white/90">
+<span>SIMD Acceleration</span>
+<span class="font-semibold text-tertiary-fixed">Active (16-thread)</span>
+</div>
+<div class="flex justify-between font-label-sm text-label-sm text-white/90">
+<span>RAM Budget</span>
+<span class="font-semibold">3.8 GB dynamic</span>
+</div>
+</div>
+<button class="w-full py-2.5 px-4 rounded-xl bg-surface-container-lowest text-primary font-label-md text-label-md hover:bg-surface-bright transition-all shadow-sm flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[18px]">play_circle</span>
+<span>Configure Batch Pipeline</span>
+</button>
+</div>
+</div>
+<div class="lg:col-span-9 flex flex-col gap-space-lg">
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+<div class="hidden md:grid grid-cols-12 gap-space-sm px-space-lg py-3.5 bg-surface-container-low text-on-surface-variant font-label-sm text-label-sm uppercase tracking-wider font-semibold">
+<div class="col-span-4 flex items-center gap-1 cursor-pointer hover:text-primary">
+<span>Tool &amp; Function</span>
+<span class="material-symbols-outlined text-[14px]">arrow_drop_down</span>
+</div>
+<div class="col-span-2">Category</div>
+<div class="col-span-3">Throughput &amp; Formats</div>
+<div class="col-span-1 text-center">Tier</div>
+<div class="col-span-2 text-right pr-2">Action</div>
+</div>
+<div class="divide-y divide-surface-container-low" id="toolsTableContainer">
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="organize" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">call_merge</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Merge PDF</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Combine multiple PDFs, bookmarks preservation, zero-loss compilation</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">view_quilt</span>
+<span>Organize</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">bolt</span>
+<span class="font-medium">145 MB/s WASM stream</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] text-on-surface-variant">
+<span class="px-1.5 py-0.2 rounded bg-surface-container">PDF</span>
+<span class="px-1.5 py-0.2 rounded bg-surface-container">AcroForms</span>
+<span>• Unlimited files</span>
+</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="organize" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">call_split</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Split PDF</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Extract specific page ranges, bookmark bursts, or single sheets</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">view_quilt</span>
+<span>Organize</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">bolt</span>
+<span class="font-medium">1,200 pgs / sec</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] text-on-surface-variant">
+<span class="px-1.5 py-0.2 rounded bg-surface-container">PDF</span>
+<span>Custom intervals or ZIP</span>
+</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="organize" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">drag_indicator</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Organize Pages</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Visual thumbnail grid to reorder, delete, rotate, and duplicate</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">view_quilt</span>
+<span>Organize</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span>
+<span class="font-medium">Live Canvas Render</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Interactive 60fps drag &amp; drop</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="organize" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">compress</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Compress PDF</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Lossless / balanced compression down to 90% via vector reflow</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">view_quilt</span>
+<span>Organize</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-primary">analytics</span>
+<span class="font-medium">Up to -88% size</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">JBIG2, Deflate, Font Pruning</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="organize" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">find_in_page</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Duplex Scan Merging</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Interweave alternating odd and reverse-even scan stacks</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">view_quilt</span>
+<span>Organize</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">autorenew</span>
+<span class="font-medium">Auto-Deskew &amp; Collate</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Scanner ADF batch helper</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="edit" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">text_fields</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Edit PDF Text</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Direct on-canvas font and paragraph reflow, embedded fonts</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">draw</span>
+<span>Edit</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">font_download</span>
+<span class="font-medium">TrueType / CFF Subsets</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Inline typography editing</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="edit" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">ink_highlighter</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Annotate &amp; Highlight</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Freehand pen, neon highlighters, geometric shapes &amp; callouts</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">draw</span>
+<span>Edit</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">draw</span>
+<span class="font-medium">Pressure-sensitive stylus</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Standard PDF Annots (ISO 32000)</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="edit" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">assignment</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Fill &amp; Build Forms</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">AcroForms &amp; XFA fields interactive autocomplete and validation</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">draw</span>
+<span>Edit</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check</span>
+<span class="font-medium">JavaScript engine ready</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">FDF/XFDF Import &amp; Export</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="edit" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">ink_eraser</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Whiteout &amp; Redact</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Visual whiteout and cryptographically verified byte-level sanitize</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">draw</span>
+<span>Edit</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">shield</span>
+<span class="font-medium">Metadata Scrubbing</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">DoD 5220.22-M sanitization</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="ai" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">neurology</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Ask PDF Copilot</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Interactive vector-rag grounded document conversation with source citations</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary/10 text-secondary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">psychology</span>
+<span>AI Copilot</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-secondary">memory</span>
+<span class="font-medium">Local Embeddings WASM</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">128k context window • Zero data leak</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="ai" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">hub</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Cross-PDF Synthesis</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Multi-doc querying across 20+ files in local browser memory</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary/10 text-secondary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">psychology</span>
+<span>AI Copilot</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">hub</span>
+<span class="font-medium">Up to 25 documents</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Vector Knowledge Graph fusion</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="ai" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">summarize</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Executive Brief &amp; Summarizer</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Instant bullet extraction, financial metrics, action items &amp; dates</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary/10 text-secondary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">psychology</span>
+<span>AI Copilot</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">speed</span>
+<span class="font-medium">1.8s response time</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Exports to Markdown / Email / PDF</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="ai" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">translate</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Neural Translator</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Multi-lingual layout-preserving document translation (48+ languages)</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary/10 text-secondary font-label-sm text-label-sm font-medium">
+<span class="material-symbols-outlined text-[14px]">psychology</span>
+<span>AI Copilot</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">layers</span>
+<span class="font-medium">1:1 Typography retention</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Dual-pane translation comparison</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="convert" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">article</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">PDF to Word (DOCX)</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">High fidelity typography, table, and multi-column flow extraction</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">sync_alt</span>
+<span>Convert</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">check_circle</span>
+<span class="font-medium">Native Word Styling</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">DOCX, RTF, LibreOffice XML</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="convert" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">description</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Word to PDF</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Clean client-side rendering with embedded vector font compilation</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">sync_alt</span>
+<span>Convert</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">bolt</span>
+<span class="font-medium">DOCX, DOC, ODT, RTF</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">PDF/A archive standard compatible</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="convert" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">table_chart</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">PDF to Excel (XLSX)</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">AI-guided tabular grid parsing to structured multi-tab spreadsheets</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">sync_alt</span>
+<span>Convert</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">grid_on</span>
+<span class="font-medium">Auto-Formula Detection</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">XLSX, CSV, Google Sheets TSV</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="convert" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">image</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">PDF to JPG / PNG</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">High-res rasterization 300/600 DPI, transparent alpha channel</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">sync_alt</span>
+<span>Convert</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">photo_camera</span>
+<span class="font-medium">300 / 600 DPI WebP/PNG</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Individual images or ZIP archive</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="security" data-tier="pro">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">draw_abstract</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">eSign Suite &amp; Digital Notary</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-secondary/10 text-secondary">Pro</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">eIDAS &amp; ESIGN compliant cryptographic audit trail with SHA-256 seal</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">verified_user</span>
+<span>Security</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">verified</span>
+<span class="font-medium">eIDAS / PKCS#7 LTV</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">X.509 cryptographic timestamp</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Pro</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-primary-container hover:bg-secondary-container text-on-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-sm">
+<span>Run</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<div class="tool-row grid grid-cols-1 md:grid-cols-12 gap-3 md:gap-space-sm p-space-md md:px-space-lg md:py-4 items-center hover:bg-surface-container-low/60 transition-colors" data-category="security" data-tier="free">
+<div class="col-span-1 md:col-span-4 flex items-start gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[22px]">lock</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate">Protect &amp; Encrypt</span>
+<span class="md:hidden inline-flex px-1.5 py-0.5 rounded text-[10px] font-semibold bg-surface-container text-on-surface-variant">Free</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-1">Hardware-backed AES-256 GCM vault protection with permission matrix</p>
+</div>
+</div>
+<div class="col-span-1 md:col-span-2 flex items-center">
+<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface-variant font-label-sm text-label-sm">
+<span class="material-symbols-outlined text-[14px]">verified_user</span>
+<span>Security</span>
+</span>
+</div>
+<div class="col-span-1 md:col-span-3 flex flex-col gap-0.5 font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex items-center gap-1.5 text-on-surface">
+<span class="material-symbols-outlined text-[14px] text-tertiary">key</span>
+<span class="font-medium">AES-256 GCM Encryption</span>
+</div>
+<div class="text-[11px] text-on-surface-variant">Owner &amp; User dual passwords</div>
+</div>
+<div class="hidden md:flex col-span-1 justify-center">
+<span class="px-2 py-0.5 rounded-full bg-surface-container text-on-surface font-label-sm text-label-sm font-medium">Free</span>
+</div>
+<div class="col-span-1 md:col-span-2 flex justify-end">
+<button class="w-full md:w-auto px-4 py-2 rounded-xl bg-surface-container-high hover:bg-primary hover:text-on-primary text-primary font-label-md text-label-md transition-all flex items-center justify-center gap-1.5 shadow-2xs">
+<span>Launch</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<div class="p-space-md bg-surface-container-low/50 flex flex-col sm:flex-row items-center justify-between gap-space-sm text-on-surface-variant font-label-sm text-label-sm">
+<div class="flex items-center gap-2">
+<span>Showing <strong class="text-on-surface" id="visibleCount">15</strong> of <strong>64</strong> active utilities</span>
+</div>
+<div class="flex items-center gap-1">
+<button class="px-3 py-1 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all disabled:opacity-40">Previous</button>
+<button class="px-3 py-1 rounded-lg bg-primary-container text-on-primary font-semibold">1</button>
+<button class="px-3 py-1 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all">2</button>
+<button class="px-3 py-1 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all">3</button>
+<button class="px-3 py-1 rounded-lg bg-surface-container text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all">Next</button>
+</div>
+</div>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl p-space-lg shadow-sm flex flex-col md:flex-row items-start md:items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-2xl bg-tertiary/10 text-tertiary flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[28px]">verified</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-2">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Zero-Knowledge Sandbox Guarantee</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">HIPAA / GDPR Ready</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Every byte parsed, OCR-processed, or AI-synthesized remains strictly inside your browser's isolated WebAssembly threads.</p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm self-end md:self-auto shrink-0">
+<button class="px-4 py-2 rounded-xl bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-all flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">terminal</span>
+<span>WASM CLI</span>
+</button>
+<button class="px-4 py-2 rounded-xl bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all flex items-center gap-1.5 shadow-sm">
+<span class="material-symbols-outlined text-[16px]">download</span>
+<span>Install Offline PWA</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<script>
+    (function() {
+      const searchInput = document.getElementById('toolSearchInput');
+      const rows = document.querySelectorAll('.tool-row');
+      const visibleCount = document.getElementById('visibleCount');
+      const tierButtons = document.querySelectorAll('.filter-tier-btn');
+      const catButtons = document.querySelectorAll('.category-btn');
+
+      let currentTier = 'all';
+      let currentCategory = 'all';
+      let searchQuery = '';
+
+      function filterTools() {
+        let count = 0;
+        rows.forEach(row => {
+          const cat = row.getAttribute('data-category');
+          const tier = row.getAttribute('data-tier');
+          const text = row.innerText.toLowerCase();
+
+          const matchesTier = (currentTier === 'all') || (tier === currentTier);
+          const matchesCategory = (currentCategory === 'all') || (cat === currentCategory);
+          const matchesSearch = !searchQuery || text.includes(searchQuery);
+
+          if (matchesTier && matchesCategory && matchesSearch) {
+            row.classList.remove('hidden');
+            row.classList.add('grid');
+            count++;
+          } else {
+            row.classList.remove('grid');
+            row.classList.add('hidden');
+          }
+        });
+
+        if (visibleCount) {
+          visibleCount.innerText = count;
+        }
+      }
+
+      tierButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          tierButtons.forEach(b => {
+            b.classList.remove('bg-primary-container', 'text-on-primary', 'shadow-sm');
+            b.classList.add('text-on-surface-variant');
+          });
+          btn.classList.add('bg-primary-container', 'text-on-primary', 'shadow-sm');
+          btn.classList.remove('text-on-surface-variant');
+          currentTier = btn.getAttribute('data-filter');
+          filterTools();
+        });
+      });
+
+      catButtons.forEach(btn => {
+        btn.addEventListener('click', () => {
+          catButtons.forEach(b => {
+            b.classList.remove('bg-surface-container-high', 'text-primary', 'font-title-sm');
+            b.classList.add('text-on-surface-variant', 'font-body-md');
+          });
+          btn.classList.add('bg-surface-container-high', 'text-primary', 'font-title-sm');
+          btn.classList.remove('text-on-surface-variant', 'font-body-md');
+          currentCategory = btn.getAttribute('data-category');
+          filterTools();
+        });
+      });
+
+      if (searchInput) {
+        searchInput.addEventListener('input', (e) => {
+          searchQuery = e.target.value.toLowerCase().trim();
+          filterTools();
+        });
+
+        document.addEventListener('keydown', (e) => {
+          if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+            e.preventDefault();
+            searchInput.focus();
+          }
+        });
+      }
+
+      const gridBtn = document.getElementById('viewGridBtn');
+      const listBtn = document.getElementById('viewListBtn');
+
+      if (gridBtn && listBtn) {
+        gridBtn.addEventListener('click', () => {
+          gridBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+          gridBtn.classList.remove('text-on-surface-variant');
+          listBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+          listBtn.classList.add('text-on-surface-variant');
+        });
+
+        listBtn.addEventListener('click', () => {
+          listBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+          listBtn.classList.remove('text-on-surface-variant');
+          gridBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'font-semibold', 'shadow-sm');
+          gridBtn.classList.add('text-on-surface-variant');
+        });
+      }
+    })();
+  </script>
+</div></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

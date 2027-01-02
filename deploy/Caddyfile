@@ -1,0 +1,9 @@
+# Caddy obtains and renews the HTTPS certificate for SITE_DOMAIN automatically
+# (point the domain's DNS A/AAAA records at this server first).
+{$SITE_DOMAIN} {
+	encode zstd gzip
+	request_body {
+		max_size 110MB
+	}
+	reverse_proxy app:3000
+}

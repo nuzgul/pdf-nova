@@ -1,0 +1,33 @@
+# Quality gate for PDF NOVA web: the same checks CLAUDE.md asks for before a commit, plus a production build
+# and a dependency audit. End-to-end tests stay a local step (they need Gotenberg, keys and ~15 minutes).
+name: CI
+
+# Manual only (owner, 2026-11-30): the private repo's Actions runs were refused for billing and mailed a failure on
+# every push. Run it from the Actions tab; scripts/deploy.sh runs the dependency audit, CLAUDE.md the other checks.
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      # High/critical advisories fail the run, except the few listed (with reasons) in scripts/audit-check.mjs.
+      - run: npm audit --omit=dev --json | node scripts/audit-check.mjs
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm test -- --maxWorkers=2
+      - run: npm run build

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#005137", "surface-dim": "#d2d9f4", "on-primary-fixed": "#0f0069", "surface-container-high": "#e2e7ff", "error": "#ba1a1a", "on-tertiary": "#ffffff", "secondary-fixed-dim": "#c3c0ff", "primary-fixed-dim": "#c3c0ff", "surface-container": "#eaedff", "primary-container": "#4f46e5", "tertiary-container": "#006e4c", "surface-bright": "#faf8ff", "background": "#faf8ff", "on-tertiary-fixed": "#002114", "inverse-primary": "#c3c0ff", "tertiary-fixed": "#85f8c4", "primary-fixed": "#e2dfff", "on-error-container": "#93000a", "secondary-fixed": "#e3dfff", "tertiary": "#005338", "tertiary-fixed-dim": "#68dba9", "on-surface-variant": "#464555", "inverse-surface": "#283044", "on-primary": "#ffffff", "surface-variant": "#dae2fd", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#372abf", "on-secondary-container": "#fffbff", "outline-variant": "#c7c4d8", "outline": "#777587", "surface": "#faf8ff", "on-surface": "#131b2e", "inverse-on-surface": "#eef0ff", "on-secondary": "#ffffff", "secondary": "#4e45d5", "on-tertiary-container": "#7df1bd", "surface-container-highest": "#dae2fd", "error-container": "#ffdad6", "on-secondary-fixed": "#100069", "surface-tint": "#4d44e3", "on-primary-container": "#dad7ff", "on-background": "#131b2e", "on-error": "#ffffff", "on-primary-fixed-variant": "#3323cc", "surface-container-low": "#f2f3ff", "primary": "#3525cd", "secondary-container": "#6860ef" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-desktop": "1.5rem", "margin": "1rem", "space-xs": "0.375rem", "space-lg": "1rem", "space-2xs": "0.25rem", "space-sm": "0.5rem", "gutter-tablet": "1.5rem", "margin-desktop": "2rem", "gutter": "1rem", "margin-tablet": "1.5rem", "space-xl": "1.5rem", "space-2xl": "2rem", "space-md": "0.75rem" }, "fontFamily": { "headline-xl": ["Inter"], "body-sm": ["Inter"], "title-sm": ["Inter"], "section-header": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "headline-md": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Inter"], "headline-xl-mobile": ["Inter"], "body-md": ["Inter"], "title-md": ["Inter"], "headline-sm": ["Inter"] }, "fontSize": { "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center gap-space-sm"><img alt="Brand logo. - Primary color: #4f46e5 - Font: inter - Mode: light - Roundness: rounded-md" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="flex flex-col"><div class="flex items-center gap-space-2xs"><span class="font-title-sm text-title-sm tracking-tight text-on-surface font-bold">PDF NOW</span><span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded">PRO</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-medium tracking-wider uppercase">STUDIO</span></div></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Workspace</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary shadow-sm font-semibold"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="home-dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center justify-between px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="pdf-studio" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">auto_awesome</span><span class="font-label-md text-label-md">PDF Studio</span></div><span class="w-1.5 h-1.5 rounded-full bg-primary"></span></a><a aria-current="page" class="flex items-center justify-between px-space-md py-space-sm rounded-lg transition-colors bg-primary-container text-on-primary shadow-sm font-semibold" data-path="ai-copilot" href="#"><div class="flex items-center gap-space-sm"><span class="material-symbols-outlined text-[20px]">smart_toy</span><span class="font-label-md text-label-md">AI Copilot</span></div><span class="bg-secondary-fixed text-on-secondary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded font-semibold">Pro</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="create-pdf" href="#"><span class="material-symbols-outlined text-[20px]">add_circle</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="all-tools" href="#"><span class="material-symbols-outlined text-[20px]">widgets</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="files-and-cloud" href="#"><span class="material-symbols-outlined text-[20px]">cloud</span><span class="font-label-md text-label-md">Files & Cloud</span></a></nav></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Account</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary font-semibold"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="subscription" href="#"><span class="material-symbols-outlined text-[20px]">credit_card</span><span class="font-label-md text-label-md">Subscription</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></nav></div></div><div class="px-space-md"><div class="bg-surface-container-lowest p-space-md rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface font-semibold">Cloud Storage</span><span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[14px]">lock</span>Encrypted</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-primary h-full w-[8.4%] rounded-full"></div></div><div class="flex items-center justify-between pt-space-2xs"><span class="font-body-sm text-body-sm text-on-surface-variant">4.2 / 50 GB</span><a class="font-label-sm text-label-sm text-primary hover:text-on-primary-fixed-variant font-semibold transition-colors" data-path="subscription" href="#">Upgrade</a></div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant">search</span><input class="w-full bg-surface-container-low pl-10 pr-12 py-space-xs rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Search documents, tools, actions..." type="text"/><div class="absolute right-space-md flex items-center gap-0.5 bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm"><span>⌘</span><span>K</span></div></div><div class="hidden xl:flex items-center gap-space-xs whitespace-nowrap bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed-dim opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Sync: Google Drive • E2EE Active</span></div></div><div class="flex items-center gap-space-md"><button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-md text-label-md font-semibold px-space-md py-space-xs rounded-xl flex items-center gap-space-2xs transition-colors"><span class="material-symbols-outlined text-[18px]">add</span><span>New / Upload</span></button><button class="relative p-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface"><div class="bg-surface-container-low px-space-lg py-space-xs flex flex-wrap items-center justify-between gap-space-sm shadow-[0_1px_4px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant"><span class="material-symbols-outlined text-[16px]">folder</span><span>Workspaces</span><span class="material-symbols-outlined text-[14px]">chevron_right</span><span class="text-on-surface font-semibold">Production Enclave</span></div><div class="flex items-center gap-space-md font-label-sm text-label-sm text-on-surface-variant"><span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-tertiary">speed</span><span>WASM Native Client 4.2x Engine</span></span><span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-primary">security</span><span>Zero-Knowledge Secure Enclave Active</span></span><span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-[14px] text-on-surface-variant">bolt</span><span>Latency: 4ms</span></span></div></div><div class="w-full p-space-lg"><div class="flex flex-col w-full gap-space-lg">
+<!-- Top Context Header & Control Deck -->
+<div class="flex flex-col gap-space-md bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<!-- Breadcrumbs & Document Stack Identification -->
+<div class="flex flex-col gap-space-2xs min-w-0">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant flex-wrap">
+<span>Workspace</span>
+<span class="material-symbols-outlined text-[13px] text-outline">chevron_right</span>
+<span>Cognitive & AI</span>
+<span class="material-symbols-outlined text-[13px] text-outline">chevron_right</span>
+<span class="text-on-surface font-title-sm text-title-sm text-primary font-semibold">AI Study & Summary Copilot</span>
+</div>
+<div class="flex items-center gap-space-sm flex-wrap mt-0.5">
+<div class="flex items-center gap-space-2xs bg-surface-container-low px-space-sm py-1 rounded-lg">
+<span class="material-symbols-outlined text-[17px] text-primary">picture_as_pdf</span>
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate max-w-sm">Biomedical_Engineering_Treatise_v4.pdf</span>
+<span class="bg-surface-container-high text-on-surface-variant text-label-sm font-label-sm px-1.5 py-0.5 rounded">148 Pages</span>
+</div>
+<button class="flex items-center gap-1 text-primary hover:text-on-primary-fixed-variant bg-surface-container-low hover:bg-surface-container px-space-sm py-1 rounded-lg font-label-md text-label-md transition-colors">
+<span class="material-symbols-outlined text-[16px]">add_circle</span>
+<span>Add Reference PDF</span>
+</button>
+</div>
+</div>
+<!-- Security Pill & Action Tooling -->
+<div class="flex flex-wrap items-center gap-space-sm">
+<div class="flex items-center gap-2 bg-tertiary-container/10 px-space-md py-1.5 rounded-full">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span>
+</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold tracking-wide">Local Vector RAG Engine • Zero Data Egress</span>
+</div>
+<!-- Mode Toggle & Exports -->
+<div class="flex items-center gap-space-2xs bg-surface-container-low p-1 rounded-xl">
+<button class="bg-surface-container-lowest shadow-sm text-primary font-label-sm text-label-sm px-space-sm py-1 rounded-lg font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">memory</span>
+<span>Local WASM LLM</span>
+</button>
+<button class="text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm px-space-sm py-1 rounded-lg font-medium transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">cloud_sync</span>
+<span>Enclave Mode</span>
+</button>
+</div>
+<div class="flex items-center gap-space-xs">
+<button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary px-space-md py-2 rounded-xl font-label-md text-label-md font-semibold flex items-center gap-1.5 shadow-sm transition-colors">
+<span class="material-symbols-outlined text-[18px]">download_done</span>
+<span>Export Study Guide</span>
+</button>
+<button class="bg-surface-container-high hover:bg-surface-container-highest text-on-surface px-space-sm py-2 rounded-xl font-label-md text-label-md font-medium flex items-center gap-1 transition-colors" title="Export Notion & Markdown Notes">
+<span class="material-symbols-outlined text-[18px]">description</span>
+<span>Notion / .MD</span>
+</button>
+<button class="bg-surface-container-high hover:bg-surface-container-highest text-on-surface p-2 rounded-xl flex items-center justify-center transition-colors" title="Share Cognitive Space">
+<span class="material-symbols-outlined text-[18px]">ios_share</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Mode Switcher Ribbon -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 pt-space-xs">
+<button class="bg-primary-container text-on-primary shadow-sm font-label-md text-label-md font-semibold px-space-md py-2 rounded-xl flex items-center gap-2 whitespace-nowrap transition-colors">
+<span class="material-symbols-outlined text-[18px]">summarize</span>
+<span>Executive Summary & Key Points</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium px-space-md py-2 rounded-xl flex items-center gap-2 whitespace-nowrap transition-colors">
+<span class="material-symbols-outlined text-[18px]">chat_bubble_outline</span>
+<span>Chat & Semantic Page Q&A</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium px-space-md py-2 rounded-xl flex items-center gap-2 whitespace-nowrap transition-colors">
+<span class="material-symbols-outlined text-[18px]">style</span>
+<span>Flashcards & Active Recall</span>
+<span class="bg-secondary-fixed text-on-secondary-fixed text-label-sm font-label-sm px-1.5 py-0.2 rounded-full font-semibold">32 Cards</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium px-space-md py-2 rounded-xl flex items-center gap-2 whitespace-nowrap transition-colors">
+<span class="material-symbols-outlined text-[18px]">quiz</span>
+<span>Knowledge Exam & Quiz Generator</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-md text-label-md font-medium px-space-md py-2 rounded-xl flex items-center gap-2 whitespace-nowrap transition-colors">
+<span class="material-symbols-outlined text-[18px]">hub</span>
+<span>Concept Knowledge Graph</span>
+</button>
+</div>
+</div>
+<!-- Primary 3-Column Cognitive Grid Layout -->
+<div class="grid grid-cols-12 gap-space-lg items-start">
+<!-- LEFT PANEL: Chapter Index, Chunks & Citation Map (Span 3) -->
+<div class="col-span-12 xl:col-span-3 flex flex-col gap-space-md">
+<!-- Search within Document Embeddings -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-sm">
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-sm text-[18px] text-on-surface-variant">travel_explore</span>
+<input class="w-full bg-surface-container-low pl-9 pr-8 py-2 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-none transition-all" placeholder="Search vector chunks & formulas..." type="text" value="electrospun nanofiber scaffold tensile"/>
+<span class="material-symbols-outlined absolute right-space-sm text-[16px] text-primary cursor-pointer">tune</span>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant px-1">
+<span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-tertiary"></span>100% Vector Indexed</span>
+<span>1,420 Sub-Chunks</span>
+</div>
+</div>
+<!-- Chapter Outline & Key Takeaway Density Tree -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between px-1">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Document Blueprint</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold cursor-pointer">Collapse All</span>
+</div>
+<div class="flex flex-col gap-space-xs mt-1">
+<!-- Chapter 1 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Ch 1: Biocompatible Polymers</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded text-label-sm font-label-sm">4 Insights</span>
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded text-label-sm font-label-sm">2 Equations</span>
+<span class="text-on-surface-variant text-label-sm font-label-sm ml-auto">pp. 1-28</span>
+</div>
+</div>
+<!-- Chapter 2: Active Focused State -->
+<div class="p-space-sm rounded-xl bg-primary-fixed text-on-primary-fixed flex flex-col gap-1.5 shadow-sm">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">bookmark</span>
+<span class="font-title-sm text-title-sm font-bold text-on-primary-fixed">Ch 2: Electrospinning Techniques</span>
+</div>
+<span class="material-symbols-outlined text-[16px] text-primary">expand_less</span>
+</div>
+<div class="flex items-center gap-2">
+<span class="bg-primary-container text-on-primary px-1.5 py-0.5 rounded text-label-sm font-label-sm font-medium">6 Insights Active</span>
+<span class="bg-surface-container-lowest/80 text-primary px-1.5 py-0.5 rounded text-label-sm font-label-sm font-bold">p. 48 Selected</span>
+</div>
+<!-- Sub-sections preview -->
+<div class="flex flex-col gap-1 mt-1 pl-2 border-l-2 border-primary/40">
+<div class="text-label-sm font-label-sm text-on-surface-variant py-0.5 cursor-pointer hover:text-primary">2.1 Viscosity & Taylor Cones</div>
+<div class="text-label-sm font-label-sm text-on-surface-variant py-0.5 cursor-pointer hover:text-primary">2.2 Solvent Dielectric Constants</div>
+<div class="text-label-sm font-label-sm text-primary font-semibold py-0.5 bg-surface-container-lowest/70 px-1.5 rounded flex items-center justify-between">
+<span>2.4 Tensile Elasticity Scaffolds</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+</div>
+</div>
+</div>
+<!-- Chapter 3 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Ch 3: Cellular Adhesion Metrics</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded text-label-sm font-label-sm">3 Insights</span>
+<span class="text-on-surface-variant text-label-sm font-label-sm ml-auto">pp. 74-112</span>
+</div>
+</div>
+<!-- Chapter 4 -->
+<div class="p-space-sm rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer flex flex-col gap-1">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold">Ch 4: Regulatory Trials & In-Vivo</span>
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">expand_more</span>
+</div>
+<div class="flex items-center gap-2 mt-1">
+<span class="bg-surface-container-high text-on-surface-variant px-1.5 py-0.5 rounded text-label-sm font-label-sm">5 Insights</span>
+<span class="text-on-surface-variant text-label-sm font-label-sm ml-auto">pp. 113-148</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Verified Citations Bank -->
+<div class="bg-surface-container-lowest p-space-md rounded-2xl shadow-sm flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Ground-Truth Citations</span>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded font-bold">100% Verifiable</span>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<!-- Citation 1 -->
+<div class="p-space-xs bg-surface-container-low hover:bg-surface-container rounded-xl cursor-pointer transition-colors flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-primary font-bold">Ref #3 • Page 48, Para 3</span>
+<span class="text-tertiary font-semibold">99.7% Cosine Match</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">"PCL-PEG coaxial blend displays optimal Young's modulus ($E = 142 \pm 6$ MPa) under physiological hydration..."</p>
+</div>
+<!-- Citation 2 -->
+<div class="p-space-xs bg-surface-container-low hover:bg-surface-container rounded-xl cursor-pointer transition-colors flex flex-col gap-1">
+<div class="flex items-center justify-between font-label-sm text-label-sm">
+<span class="text-on-surface font-bold">Ref #4 • Page 52, Fig 2B</span>
+<span class="text-tertiary font-semibold">98.1% Cosine Match</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant line-clamp-2">"SEM electron micro-graphs confirm open porosity rating exceeding $84.2\%$ without post-thermal sintering."</p>
+</div>
+</div>
+</div>
+</div>
+<!-- CENTER PANEL: Synchronized PDF High-Density Document Engine (Span 5) -->
+<div class="col-span-12 xl:col-span-5 flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm flex flex-col overflow-hidden">
+<!-- PDF Viewer Top Control Toolbar -->
+<div class="bg-surface-container-low px-space-md py-space-sm flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">navigate_before</span>
+</button>
+<span class="font-label-md text-label-md font-semibold text-on-surface">Page 48 <span class="text-on-surface-variant font-normal">/ 148</span></span>
+<button class="p-1 rounded-lg text-on-surface-variant hover:bg-surface-container transition-colors">
+<span class="material-symbols-outlined text-[18px]">navigate_next</span>
+</button>
+</div>
+<!-- Viewer Utilities -->
+<div class="flex items-center gap-space-2xs text-on-surface-variant">
+<button class="p-1 hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors" title="Zoom Out">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<span class="font-label-sm text-label-sm px-1 font-semibold text-on-surface">125%</span>
+<button class="p-1 hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors" title="Zoom In">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<span class="w-px h-4 bg-outline-variant mx-1"></span>
+<button class="p-1 hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors" title="Highlight Selection">
+<span class="material-symbols-outlined text-[18px] text-primary">ink_highlighter</span>
+</button>
+<button class="p-1 hover:text-on-surface rounded-lg hover:bg-surface-container transition-colors" title="AI Extract to Flashcard">
+<span class="material-symbols-outlined text-[18px]">auto_stories</span>
+</button>
+</div>
+</div>
+<!-- Academic Document Page Container -->
+<div class="p-space-lg flex flex-col gap-space-md bg-surface-bright select-text">
+<!-- Page Header Meta -->
+<div class="flex items-center justify-between pb-2 border-b border-surface-container-high text-on-surface-variant font-section-header text-section-header">
+<span>JOURNAL OF BIOMEDICAL NANOTECHNOLOGY • VOL. 18 • ISSUE 4</span>
+<span>SEC. 2.4 - MECHANICAL ATTRIBUTES</span>
+</div>
+<h2 class="font-headline-sm text-headline-sm text-on-surface font-bold tracking-tight">
+            2.4. Tensile Elasticity and Degradation Rates of Nanofibrous Scaffolds
+          </h2>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed text-justify">
+            The mechanical equilibrium of continuous polymeric mesh is intrinsically tied to polymer chain relaxation and the fiber diameter distribution established during nozzle extrusion. As observed in empirical shear trials conducted under $37.0\,^\circ\text{C}$ submerged physiological buffer, standard polycaprolactone exhibits substantial plastic deformation prior to ultimate failure.
+          </p>
+<!-- Interactive Highlight Context (AI Ground-Truth Extraction) -->
+<div class="relative bg-primary-fixed/50 p-space-md rounded-xl transition-all shadow-sm">
+<!-- Floating Citation Tag -->
+<div class="absolute -top-3 right-space-md bg-primary text-on-primary px-space-sm py-0.5 rounded-full font-label-sm text-label-sm font-semibold shadow-sm flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">auto_awesome</span>
+<span>AI Citation #3 • 99.7% Grounding Match</span>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed text-justify font-medium">
+              "When coaxial electrospinning blends PCL with PEG at a 70:30 volumetric ratio, the Young's modulus reaches an unprecedented <strong>$E = 142 \pm 6\text{ MPa}$</strong>, mirroring trabecular micro-architecture. However, the hydrolytic degradation cycle accelerates by a factor of 3.8x, demanding encapsulated crosslinking stabilizers to prevent early structural subsidence before full osteoblast integration."
+            </p>
+<div class="flex items-center gap-space-sm mt-space-sm pt-space-xs border-t border-primary/20">
+<span class="font-label-sm text-label-sm text-primary font-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+                Extracted for Synthesis & Flashcard 14
+              </span>
+<button class="text-label-sm font-label-sm text-on-surface-variant hover:text-on-surface ml-auto underline cursor-pointer">
+                Re-embed Chunk
+              </button>
+</div>
+</div>
+<p class="font-body-md text-body-md text-on-surface leading-relaxed text-justify">
+            Subsequent evaluations recorded in Table 2.3 reveal that shear stress divergence diminishes when humidity fluctuates between $45\%$ and $65\%$ RH. Porosity was quantified through micro-computed tomography ($\mu\text{CT}$) exhibiting interconnected pore dimensions between $120\,\mu\text{m}$ and $210\,\mu\text{m}$.
+          </p>
+<!-- Embedded Academic Technical Chart Visual -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl flex flex-col gap-space-xs shadow-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold text-on-surface">Figure 2.4: Tensile Stress vs Strain Profile ($37^\circ\text{C}$ Saline)</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant">p. 49 Preview</span>
+</div>
+<!-- Inline SVG Stress/Strain Chart -->
+<div class="w-full h-36 bg-surface-container-low rounded-lg p-space-sm flex items-center justify-center">
+<svg class="w-full h-full text-primary" fill="none" viewbox="0 0 460 120" xmlns="http://www.w3.org/2000/svg">
+<!-- Axes -->
+<line stroke="#777587" stroke-dasharray="2 2" stroke-width="1.5" x1="40" x2="440" y1="100" y2="100"></line>
+<line stroke="#777587" stroke-width="1.5" x1="40" x2="40" y1="10" y2="100"></line>
+<!-- Axis Labels -->
+<text fill="#464555" font-size="9" font-weight="600" text-anchor="end" x="440" y="115">Strain ε (%)</text>
+<text fill="#464555" font-size="9" font-weight="600" text-anchor="end" x="35" y="16">Stress σ (MPa)</text>
+<!-- Baseline PCL curve -->
+<path d="M 40 100 Q 120 70, 240 55 T 420 50" stroke="#777587" stroke-linecap="round" stroke-width="2"></path>
+<text fill="#777587" font-size="9" x="370" y="44">PCL Control</text>
+<!-- Coaxial PCL-PEG Blend curve -->
+<path d="M 40 100 Q 100 20, 180 25 T 320 30" stroke="currentColor" stroke-linecap="round" stroke-width="3"></path>
+<!-- Highlighted Peak Yield Point -->
+<circle cx="180" cy="25" fill="#3525cd" r="4"></circle>
+<text fill="#3525cd" font-size="9" font-weight="bold" x="185" y="20">Yield Peak (142 MPa)</text>
+<!-- Degradation onset line -->
+<line stroke="#ba1a1a" stroke-dasharray="3 3" stroke-width="1" x1="180" x2="180" y1="25" y2="100"></line>
+<text fill="#ba1a1a" font-size="8" font-weight="600" x="185" y="85">Onset of Hydration Shift</text>
+</svg>
+</div>
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-surface-variant">
+<span>Specimen: n=12 scaffolds</span>
+<span class="text-tertiary font-medium">Confidence interval: 95%</span>
+</div>
+</div>
+</div>
+<!-- Document Bottom Footer Navigation Inside Center Panel -->
+<div class="bg-surface-container-low px-space-md py-space-xs flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant">
+<span>Viewing Citation Linked Paragraph</span>
+<div class="flex items-center gap-space-sm">
+<span class="cursor-pointer hover:text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">fit_screen</span> Fit Width
+            </span>
+<span class="cursor-pointer hover:text-on-surface flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">menu_book</span> Double-Page
+            </span>
+</div>
+</div>
+</div>
+</div>
+<!-- RIGHT PANEL: AI Synthesis Engine & Study Copilot Workbench (Span 4) -->
+<div class="col-span-12 xl:col-span-4 flex flex-col gap-space-md">
+<!-- Executive Briefing & Core Synthesis Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<div class="w-8 h-8 rounded-xl bg-primary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[20px]">psychology</span>
+</div>
+<div>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Executive Synthesis</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant">Chapter 2 • High-Priority Insights</p>
+</div>
+</div>
+<span class="bg-tertiary-fixed text-on-tertiary-fixed px-2 py-0.5 rounded-full font-label-sm text-label-sm font-bold">
+            99.9% Grounded
+          </span>
+</div>
+<!-- Key Synthesized Takeaways with Deep Links -->
+<div class="flex flex-col gap-space-sm">
+<div class="p-space-sm bg-surface-container-low rounded-xl flex flex-col gap-1">
+<div class="flex items-start justify-between gap-2">
+<span class="font-label-md text-label-md text-on-surface font-bold">1. Mechanical Optimization Threshold</span>
+<a class="bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm px-1.5 py-0.5 rounded font-bold hover:bg-primary hover:text-on-primary transition-colors" href="#">[P.48]</a>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Coaxial spinning at 70:30 PCL:PEG yields $142 \pm 6\text{ MPa}$ Young's modulus, accurately recreating trabecular tissue density.
+            </p>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-xl flex flex-col gap-1">
+<div class="flex items-start justify-between gap-2">
+<span class="font-label-md text-label-md text-on-surface font-bold">2. Critical Biodegradation Bottleneck</span>
+<a class="bg-primary-fixed text-on-primary-fixed text-label-sm font-label-sm px-1.5 py-0.5 rounded font-bold hover:bg-primary hover:text-on-primary transition-colors" href="#">[P.48-50]</a>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Hydrolytic erosion speeds up by 3.8x, demanding chemical crosslinkers to avert early matrix collapse before osteoblast maturity.
+            </p>
+</div>
+</div>
+<!-- Formula Callout Card -->
+<div class="bg-surface-container-high/50 p-space-md rounded-xl flex flex-col gap-1 border-l-4 border-primary">
+<div class="flex items-center justify-between text-label-sm font-label-sm font-semibold text-primary">
+<span>KEY EQUATION: Degenerative Viscosity Matrix</span>
+<span class="material-symbols-outlined text-[16px]">functions</span>
+</div>
+<div class="bg-surface-container-lowest p-space-xs rounded-lg text-center font-mono text-label-md font-semibold text-on-surface">
+            \eta(t) = \eta_0 \cdot \exp\left(-\frac{k_{deg} \cdot t}{\phi_{PEG}}\right) + \sigma_{tensile}
+          </div>
+<span class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">Used to predict matrix failure during week 4 in vivo incubation.</span>
+</div>
+</div>
+<!-- Interactive Flashcard Mini-Preview & Mastery Tracker -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[20px] text-secondary">style</span>
+<span class="font-title-md text-title-md text-on-surface font-bold">Active Recall Flashcard</span>
+</div>
+<span class="text-label-sm font-label-sm text-on-surface-variant font-medium">Card 14 of 32</span>
+</div>
+<!-- Mastery Level Bar -->
+<div class="flex flex-col gap-1">
+<div class="flex items-center justify-between text-label-sm font-label-sm">
+<span class="text-on-surface font-medium">Study Mastery Score</span>
+<span class="text-primary font-bold">68% Retention Target</span>
+</div>
+<div class="w-full bg-surface-container h-2 rounded-full overflow-hidden">
+<div class="bg-secondary h-full rounded-full w-[68%] transition-all"></div>
+</div>
+</div>
+<!-- Flip Flashcard Component -->
+<div class="p-space-md bg-secondary-fixed/30 rounded-2xl cursor-pointer hover:bg-secondary-fixed/40 transition-all flex flex-col gap-space-sm relative select-none" id="flashcard-preview">
+<div class="flex items-center justify-between text-label-sm font-label-sm text-on-secondary-fixed-variant font-bold">
+<span class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">psychology_alt</span>
+              QUESTION (CONCEPT RECALL)
+            </span>
+<span class="material-symbols-outlined text-[16px]">touch_app</span>
+</div>
+<p class="font-title-sm text-title-sm text-on-surface font-semibold py-1">
+            "What is the primary physiological consequence when coaxial PCL is combined with PEG in bone scaffolds?"
+          </p>
+<div class="hidden pt-space-xs border-t border-secondary-fixed-dim flex flex-col gap-1" id="flashcard-answer">
+<span class="text-label-sm font-label-sm font-bold text-tertiary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">check_circle</span> ANSWER & EVIDENCE
+            </span>
+<p class="font-body-sm text-body-sm text-on-surface leading-relaxed">
+              Modulus increases to 142 MPa, but hydrolytic degradation accelerates 3.8x, necessitating crosslinking agents to maintain stability until cellular colonization completes.
+            </p>
+<div class="mt-1 flex items-center gap-2">
+<span class="bg-surface-container-lowest text-primary text-label-sm font-label-sm px-2 py-0.5 rounded font-bold">Cited Page 48</span>
+<span class="text-label-sm font-label-sm text-on-surface-variant font-medium">Spaced Repetition: In 2 Days</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-1">
+<span class="font-label-sm text-label-sm text-on-surface-variant italic" id="flashcard-tip">Click card to reveal answer</span>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-primary transition-colors" title="Mark Easy">
+<span class="material-symbols-outlined text-[16px]">sentiment_satisfied</span>
+</button>
+<button class="p-1 rounded-lg bg-surface-container-lowest text-on-surface-variant hover:text-error transition-colors" title="Mark Hard">
+<span class="material-symbols-outlined text-[16px]">sentiment_dissatisfied</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Smart Copilot Conversational Assistant & Citations Engine -->
+<div class="bg-surface-container-lowest p-space-lg rounded-2xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[20px] text-primary">forum</span>
+<h3 class="font-title-md text-title-md text-on-surface font-bold">Document Dialogue</h3>
+</div>
+<span class="text-label-sm font-label-sm text-tertiary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">lock</span> Local WASM Model
+          </span>
+</div>
+<!-- Dialogue Snippet with Hyperlinked Page Citations -->
+<div class="flex flex-col gap-space-sm max-h-56 overflow-y-auto pr-1">
+<!-- User Prompt -->
+<div class="flex gap-2 justify-end">
+<div class="bg-primary text-on-primary font-body-sm text-body-sm px-space-md py-2 rounded-2xl rounded-tr-none max-w-[85%]">
+              What are the reported pore sizes and how does it correlate with cellular migration?
+            </div>
+</div>
+<!-- Assistant Response with Citations -->
+<div class="flex gap-2">
+<div class="w-6 h-6 rounded-full bg-primary-fixed flex items-center justify-center text-primary shrink-0 text-[12px] font-bold">AI</div>
+<div class="bg-surface-container-low text-on-surface font-body-sm text-body-sm p-space-sm rounded-2xl rounded-tl-none flex flex-col gap-1.5 max-w-[90%]">
+<p>
+                Micro-CT confirms pore diameters of <strong>120–210 μm</strong> <a class="inline-flex items-center px-1 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-bold" href="#">[P.49]</a>, which meets the critical 100 μm threshold for vascularization. However, cell penetration slows if fiber density exceeds 85% <a class="inline-flex items-center px-1 rounded bg-primary-fixed text-on-primary-fixed text-label-sm font-bold" href="#">[P.52]</a>.
+              </p>
+<div class="flex items-center gap-2 pt-1 border-t border-surface-container-high">
+<span class="text-label-sm font-label-sm text-on-surface-variant flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px] text-tertiary">check</span> 2 Chunks Retrieved
+                </span>
+<button class="text-label-sm font-label-sm text-primary font-semibold hover:underline ml-auto">Convert to Flashcard</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Quick Question Chips -->
+<div class="flex flex-wrap gap-1.5">
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">bolt</span>
+<span>Summarize methodology (3 bullets)</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">table_chart</span>
+<span>Extract quantitative tables</span>
+</button>
+<button class="bg-surface-container-low hover:bg-surface-container-high text-on-surface-variant hover:text-on-surface font-label-sm text-label-sm px-2.5 py-1 rounded-lg transition-colors flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">compare</span>
+<span>Check ISO 10993 compliance</span>
+</button>
+</div>
+<!-- Input Bar with Send Action -->
+<div class="relative flex items-center">
+<input class="w-full bg-surface-container-low pl-3 pr-10 py-2.5 rounded-xl font-body-sm text-body-sm text-on-surface placeholder:text-on-surface-variant focus:bg-surface-container-lowest focus:outline-none transition-all" placeholder="Ask questions referencing all 148 pages..." type="text"/>
+<button class="absolute right-1.5 bg-primary hover:bg-on-primary-fixed-variant text-on-primary w-8 h-8 rounded-lg flex items-center justify-center transition-colors">
+<span class="material-symbols-outlined text-[18px]">send</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Workspace Telemetry & Engine Performance Bar -->
+<div class="bg-surface-container-lowest px-space-lg py-space-sm rounded-2xl shadow-sm flex flex-wrap items-center justify-between gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex flex-wrap items-center gap-space-lg">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-tertiary">dataset</span>
+<span>Vector Index: <strong class="text-on-surface">1,420 Chunks Mapped</strong> (BGE-Small-EN-v1.5)</span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">memory</span>
+<span>Model: <strong class="text-on-surface">Sandboxed Llama-3 8B Q4_K_M WASM</strong></span>
+</div>
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface">speed</span>
+<span>Inference Latency: <strong class="text-on-surface">48 tokens/sec</strong> (WebGPU Accelerated)</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="flex items-center gap-1 text-tertiary font-semibold">
+<span class="material-symbols-outlined text-[15px]">verified_user</span>
+        Strict Local Isolation: No Data Transmitted to External Servers
+      </span>
+<span class="w-px h-3.5 bg-outline-variant"></span>
+<span class="text-on-surface-variant">Memory Footprint: <strong>1.12 GB VRAM</strong></span>
+</div>
+</div>
+</div>
+<script>
+  // Simple interactive micro-interaction for the active recall flip card
+  (function() {
+    const card = document.getElementById('flashcard-preview');
+    const answer = document.getElementById('flashcard-answer');
+    const tip = document.getElementById('flashcard-tip');
+    if (card && answer) {
+      card.addEventListener('click', function(e) {
+        // Prevent toggle if clicking small satisfaction buttons
+        if (e.target.closest('button')) return;
+        const isHidden = answer.classList.contains('hidden');
+        if (isHidden) {
+          answer.classList.remove('hidden');
+          tip.textContent = 'Click to hide answer';
+        } else {
+          answer.classList.add('hidden');
+          tip.textContent = 'Click card to reveal answer';
+        }
+      });
+    }
+  })();
+</script></div></main></div></body></html>

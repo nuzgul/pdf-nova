@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDF NOVA whole site: before / after</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f2ee;
+        --ink: #1b1c1a;
+        --muted: #5c403c;
+        --line: #d9cfc8;
+        --accent: #c9201d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131215;
+          --ink: #e9e4e1;
+          --muted: #d2c0bc;
+          --line: #3a3438;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 16px 80px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.55 system-ui,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        margin: 56px 0 4px;
+        font-size: 19px;
+      }
+      p {
+        margin: 0 0 14px;
+        max-width: 78ch;
+        color: var(--muted);
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .pair.phone {
+        max-width: 860px;
+      }
+      .solo {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      figcaption.after {
+        color: var(--accent);
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      @media (max-width: 800px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>PDF NOVA whole site: before / after</h1>
+      <p>
+        Before = the live site (2026-11-21). After = the local production build of branch
+        <code>claude/home-premium-redesign-4645</code> (not deployed). French pages unless noted. Motion
+        cannot be shown in pictures: open the local pages to see the ring, the tooltips of the rail and the
+        drop-zone illustration react.
+      </p>
+      <h2>Tools directory (1440 px)</h2>
+      <p>
+        One search bar (the top one filters the cards), the 49 / 39 / 10 tile with its ring, pill filters with
+        counts, the icon rail and the floating bar.
+      </p>
+      <div class="pair">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/tools-fr.png" alt="Live: Tools directory (1440 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/tools-fr.png" alt="New: Tools directory (1440 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>Tools directory, dark (1440 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/tools-dark-fr.png" alt="Live: Tools directory, dark (1440 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/tools-dark-fr.png" alt="New: Tools directory, dark (1440 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>Tools directory, phone (390 px)</h2>
+      <p>Phones keep a flush bar and the drawer.</p>
+      <div class="pair phone">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/tools-mobile-fr.png" alt="Live: Tools directory, phone (390 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/tools-mobile-fr.png" alt="New: Tools directory, phone (390 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>A tool: Merge PDF (1440 px)</h2>
+      <p>
+        The drawn add-file illustration in both drop zones; the rail is hidden on tool pages, the bar spans
+        the page.
+      </p>
+      <div class="pair">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/merge-fr.png" alt="Live: A tool: Merge PDF (1440 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/merge-fr.png" alt="New: A tool: Merge PDF (1440 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>A tool: Edit PDF text (1440 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/editor-fr.png" alt="Live: A tool: Edit PDF text (1440 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/editor-fr.png" alt="New: A tool: Edit PDF text (1440 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>Dashboard (1440 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/dashboard-fr.png" alt="Live: Dashboard (1440 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/dashboard-fr.png" alt="New: Dashboard (1440 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>Pricing (1440 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/pricing-fr.png" alt="Live: Pricing (1440 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/pricing-fr.png" alt="New: Pricing (1440 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>Contact (1440 px)</h2>
+      <p>Prose pages sit on a paper card; the header has the search field on every page.</p>
+      <div class="pair">
+        <figure>
+          <figcaption>Before (live)</figcaption>
+          <img src="before/contact-fr.png" alt="Live: Contact (1440 px)" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">After (local)</figcaption>
+          <img src="after/contact-fr.png" alt="New: Contact (1440 px)" loading="lazy" />
+        </figure>
+      </div>
+      <h2>More of the new version</h2>
+      <div class="solo">
+        <figure>
+          <figcaption class="after">Home catalog: counts on the tabs</figcaption>
+          <img src="after/home-fr-catalog.png" alt="Home catalog: counts on the tabs" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">Tools directory scrolled: the page passes behind the bar</figcaption>
+          <img
+            src="after/tools-fr-scrolled.png"
+            alt="Tools directory scrolled: the page passes behind the bar"
+            loading="lazy"
+          />
+        </figure>
+        <figure>
+          <figcaption class="after">Arabic, right to left</figcaption>
+          <img src="after/tools-ar.png" alt="Arabic, right to left" loading="lazy" />
+        </figure>
+        <figure>
+          <figcaption class="after">Tablet (820 px)</figcaption>
+          <img src="after/tools-tablet-fr.png" alt="Tablet (820 px)" loading="lazy" />
+        </figure>
+      </div>
+    </main>
+  </body>
+</html>

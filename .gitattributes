@@ -1,0 +1,8 @@
+# Not needed on the server: `git archive HEAD` (the deploy upload) skips these.
+/marketing export-ignore
+/design export-ignore
+/.github export-ignore
+# Shell scripts run in bash (Git Bash on the PC, the VPS): never with Windows line endings.
+*.sh text eol=lf
+*.timer text eol=lf
+*.service text eol=lf

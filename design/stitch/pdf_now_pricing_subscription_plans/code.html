@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full">
+<div class="max-w-[1280px] mx-auto w-full flex flex-col gap-space-2xl pt-space-md pb-space-2xl">
+<!-- Top Decorative Subtle Glow -->
+<div class="relative w-full flex flex-col items-center text-center">
+<div class="absolute -top-10 w-96 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+<div class="inline-flex items-center gap-space-xs px-space-md py-1 rounded-full bg-surface-container-high text-primary font-label-sm text-label-sm mb-space-sm">
+<span class="material-symbols-outlined text-[15px]">verified_user</span>
+<span>Hardware-Accelerated Zero-Knowledge Engine</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight max-w-3xl">
+        Subscription &amp; Plans
+      </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mt-space-xs">
+        Choose the right tier for high-throughput zero-knowledge document workflows, AI synthesis, and batch execution.
+      </p>
+<!-- Billing Toggle Switcher -->
+<div class="mt-space-xl flex items-center justify-center gap-space-md p-1.5 rounded-2xl bg-surface-container shadow-sm">
+<button class="px-space-lg py-2 rounded-xl font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface" id="billing-monthly-btn" onclick="setBilling('monthly')">
+          Monthly Billing
+        </button>
+<button class="px-space-lg py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-space-xs" id="billing-annual-btn" onclick="setBilling('annual')">
+<span>Annual Billing</span>
+<span class="px-2 py-0.5 rounded-full bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold tracking-wide">SAVE 35% + 2 MO FREE</span>
+</button>
+</div>
+</div>
+<!-- Pricing 3-Tier Grid -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-space-lg items-stretch">
+<!-- Tier 1: Free Forever -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Community Tier</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm">Active by Default</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Free Forever</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Essential document tools for everyday reading and quick light edits.
+            </p>
+</div>
+<div class="flex items-baseline gap-1 py-space-xs">
+<span class="font-headline-xl text-headline-xl text-on-surface">$0</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ month</span>
+</div>
+<div class="h-px w-full bg-surface-container"></div>
+<ul class="flex flex-col gap-space-sm pt-space-xs">
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>60+ fundamental tools (Merge, Split, Rotate, Compress, Convert)</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>On-device local WebAssembly processing</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Up to 50 MB file size per document</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Standard client OCR (up to 5 pages per doc)</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Basic AI Copilot queries (10 per day)</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>5 GB encrypted local vault storage</span>
+</li>
+</ul>
+</div>
+<div class="pt-space-xl mt-space-md">
+<button class="w-full h-11 rounded-xl bg-surface-container text-on-surface-variant font-label-md text-label-md cursor-not-allowed flex items-center justify-center gap-space-2xs" disabled="">
+<span class="material-symbols-outlined text-[18px]">done</span>
+<span>Current Active Plan</span>
+</button>
+</div>
+</div>
+<!-- Tier 2: Pro (Highlighted / Recommended) -->
+<div class="relative bg-surface-container-lowest rounded-2xl p-space-xl flex flex-col justify-between shadow-xl shadow-primary-container/10 -mt-2 lg:-mt-3">
+<!-- Top accent banner -->
+<div class="absolute -top-3 left-1/2 -translate-x-1/2 px-space-md py-1 rounded-full bg-primary-container text-on-primary font-label-sm text-label-sm tracking-wide shadow-md flex items-center gap-1 whitespace-nowrap">
+<span class="material-symbols-outlined text-[14px]">star</span>
+<span>RECOMMENDED FOR POWER USERS</span>
+</div>
+<div class="flex flex-col gap-space-md pt-space-xs">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-primary font-bold tracking-wider">INDIVIDUAL &amp; PRO</span>
+<span class="px-2.5 py-1 rounded-md bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Most Popular</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface flex items-center gap-space-xs">
+<span>PDF NOW Pro</span>
+<span class="material-symbols-outlined text-primary text-[20px]">bolt</span>
+</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              Unlimited zero-knowledge processing, deep AI document intelligence, and multi-cloud sync.
+            </p>
+</div>
+<div class="flex flex-col py-space-xs">
+<div class="flex items-baseline gap-1">
+<span class="font-headline-xl text-headline-xl text-on-surface" id="pro-price">$9</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ month</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="pro-subtext">Billed annually at $108 / year</span>
+</div>
+<div class="h-px w-full bg-surface-container-high"></div>
+<ul class="flex flex-col gap-space-sm pt-space-xs">
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface font-semibold">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0">check_circle</span>
+<span>Everything in Free, plus:</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Unlimited file size (up to 2 GB per file)</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Unlimited Claude 3.7 AI Copilot &amp; Cross-Vault Synthesis</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>High-speed Batch Engine (100 files simultaneously)</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Unlimited 100+ language OCR &amp; PDF/A creation</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Cryptographic eSignatures with SHA-256 audit trails</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Full Text &amp; Vector Editor with font embedding</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Sync Drive: Google Drive, Dropbox, OneDrive, 365</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>50 GB High-Speed Secure Cloud Vault</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Zero telemetry, air-gapped private sandbox mode</span>
+</li>
+</ul>
+</div>
+<div class="pt-space-xl mt-space-md">
+<button class="relative group overflow-hidden w-full h-11 rounded-xl bg-primary-container text-on-primary font-label-md text-label-md shadow-md hover:bg-secondary-container transition-all flex items-center justify-center gap-space-xs">
+<span class="relative z-10 flex items-center gap-space-xs font-semibold">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+<span>Upgrade to PDF NOW Pro</span>
+</span>
+<div class="absolute inset-0 -translate-x-full group-hover:translate-x-full transition-transform duration-1000 bg-gradient-to-r from-transparent via-white/20 to-transparent"></div>
+</button>
+</div>
+</div>
+<!-- Tier 3: Enterprise & Legal Enclave -->
+<div class="bg-surface-container-lowest rounded-2xl p-space-xl flex flex-col justify-between shadow-sm hover:shadow-md transition-all">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md text-on-surface-variant uppercase tracking-wider">Teams &amp; Legal</span>
+<span class="px-2.5 py-1 rounded-md bg-surface-container text-on-surface-variant font-label-sm text-label-sm">High Security</span>
+</div>
+<div>
+<h2 class="font-headline-md text-headline-md text-on-surface">Enterprise Enclave</h2>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-1">
+              For legal firms, healthcare organizations, and compliance-first teams.
+            </p>
+</div>
+<div class="flex flex-col py-space-xs">
+<div class="flex items-baseline gap-1">
+<span class="font-headline-xl text-headline-xl text-on-surface" id="enterprise-price">$24</span>
+<span class="font-body-md text-body-md text-on-surface-variant">/ seat / mo</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant" id="enterprise-subtext">Billed annually (minimum 5 seats)</span>
+</div>
+<div class="h-px w-full bg-surface-container"></div>
+<ul class="flex flex-col gap-space-sm pt-space-xs">
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface font-semibold">
+<span class="material-symbols-outlined text-tertiary text-[18px] shrink-0">check_circle</span>
+<span>Everything in Pro, plus:</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>SOC-2 Type II, HIPAA, &amp; GDPR sovereign data governance</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Custom SSO / SAML 2.0 integration &amp; directory sync</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Dedicated WebAssembly sandbox clustering</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Cryptographic notarization &amp; RFC 3161 timestamps</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Centralized team administration &amp; audit logging</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>Priority 24/7 dedicated support &amp; 99.99% SLA</span>
+</li>
+<li class="flex items-start gap-space-sm font-body-sm text-body-sm text-on-surface">
+<span class="material-symbols-outlined text-primary text-[18px] shrink-0">check_circle</span>
+<span>BYO KMS Key custody &amp; private S3 storage integration</span>
+</li>
+</ul>
+</div>
+<div class="pt-space-xl mt-space-md">
+<button class="w-full h-11 rounded-xl bg-inverse-surface text-inverse-on-surface font-label-md text-label-md hover:bg-on-surface transition-all flex items-center justify-center gap-space-xs shadow-sm">
+<span class="material-symbols-outlined text-[18px]">business_center</span>
+<span>Contact Enterprise Sales</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Live Metrics / Feature Highlights Bento -->
+<div class="grid grid-cols-1 md:grid-cols-4 gap-space-md pt-space-lg">
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[24px]">speed</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">4.2x Faster</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Multi-threaded WASM v8</span>
+</div>
+</div>
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-tertiary text-[24px]">enhanced_encryption</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Zero Data-At-Rest</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">All processing in RAM</span>
+</div>
+</div>
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-secondary text-[24px]">psychology</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">Claude 3.7 Native</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Vector semantic reasoning</span>
+</div>
+</div>
+<div class="p-space-lg rounded-2xl bg-surface-container-lowest shadow-sm flex items-center gap-space-md">
+<div class="w-12 h-12 rounded-xl bg-surface-container-high flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-primary text-[24px]">cloud_sync</span>
+</div>
+<div class="flex flex-col">
+<span class="font-headline-sm text-headline-sm text-on-surface">4-Way Cloud Sync</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Direct Drive &amp; OneDrive</span>
+</div>
+</div>
+</div>
+<!-- Feature Comparison Matrix Section -->
+<div class="flex flex-col gap-space-lg pt-space-xl">
+<div class="flex flex-col items-center text-center">
+<span class="font-section-header text-section-header uppercase tracking-widest text-primary">In-Depth Analysis</span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface mt-1">Feature Comparison Matrix</h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+          Granular capabilities breakdown across our WebAssembly native runtime architecture.
+        </p>
+</div>
+<div class="bg-surface-container-lowest rounded-2xl shadow-sm overflow-hidden">
+<div class="overflow-x-auto">
+<table class="w-full text-left">
+<thead>
+<tr class="bg-surface-container-low font-title-sm text-title-sm text-on-surface">
+<th class="py-space-md px-space-xl w-2/5">Platform Feature</th>
+<th class="py-space-md px-space-lg w-1/5 text-center">Free Forever</th>
+<th class="py-space-md px-space-lg w-1/5 text-center bg-surface-container text-primary font-bold">Pro</th>
+<th class="py-space-md px-space-lg w-1/5 text-center">Enterprise</th>
+</tr>
+</thead>
+<tbody class="divide-y divide-surface-container font-body-sm text-body-sm text-on-surface">
+<!-- Category 1: Document Engine -->
+<tr class="bg-surface-container-high/40">
+<td class="py-2.5 px-space-xl font-label-md text-label-md text-primary font-bold tracking-wide uppercase" colspan="4">
+                  1. Execution &amp; Processing Engine
+                </td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Local WASM Multithread Core</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">Single-thread</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">8-thread Parallel</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Cluster Acceleration</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Max File Size Limit</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">50 MB</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">2 GB per file</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Unlimited (Streaming)</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Concurrent Batch Operations</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">Up to 3 docs</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">100 files at once</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Unlimited via API / Daemon</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Vector Page Editing &amp; Font Embedding</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">Basic Text Edit</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">Full Typography &amp; Vector</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Full + Automated Presets</td>
+</tr>
+<!-- Category 2: Security & Privacy -->
+<tr class="bg-surface-container-high/40">
+<td class="py-2.5 px-space-xl font-label-md text-label-md text-primary font-bold tracking-wide uppercase" colspan="4">
+                  2. Security &amp; Compliance Enclave
+                </td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Zero-Knowledge Architecture</td>
+<td class="py-space-md px-space-lg text-center"><span class="material-symbols-outlined text-tertiary text-[18px]">check</span></td>
+<td class="py-space-md px-space-lg text-center bg-surface-container-lowest"><span class="material-symbols-outlined text-tertiary text-[18px]">check</span></td>
+<td class="py-space-md px-space-lg text-center"><span class="material-symbols-outlined text-tertiary text-[18px]">check</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Air-Gapped Sandbox Isolation</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">—</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest"><span class="material-symbols-outlined text-tertiary text-[18px]">check</span></td>
+<td class="py-space-md px-space-lg text-center font-semibold"><span class="material-symbols-outlined text-tertiary text-[18px]">check</span></td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">HIPAA &amp; SOC-2 Type II Attestation</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">—</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant bg-surface-container-lowest">Standard BAA</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Full Enterprise BAA</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Custom KMS Master Key Custody</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">—</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant bg-surface-container-lowest">—</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary">AWS KMS / HashiCorp</td>
+</tr>
+<!-- Category 3: Smart AI & OCR -->
+<tr class="bg-surface-container-high/40">
+<td class="py-2.5 px-space-xl font-label-md text-label-md text-primary font-bold tracking-wide uppercase" colspan="4">
+                  3. AI Document Intelligence &amp; OCR
+                </td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">AI Intelligence Engine</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">Claude 3.5 Lite (10/day)</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">Claude 3.7 Unlimited</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Custom LLM / Private Enclave</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Cross-Vault Document Synthesis</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">—</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">Up to 25 documents</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Whole Workspace Knowledge</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">OCR Supported Languages</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">5 languages</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">100+ languages</td>
+<td class="py-space-md px-space-lg text-center font-semibold">100+ + Custom handwriting</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Searchable PDF/A-1b &amp; PDF/A-2b</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">—</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest"><span class="material-symbols-outlined text-tertiary text-[18px]">check</span></td>
+<td class="py-space-md px-space-lg text-center font-semibold"><span class="material-symbols-outlined text-tertiary text-[18px]">check</span></td>
+</tr>
+<!-- Category 4: Cloud & Signatures -->
+<tr class="bg-surface-container-high/40">
+<td class="py-2.5 px-space-xl font-label-md text-label-md text-primary font-bold tracking-wide uppercase" colspan="4">
+                  4. Storage, Cloud &amp; Legal Signatures
+                </td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Encrypted Cloud Storage</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">5 GB Local</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">50 GB High-Speed Vault</td>
+<td class="py-space-md px-space-lg text-center font-semibold">1 TB / Seat + BYO Bucket</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Cryptographic eSignatures</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">Simple Stamp</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">SHA-256 Audit Trail</td>
+<td class="py-space-md px-space-lg text-center font-semibold">RFC 3161 Qualified Signatures</td>
+</tr>
+<tr class="hover:bg-surface-container-low/50 transition-colors">
+<td class="py-space-md px-space-xl font-label-md text-label-md">Version Retention History</td>
+<td class="py-space-md px-space-lg text-center text-on-surface-variant">7 days</td>
+<td class="py-space-md px-space-lg text-center font-semibold text-primary bg-surface-container-lowest">90 days</td>
+<td class="py-space-md px-space-lg text-center font-semibold">Unlimited (Immutable)</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<!-- Trust Badges Bar -->
+<div class="flex flex-col gap-space-md items-center pt-space-md">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">
+        Enterprise Standard Security &amp; Institutional Validation
+      </span>
+<div class="grid grid-cols-2 md:grid-cols-4 gap-space-lg w-full">
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center justify-center gap-space-sm text-on-surface font-title-sm text-title-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">verified</span>
+<span>SOC-2 Type II Certified</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center justify-center gap-space-sm text-on-surface font-title-sm text-title-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">health_and_safety</span>
+<span>HIPAA Compliant</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center justify-center gap-space-sm text-on-surface font-title-sm text-title-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">gavel</span>
+<span>GDPR Sovereign</span>
+</div>
+<div class="p-space-md rounded-xl bg-surface-container-low flex items-center justify-center gap-space-sm text-on-surface font-title-sm text-title-sm">
+<span class="material-symbols-outlined text-primary text-[22px]">auto_stories</span>
+<span>ISO 19005-2 PDF/A</span>
+</div>
+</div>
+</div>
+<!-- FAQ Accordion Section -->
+<div class="flex flex-col gap-space-lg pt-space-lg max-w-4xl mx-auto w-full">
+<div class="flex flex-col items-center text-center">
+<h2 class="font-headline-md text-headline-md text-on-surface">Frequently Asked Questions</h2>
+<p class="font-body-md text-body-md text-on-surface-variant mt-1">Everything you need to know about our technology, privacy, and plans.</p>
+</div>
+<div class="flex flex-col gap-space-sm w-full">
+<!-- FAQ item 1 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm transition-all">
+<button class="w-full flex items-center justify-between text-left font-title-md text-title-md text-on-surface" onclick="toggleFaq('faq-1')">
+<span>Can I cancel or switch my plan anytime?</span>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform" id="faq-1-icon">expand_more</span>
+</button>
+<div class="hidden font-body-md text-body-md text-on-surface-variant pt-space-sm mt-space-xs border-t border-surface-container" id="faq-1-content">
+            Yes, you can upgrade, downgrade, or cancel your PDF NOW Pro subscription at any moment directly from your account settings. If you cancel, your Pro features remain fully operational until the end of your billing cycle with zero cancellation fees.
+          </div>
+</div>
+<!-- FAQ item 2 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm transition-all">
+<button class="w-full flex items-center justify-between text-left font-title-md text-title-md text-on-surface" onclick="toggleFaq('faq-2')">
+<span>Does PDF NOW store or inspect my documents on your servers?</span>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform" id="faq-2-icon">expand_more</span>
+</button>
+<div class="hidden font-body-md text-body-md text-on-surface-variant pt-space-sm mt-space-xs border-t border-surface-container" id="faq-2-content">
+            Never. PDF NOW is architected with a strict Zero-Knowledge WebAssembly model. Your PDFs are read, modified, rendered, and OCR-processed in memory directly on your local device's hardware. Nothing leaves your browser unless you explicitly initiate cloud sync or multi-vault team sharing.
+          </div>
+</div>
+<!-- FAQ item 3 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm transition-all">
+<button class="w-full flex items-center justify-between text-left font-title-md text-title-md text-on-surface" onclick="toggleFaq('faq-3')">
+<span>How does the local WebAssembly (WASM) engine work?</span>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform" id="faq-3-icon">expand_more</span>
+</button>
+<div class="hidden font-body-md text-body-md text-on-surface-variant pt-space-sm mt-space-xs border-t border-surface-container" id="faq-3-content">
+            We compile low-level Rust and C++ document rendering libraries directly into high-speed WebAssembly binaries. This executes client-side at near-native CPU speeds, allowing high-performance batch conversions and vector rendering without server latency or data transport risk.
+          </div>
+</div>
+<!-- FAQ item 4 -->
+<div class="bg-surface-container-lowest rounded-xl p-space-lg shadow-sm transition-all">
+<button class="w-full flex items-center justify-between text-left font-title-md text-title-md text-on-surface" onclick="toggleFaq('faq-4')">
+<span>Do you offer discounts for educational institutions or volume teams?</span>
+<span class="material-symbols-outlined text-on-surface-variant transition-transform" id="faq-4-icon">expand_more</span>
+</button>
+<div class="hidden font-body-md text-body-md text-on-surface-variant pt-space-sm mt-space-xs border-t border-surface-container" id="faq-4-content">
+            Yes, we provide a 50% discount for accredited educational institutions, researchers, and non-profit organizations. Furthermore, Enterprise accounts starting at 20+ seats qualify for tiered volume pricing with dedicated account support.
+          </div>
+</div>
+</div>
+</div>
+<!-- Final Callout Banner -->
+<div class="mt-space-xl p-space-2xl rounded-3xl bg-surface-container-low flex flex-col md:flex-row items-center justify-between gap-space-xl relative overflow-hidden shadow-sm">
+<div class="flex flex-col gap-space-xs max-w-xl z-10">
+<h3 class="font-headline-md text-headline-md text-on-surface">Need a custom on-premise deployment?</h3>
+<p class="font-body-md text-body-md text-on-surface-variant">
+          Connect with our solutions engineers to deploy PDF NOW inside your own VPC, air-gapped intranet, or GovCloud enclave.
+        </p>
+</div>
+<div class="flex items-center gap-space-md shrink-0 z-10">
+<button class="h-11 px-space-xl rounded-xl bg-surface-container text-on-surface font-label-md text-label-md hover:bg-surface-container-high transition-all">
+          Read Security Whitepaper
+        </button>
+<button class="h-11 px-space-xl rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm">
+          Schedule Tech Briefing
+        </button>
+</div>
+<!-- Background subtle shape -->
+<div class="absolute right-0 top-0 w-80 h-full bg-gradient-to-l from-primary/10 to-transparent pointer-events-none"></div>
+</div>
+</div>
+</div>
+<script>
+  let currentBilling = 'annual';
+
+  function setBilling(mode) {
+    currentBilling = mode;
+    const monthlyBtn = document.getElementById('billing-monthly-btn');
+    const annualBtn = document.getElementById('billing-annual-btn');
+    const proPrice = document.getElementById('pro-price');
+    const proSubtext = document.getElementById('pro-subtext');
+    const entPrice = document.getElementById('enterprise-price');
+    const entSubtext = document.getElementById('enterprise-subtext');
+
+    if (mode === 'monthly') {
+      monthlyBtn.className = 'px-space-lg py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all';
+      annualBtn.className = 'px-space-lg py-2 rounded-xl font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface flex items-center gap-space-xs';
+      
+      proPrice.textContent = '$14';
+      proSubtext.textContent = 'Billed monthly, cancel anytime';
+      entPrice.textContent = '$32';
+      entSubtext.textContent = 'Billed monthly per seat';
+    } else {
+      annualBtn.className = 'px-space-lg py-2 rounded-xl font-label-md text-label-md bg-surface-container-lowest text-primary shadow-sm transition-all flex items-center gap-space-xs';
+      monthlyBtn.className = 'px-space-lg py-2 rounded-xl font-label-md text-label-md text-on-surface-variant transition-all hover:text-on-surface';
+      
+      proPrice.textContent = '$9';
+      proSubtext.textContent = 'Billed annually at $108 / year';
+      entPrice.textContent = '$24';
+      entSubtext.textContent = 'Billed annually (minimum 5 seats)';
+    }
+  }
+
+  function toggleFaq(id) {
+    const content = document.getElementById(id + '-content');
+    const icon = document.getElementById(id + '-icon');
+    if (content.classList.contains('hidden')) {
+      content.classList.remove('hidden');
+      icon.classList.add('rotate-180');
+    } else {
+      content.classList.add('hidden');
+      icon.classList.remove('rotate-180');
+    }
+  }
+</script></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

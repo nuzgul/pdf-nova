@@ -1,0 +1,10 @@
+[Unit]
+Description=PDF NOVA monthly full backup (last day of the month 02:30 Paris time)
+
+[Timer]
+OnCalendar=*-*~01 02:30:00 Europe/Paris
+Persistent=true
+Unit=pdf-nova-backup@monthly.service
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full">
+<div class="flex flex-col gap-space-xl">
+<!-- Top Workspace Status Ribbon -->
+<div class="flex flex-col gap-space-sm pt-space-xs">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="hover:text-primary cursor-pointer transition-colors">Workspace</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-primary font-bold">Convert &amp; Export</span>
+<span class="material-symbols-outlined text-[14px]">chevron_right</span>
+<span class="text-on-surface">Document Conversion &amp; Format Hub</span>
+</div>
+<div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-full bg-surface-container-high text-on-surface">
+<span class="w-2 h-2 rounded-full bg-tertiary animate-pulse"></span>
+<span class="font-section-header text-section-header tracking-wider uppercase text-tertiary">Local WASM Compilers: LibreOffice WASM + pdf2docx v4.2 Active • Multi-Threaded (8 Core)</span>
+</div>
+</div>
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg bg-surface-container-lowest p-space-lg rounded-xl shadow-sm">
+<div class="flex flex-col gap-space-2xs">
+<h1 class="font-headline-md text-headline-md text-on-surface tracking-tight">High-Fidelity Document Converter &amp; Vector Export Studio</h1>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Compile complex vector structures, reflow tabular schemas, or transcode into ISO-compliant preservation standards without server roundtrips.</p>
+</div>
+<div class="flex flex-wrap items-center gap-space-md">
+<!-- Document Switcher Pill -->
+<div class="flex items-center gap-space-sm px-space-md py-space-xs rounded-xl bg-surface-container-low hover:bg-surface-container transition-colors cursor-pointer">
+<div class="w-8 h-8 rounded-lg bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px]">description</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface leading-snug truncate max-w-[240px]">Annual_Financial_Report_2025_Final.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">68 Pages • 34.8 MB • PDF 2.0</span>
+</div>
+<button class="ml-space-xs px-space-xs py-space-2xs rounded-lg bg-surface-container-high text-primary hover:bg-primary-container hover:text-on-primary transition-colors font-label-sm text-label-sm">
+              Quick Switch
+            </button>
+</div>
+<!-- Batch Queue Toggle Mode -->
+<div class="flex items-center p-1 rounded-xl bg-surface-container-low text-on-surface-variant font-label-md text-label-md">
+<button class="px-space-md py-space-xs rounded-lg bg-surface-container-lowest text-primary shadow-sm font-semibold transition-all" id="singleModeBtn" onclick="switchBatchMode(false)">
+              Single Document
+            </button>
+<button class="flex items-center gap-space-2xs px-space-md py-space-xs rounded-lg hover:text-on-surface transition-all" id="batchModeBtn" onclick="switchBatchMode(true)">
+<span>Multi-File Queue</span>
+<span class="px-1.5 py-0.2 rounded-full bg-secondary-container text-on-secondary-container font-label-sm text-label-sm">14</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+<!-- Main Workspace Section: Bento Selection & Config -->
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-space-xl items-start">
+<!-- Left Column: Target Format Cards Matrix -->
+<div class="xl:col-span-7 flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Step 1: Select Target Destination Standard</span>
+<span class="w-1.5 h-1.5 rounded-full bg-primary"></span>
+<span class="font-label-sm text-label-sm text-primary font-bold">7 Output Pipelines</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">WASM Hardware Acceleration: Enabled</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-space-md" id="formatGrid">
+<!-- Card: DOCX (Selected State) -->
+<div class="format-card group relative p-space-lg rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer shadow-sm" onclick="selectFormat('docx', this)">
+<div class="absolute top-0 left-0 bottom-0 w-1.5 bg-primary-container rounded-l-xl"></div>
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-primary-container text-on-primary flex items-center justify-center">
+<span class="material-symbols-outlined text-[22px]">article</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Microsoft Word</span>
+<span class="font-label-sm text-label-sm text-primary font-semibold">.DOCX (OpenXML)</span>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs rounded-md bg-secondary-fixed text-on-secondary-fixed-variant font-label-sm text-label-sm font-semibold">Best for Editing</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Native editable layout, recreates tables, preserves nested typography, kerning &amp; continuous paragraph flow.</p>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[16px]">check_circle</span>
+<span>Full font synthesis &amp; vector shapes</span>
+</div>
+</div>
+<!-- Card: XLSX -->
+<div class="format-card group relative p-space-lg rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer shadow-sm" onclick="selectFormat('xlsx', this)">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-tertiary flex items-center justify-center group-hover:bg-tertiary-container group-hover:text-on-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-[22px]">table_chart</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Microsoft Excel</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">.XLSX Workbook</span>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs rounded-md bg-surface-container-high text-on-surface font-label-sm text-label-sm">AI Tabular Engine</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">AI tabular spatial recognition, splits cross-page tables into multi-sheet workbooks with inferred formulas.</p>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">auto_graph</span>
+<span>18 tables detected in 68 pages</span>
+</div>
+</div>
+<!-- Card: PPTX -->
+<div class="format-card group relative p-space-lg rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer shadow-sm" onclick="selectFormat('pptx', this)">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[22px]">slideshow</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">PowerPoint Deck</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">.PPTX Presentation</span>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">1:1 Geometry</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Converts slide-oriented PDF pages to editable vector shapes, grouped master layouts, and formatted text boxes.</p>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">shapes</span>
+<span>Vector assets auto-grouped</span>
+</div>
+</div>
+<!-- Card: Vector Images -->
+<div class="format-card group relative p-space-lg rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer shadow-sm" onclick="selectFormat('img', this)">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-secondary flex items-center justify-center group-hover:bg-secondary-container group-hover:text-on-secondary-container transition-colors">
+<span class="material-symbols-outlined text-[22px]">image</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Vector &amp; Raster</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">PNG / JPG / SVG</span>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">Up to 600 DPI</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Crisp print rasterization or infinitely scalable SVG vectors with exact glyph embedding and transparency.</p>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">high_res</span>
+<span>Lossless rendering buffer</span>
+</div>
+</div>
+<!-- Card: Markdown / LLM Ingest -->
+<div class="format-card group relative p-space-lg rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer shadow-sm" onclick="selectFormat('md', this)">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-on-surface flex items-center justify-center group-hover:bg-inverse-surface group-hover:text-inverse-on-surface transition-colors">
+<span class="material-symbols-outlined text-[22px]">code_blocks</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">Markdown &amp; HTML5</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">.MD / Semantic Web</span>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs rounded-md bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-semibold">LLM Ready</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Clean structured semantic markdown with GitHub flavored tables, heading hierarchy, and base64 figures for LLM RAG pipelines.</p>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-tertiary">
+<span class="material-symbols-outlined text-[16px]">neurology</span>
+<span>Zero hallucination chunking</span>
+</div>
+</div>
+<!-- Card: ISO PDF/A Archival -->
+<div class="format-card group relative p-space-lg rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer shadow-sm" onclick="selectFormat('pdfa', this)">
+<div class="flex items-start justify-between mb-space-sm">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-tertiary flex items-center justify-center group-hover:bg-tertiary-container group-hover:text-on-tertiary-container transition-colors">
+<span class="material-symbols-outlined text-[22px]">verified_user</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-md text-title-md text-on-surface">ISO PDF/A Archival</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">PDF/A-1b, 2b, 3b</span>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs rounded-md bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm">30-Year Standard</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mb-space-md">Complete font encapsulation, embedded ICC color profiles, and device-independent color rendering verified.</p>
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span class="material-symbols-outlined text-[16px]">account_balance</span>
+<span>Legal compliance guarantee</span>
+</div>
+</div>
+<!-- Card: Extract Raw Assets -->
+<div class="format-card md:col-span-2 group relative p-space-lg rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-all cursor-pointer shadow-sm" onclick="selectFormat('assets', this)">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-xl bg-surface-container-high text-primary flex items-center justify-center group-hover:bg-primary-container group-hover:text-on-primary transition-colors">
+<span class="material-symbols-outlined text-[22px]">folder_zip</span>
+</div>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">Extract Embedded Raw Assets</span>
+<span class="px-space-xs py-space-2xs rounded bg-surface-container text-on-surface-variant font-label-sm text-label-sm">ZIP Container</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Pulls 42 high-resolution photos, 16 vector diagrams, and 3 embedded XML schemas without transcoding or quality loss.</span>
+</div>
+</div>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[24px]">arrow_forward</span>
+</div>
+</div>
+</div>
+<!-- Format Matrix Micro-Stats Banner -->
+<div class="p-space-md rounded-xl bg-surface-container-low flex flex-wrap items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md">
+<span class="material-symbols-outlined text-primary text-[20px]">memory</span>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface">Dual Engine Execution Strategy</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">WASM WebWorker Pool 8 threads initialized. Peak throughput: 45 pages/sec.</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Current Target:</span>
+<span class="px-space-xs py-space-2xs rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-bold" id="targetSelectedBadge">DOCX (Editable Office 365)</span>
+</div>
+</div>
+</div>
+<!-- Right Column: Precision Tuning & Layout Fidelity Tuning -->
+<div class="xl:col-span-5 flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Step 2: Precision Tuning &amp; Heuristics</span>
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+</div>
+<button class="font-label-sm text-label-sm text-primary hover:underline">Restore Defaults</button>
+</div>
+<div class="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-xl">
+<!-- OCR Engine Option Selector -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface">OCR Extraction Engine</label>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-space-2xs">
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+<span>WASM SIMD Ready</span>
+</span>
+</div>
+<div class="grid grid-cols-1 gap-space-xs">
+<label class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-container-low cursor-pointer hover:bg-surface-container transition-colors">
+<input checked="" class="mt-1 accent-primary w-4 h-4 cursor-pointer" name="ocr_mode" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Searchable Vector Text (Fast &amp; Direct)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Skips raster OCR when true vector glyphs and font encodings exist.</span>
+</div>
+</label>
+<label class="flex items-start gap-space-sm p-space-sm rounded-xl bg-surface-container-lowest hover:bg-surface-container-low transition-colors cursor-pointer">
+<input class="mt-1 accent-primary w-4 h-4 cursor-pointer" name="ocr_mode" type="radio"/>
+<div class="flex flex-col">
+<div class="flex items-center gap-space-xs">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Tesseract 5.3 On-Device Multi-Lingual</span>
+<span class="px-1.5 py-0.2 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-bold">100+ Langs</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Deep convolutional optical character analysis for scanned contracts and faded stamps.</span>
+</div>
+</label>
+</div>
+</div>
+<!-- Layout Fidelity Slider -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface">Layout Fidelity Mode</label>
+<span class="font-label-sm text-label-sm text-primary font-bold" id="fidelityBadge">Flowing Document (Reflowable)</span>
+</div>
+<div class="flex flex-col gap-space-2xs bg-surface-container-low p-space-md rounded-xl">
+<input class="w-full accent-primary h-2 bg-surface-container-high rounded-lg cursor-pointer" max="100" min="0" oninput="updateFidelity(this.value)" type="range" value="35"/>
+<div class="flex justify-between font-label-sm text-label-sm text-on-surface-variant pt-space-2xs">
+<span>Flowing Text (Fluid)</span>
+<span>Hybrid Balance</span>
+<span>Exact Vector Boxes (1:1 Locked)</span>
+</div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Flowing mode converts headers, footers, margins, and nested bullets into native Word styles for effortless editing.</span>
+</div>
+<!-- Table Extraction Engine -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-title-sm text-title-sm text-on-surface">Tabular Spatial Decomposition</label>
+<div class="grid grid-cols-2 gap-space-sm">
+<div class="engine-card p-space-sm rounded-xl bg-surface-container text-on-surface cursor-pointer flex flex-col gap-space-2xs" onclick="selectEngine('ai', this)">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold">AI Neural Borderless</span>
+<span class="material-symbols-outlined text-primary text-[18px]">psychology</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Recognizes whitespace-separated columns and irregular financial ledgers.</span>
+</div>
+<div class="engine-card p-space-sm rounded-xl bg-surface-container-low text-on-surface cursor-pointer flex flex-col gap-space-2xs hover:bg-surface-container transition-colors" onclick="selectEngine('heuristic', this)">
+<div class="flex items-center justify-between">
+<span class="font-label-md text-label-md font-bold">Heuristic Grid Parser</span>
+<span class="material-symbols-outlined text-on-surface-variant text-[18px]">border_all</span>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Fast rule-based bounding box parser for bordered spreadsheets.</span>
+</div>
+</div>
+</div>
+<!-- Image DPI & Compression -->
+<div class="flex flex-col gap-space-xs">
+<label class="font-title-sm text-title-sm text-on-surface">Embedded Asset Resampling</label>
+<div class="flex items-center gap-space-sm">
+<button class="dpi-btn flex-1 py-space-xs px-space-sm rounded-lg bg-surface-container font-label-md text-label-md text-primary font-bold" onclick="setDpi(this, 'Lossless')">Original (Lossless)</button>
+<button class="dpi-btn flex-1 py-space-xs px-space-sm rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors" onclick="setDpi(this, '300 DPI')">300 DPI (Print)</button>
+<button class="dpi-btn flex-1 py-space-xs px-space-sm rounded-lg bg-surface-container-low font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors" onclick="setDpi(this, '150 DPI')">150 DPI (Web/RAG)</button>
+</div>
+</div>
+<!-- Page Range Configuration -->
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface">Page Range Filtering</label>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Source total: 68 pages</span>
+</div>
+<div class="grid grid-cols-3 gap-space-sm">
+<button class="page-btn py-space-xs rounded-lg bg-surface-container text-primary font-label-md text-label-md font-bold" onclick="setPageFilter(this, 'all')">All 68 Pages</button>
+<button class="page-btn py-space-xs rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors" onclick="setPageFilter(this, 'current')">Current (P1)</button>
+<button class="page-btn py-space-xs rounded-lg bg-surface-container-low text-on-surface-variant font-label-md text-label-md hover:bg-surface-container transition-colors" onclick="setPageFilter(this, 'custom')">Custom Range</button>
+</div>
+<div class="hidden mt-space-2xs" id="customRangeInput">
+<input class="w-full h-9 px-space-sm rounded-lg bg-surface-container-low text-on-surface font-body-sm text-body-sm outline-none focus:bg-surface-container-lowest" placeholder="e.g. 1-10, 22, 35-42" type="text" value="1-12, 18, 25-40"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Live Conversion Preview & Verification Matrix -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Step 3: Verification &amp; Dual-Pane Real-Time Transcode Preview</span>
+<span class="w-1.5 h-1.5 rounded-full bg-tertiary"></span>
+</div>
+<div class="flex items-center gap-space-md text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-space-2xs"><span class="w-2 h-2 rounded-full bg-tertiary"></span>Real-Time Emulation P1</span>
+<span>Zoom: 100%</span>
+</div>
+</div>
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-space-lg">
+<!-- Left Pane: Source PDF Specimen -->
+<div class="lg:col-span-6 p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-xs py-space-2xs rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm font-bold">SOURCE PDF</span>
+<span class="font-title-sm text-title-sm text-on-surface truncate max-w-[200px]">Annual_Financial_Report_2025.pdf</span>
+</div>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Page 1 of 68 (Rendered 2400x3100)</span>
+</div>
+<!-- Document Render Frame Left -->
+<div class="relative w-full aspect-[4/5] rounded-xl bg-surface-container-low p-space-xl overflow-hidden flex flex-col justify-between shadow-inner">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="w-12 h-12 rounded-lg bg-surface-variant flex items-center justify-center font-headline-sm text-headline-sm text-primary font-bold">
+                  VF
+                </div>
+<div class="text-right">
+<div class="font-section-header text-section-header text-on-surface-variant uppercase">Confidential Internal</div>
+<div class="font-title-sm text-title-sm text-on-surface font-bold">Q4 EXECUTIVE FISCAL DECK</div>
+</div>
+</div>
+<div class="w-3/4 h-6 rounded bg-on-surface/10"></div>
+<div class="w-1/2 h-4 rounded bg-on-surface/5"></div>
+<!-- Synthetic PDF Table -->
+<div class="flex flex-col gap-space-2xs mt-space-md">
+<div class="flex justify-between font-label-sm text-label-sm font-bold text-on-surface-variant pb-space-2xs">
+<span>Fiscal Segment</span>
+<span>FY24 Actual</span>
+<span>FY25 Target</span>
+<span>EBITDA Margin</span>
+</div>
+<div class="h-0.5 bg-on-surface-variant/20 mb-space-2xs"></div>
+<div class="flex justify-between font-body-sm text-body-sm text-on-surface py-1">
+<span>Cloud SaaS Platform</span>
+<span>$124.8M</span>
+<span>$182.4M</span>
+<span class="text-tertiary font-bold">+34.2%</span>
+</div>
+<div class="flex justify-between font-body-sm text-body-sm text-on-surface py-1">
+<span>Enterprise Security WASM</span>
+<span>$42.1M</span>
+<span>$86.0M</span>
+<span class="text-tertiary font-bold">+58.9%</span>
+</div>
+<div class="flex justify-between font-body-sm text-body-sm text-on-surface py-1">
+<span>Hardware Appliance Enclaves</span>
+<span>$31.5M</span>
+<span>$34.2M</span>
+<span class="text-on-surface-variant">+4.1%</span>
+</div>
+</div>
+<!-- Synthetic Chart -->
+<div class="mt-space-md p-space-md rounded-lg bg-surface-container-lowest">
+<div class="font-label-sm text-label-sm text-on-surface-variant mb-space-xs">Quarterly Vector Trajectory (Audited)</div>
+<svg class="w-full h-16 text-primary overflow-visible" viewbox="0 0 400 70">
+<path d="M 0 50 Q 70 45, 120 30 T 220 25 T 320 10 T 400 5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.5"></path>
+<path d="M 0 50 Q 70 45, 120 30 T 220 25 T 320 10 T 400 5 L 400 70 L 0 70 Z" fill="currentColor" opacity="0.08"></path>
+<circle cx="120" cy="30" fill="currentColor" r="3"></circle>
+<circle cx="220" cy="25" fill="currentColor" r="3"></circle>
+<circle cx="320" cy="10" fill="currentColor" r="3"></circle>
+<circle cx="400" cy="5" fill="currentColor" r="4"></circle>
+</svg>
+</div>
+</div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-space-md">
+<span>Security Stamp: Level 4 Compliant</span>
+<span>Doc ID: #99482-A</span>
+</div>
+</div>
+</div>
+<!-- Right Pane: Live Editable Word (.DOCX) Structure Preview -->
+<div class="lg:col-span-6 p-space-lg rounded-xl bg-surface-container-lowest shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="px-space-xs py-space-2xs rounded bg-primary-container text-on-primary font-label-sm text-label-sm font-bold">DOCX TARGET REFLECTION</span>
+<span class="font-title-sm text-title-sm text-on-surface">Editable OpenXML Model</span>
+</div>
+<span class="px-space-xs py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed-variant font-label-sm text-label-sm font-bold">100% Vector Match</span>
+</div>
+<!-- Document Render Frame Right with Recognized Handles -->
+<div class="relative w-full aspect-[4/5] rounded-xl bg-surface-bright p-space-xl overflow-hidden flex flex-col justify-between shadow-inner">
+<div class="flex flex-col gap-space-md relative">
+<!-- Paragraph Flow Indicator -->
+<div class="p-space-xs rounded-lg bg-surface-container-low transition-all">
+<div class="flex items-center justify-between">
+<div class="w-12 h-12 rounded-lg bg-primary-container text-on-primary flex items-center justify-center font-headline-sm text-headline-sm font-bold">
+                    VF
+                  </div>
+<div class="text-right">
+<div class="font-section-header text-section-header text-primary uppercase font-bold">Editable Style: Heading 3</div>
+<div class="font-title-sm text-title-sm text-on-surface font-bold">Q4 EXECUTIVE FISCAL DECK</div>
+</div>
+</div>
+</div>
+<!-- Native Editable Title Node -->
+<div class="p-space-xs rounded-lg bg-primary/5 flex items-center justify-between">
+<span class="font-headline-sm text-headline-sm text-on-surface font-bold">Annual Financial Operating Trajectory</span>
+<span class="px-1.5 py-0.5 rounded bg-surface-container-high text-primary font-label-sm text-label-sm">H1 Flow</span>
+</div>
+<!-- Reconstructed Native Table -->
+<div class="p-space-xs rounded-lg bg-tertiary/5">
+<div class="flex items-center justify-between mb-space-2xs">
+<span class="font-label-sm text-label-sm text-tertiary font-bold flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-[14px]">table_view</span>
+<span>Reconstructed OpenXML Grid Table (3x4 cells)</span>
+</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Tabular Cell Styles Preserved</span>
+</div>
+<div class="grid grid-cols-4 gap-1 text-center font-label-sm text-label-sm p-1 bg-surface-container rounded-lg">
+<div class="font-bold text-left p-1 text-on-surface">Segment</div>
+<div class="font-bold p-1 text-on-surface">FY24</div>
+<div class="font-bold p-1 text-on-surface">FY25</div>
+<div class="font-bold p-1 text-primary">Margin</div>
+<div class="text-left p-1 text-on-surface-variant">Cloud SaaS</div>
+<div class="p-1 text-on-surface">$124.8M</div>
+<div class="p-1 text-on-surface">$182.4M</div>
+<div class="p-1 text-tertiary font-bold">+34.2%</div>
+<div class="text-left p-1 text-on-surface-variant">Security</div>
+<div class="p-1 text-on-surface">$42.1M</div>
+<div class="p-1 text-on-surface">$86.0M</div>
+<div class="p-1 text-tertiary font-bold">+58.9%</div>
+</div>
+</div>
+<!-- Re-vectorized SVG Figure Handle -->
+<div class="p-space-xs rounded-lg bg-secondary/5 flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-secondary text-[20px]">gesture</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md text-on-surface font-semibold">Embedded Vector Path Transferred</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">Native DrawingML Spline (Zero Pixelation)</span>
+</div>
+</div>
+<span class="px-space-xs py-space-2xs rounded bg-surface-container-high text-secondary font-label-sm text-label-sm font-bold">Scalable Shape</span>
+</div>
+</div>
+<!-- Page Number Tagging -->
+<div class="flex items-center justify-between text-on-surface-variant font-label-sm text-label-sm pt-space-md">
+<span class="flex items-center gap-space-2xs text-tertiary">
+<span class="material-symbols-outlined text-[16px]">task_alt</span>
+<span>Font Mappings: Inter, Segoe UI, Roboto Mono Verified</span>
+</span>
+<span>Page 1 / Section 1</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Execution Launch Bar & Real-Time WASM Telemetry Deck -->
+<div class="p-space-xl rounded-xl bg-surface-container-lowest shadow-sm flex flex-col md:flex-row items-center justify-between gap-space-lg">
+<div class="flex flex-col gap-space-2xs">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">Target Ready: Annual_Financial_Report_2025_Final.docx</span>
+<span class="px-space-xs py-space-2xs rounded bg-surface-container-high text-primary font-label-sm text-label-sm font-semibold">68 Pages Selected</span>
+</div>
+<div class="flex flex-wrap items-center gap-space-md text-on-surface-variant font-label-sm text-label-sm">
+<span class="flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary">timer</span>
+<span>Estimated Duration: <strong>3.2s</strong></span>
+</span>
+<span>•</span>
+<span class="flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-[16px] text-primary">memory</span>
+<span>Est. Memory: <strong>112 MB WASM Heap</strong></span>
+</span>
+<span>•</span>
+<span class="flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-[16px] text-tertiary">lock</span>
+<span><strong>100% Client-Side Private WASM</strong></span>
+</span>
+</div>
+</div>
+<div class="flex items-center gap-space-md w-full md:w-auto">
+<!-- Multi-action Primary Split Button -->
+<div class="flex items-center rounded-xl bg-primary-container shadow-md hover:bg-secondary-container transition-all">
+<button class="flex items-center gap-space-sm px-space-xl py-space-md text-on-primary font-title-sm text-title-sm" id="convertActionBtn" onclick="triggerConversion()">
+<span class="material-symbols-outlined text-[20px]">rocket_launch</span>
+<span id="convertBtnLabel">Convert &amp; Download DOCX</span>
+</button>
+<div class="w-[1px] h-8 bg-on-primary/20"></div>
+<button class="px-space-sm py-space-md text-on-primary hover:bg-black/10 rounded-r-xl transition-colors relative" onclick="toggleActionMenu()">
+<span class="material-symbols-outlined text-[20px]">arrow_drop_down</span>
+<!-- Dropdown options -->
+<div class="hidden absolute right-0 bottom-full mb-2 w-64 p-space-xs rounded-xl bg-surface-container-lowest text-on-surface shadow-xl z-50 flex flex-col text-left" id="actionSubMenu">
+</div></button><button class="flex items-center gap-space-sm p-space-sm rounded-lg hover:bg-surface-container-low transition-colors text-left" onclick="alert('Sending to encrypted vault...')">
+<span class="material-symbols-outlined text-primary text-[18px]">cloud_upload</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold">Send to Private Cloud Vault</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Store with E2EE key</span>
+</div>
+</button>
+<button class="flex items-center gap-space-sm p-space-sm rounded-lg hover:bg-surface-container-low transition-colors text-left" onclick="alert('Starting batch pipeline for 14 files...')">
+<span class="material-symbols-outlined text-secondary text-[18px]">queue</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold">Batch Remaining 13 Files</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Apply same config matrix</span>
+</div>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Batch Drawer Queue (Rendered conditionally/toggled) -->
+<div class="hidden flex flex-col gap-space-md p-space-lg rounded-xl bg-surface-container-low" id="batchQueueDrawer">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-md text-title-md text-on-surface">Multi-File Batch Queue Pipeline</span>
+<span class="px-space-xs py-space-2xs rounded bg-surface-container-high text-primary font-label-sm text-label-sm font-bold">14 Files Staged • 142.6 MB</span>
+</div>
+<button class="font-label-sm text-label-sm text-on-surface-variant hover:text-on-surface" onclick="switchBatchMode(false)">Collapse Queue</button>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-sm rounded-xl bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]">picture_as_pdf</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate">Q3_Tax_Audit_2024.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">14 Pages • XLSX Target</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">Ready</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]">picture_as_pdf</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate">Board_Pitch_Deck_v2.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">32 Pages • PPTX Target</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">Ready</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]">picture_as_pdf</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate">Patent_Filing_US994.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">94 Pages • PDF/A Target</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">Ready</span>
+</div>
+<div class="p-space-sm rounded-xl bg-surface-container-lowest flex items-center justify-between">
+<div class="flex items-center gap-space-sm min-w-0">
+<span class="material-symbols-outlined text-primary text-[20px]">picture_as_pdf</span>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md text-on-surface truncate">Acquisition_Summary.pdf</span>
+<span class="font-label-sm text-label-sm text-on-surface-variant">8 Pages • Markdown Target</span>
+</div>
+</div>
+<span class="font-label-sm text-label-sm text-tertiary font-bold">Ready</span>
+</div>
+</div>
+</div>
+<!-- Active Hardware & Enclave Security Bar -->
+<div class="flex flex-wrap items-center justify-between gap-space-md p-space-md rounded-xl bg-surface-container-low font-label-sm text-label-sm text-on-surface-variant">
+<div class="flex flex-wrap items-center gap-space-xl">
+<span class="flex items-center gap-space-2xs text-tertiary font-bold">
+<span class="material-symbols-outlined text-[16px]">verified</span>
+<span>Zero-Knowledge Enclave Active: No document bits transit outside browser memory</span>
+</span>
+<span class="flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-[16px]">speed</span>
+<span>WASM Threading: WebAssembly 32-bit SIMD compiled</span>
+</span>
+</div>
+<div class="flex items-center gap-space-sm">
+<span>Active Profile: Corporate High-Precision Fidelity v4.2</span>
+</div>
+</div>
+</div>
+</main></div>
+<script>
+  let activeFormat = 'docx';
+
+  function selectFormat(fmt, cardEl) {
+    activeFormat = fmt;
+    
+    // Reset all card styles
+    const cards = document.querySelectorAll('.format-card');
+    cards.forEach(card => {
+      // Remove custom accent bar
+      const bar = card.querySelector('.bg-primary-container');
+      if (bar && bar.classList.contains('absolute')) {
+        bar.remove();
+      }
+    });
+
+    // Add visual bar indicator to clicked card
+    const indicator = document.createElement('div');
+    indicator.className = 'absolute top-0 left-0 bottom-0 w-1.5 bg-primary-container rounded-l-xl';
+    cardEl.prepend(indicator);
+
+    // Update button text and badge
+    const badgeMap = {
+      'docx': 'DOCX (OpenXML Native)',
+      'xlsx': 'XLSX (AI Tabular)',
+      'pptx': 'PPTX (Vector Shapes)',
+      'img': 'Vector / Hi-Res Raster',
+      'md': 'Markdown / HTML5 (LLM)',
+      'pdfa': 'ISO PDF/A Archival',
+      'assets': 'Raw Assets Package'
+    };
+
+    const labelMap = {
+      'docx': 'Convert & Download DOCX',
+      'xlsx': 'Extract & Export XLSX',
+      'pptx': 'Generate & Download PPTX',
+      'img': 'Render & Export High-Res Images',
+      'md': 'Transcribe & Download Markdown',
+      'pdfa': 'Compile ISO PDF/A',
+      'assets': 'Extract Raw Media Archive'
+    };
+
+    const targetBadge = document.getElementById('targetSelectedBadge');
+    if (targetBadge && badgeMap[fmt]) {
+      targetBadge.textContent = badgeMap[fmt];
+    }
+
+    const btnLabel = document.getElementById('convertBtnLabel');
+    if (btnLabel && labelMap[fmt]) {
+      btnLabel.textContent = labelMap[fmt];
+    }
+  }
+
+  function updateFidelity(val) {
+    const badge = document.getElementById('fidelityBadge');
+    if (val < 33) {
+      badge.textContent = 'Flowing Document (Easier editing)';
+    } else if (val < 66) {
+      badge.textContent = 'Hybrid Flow & Spatial Alignment';
+    } else {
+      badge.textContent = 'Exact Visual Positioning (Fixed text boxes)';
+    }
+  }
+
+  function selectEngine(type, el) {
+    document.querySelectorAll('.engine-card').forEach(c => {
+      c.classList.remove('bg-surface-container');
+      c.classList.add('bg-surface-container-low');
+    });
+    el.classList.add('bg-surface-container');
+    el.classList.remove('bg-surface-container-low');
+  }
+
+  function setDpi(btn, dpiText) {
+    document.querySelectorAll('.dpi-btn').forEach(b => {
+      b.classList.remove('bg-surface-container', 'text-primary', 'font-bold');
+      b.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+    });
+    btn.classList.add('bg-surface-container', 'text-primary', 'font-bold');
+    btn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+  }
+
+  function setPageFilter(btn, mode) {
+    document.querySelectorAll('.page-btn').forEach(b => {
+      b.classList.remove('bg-surface-container', 'text-primary', 'font-bold');
+      b.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+    });
+    btn.classList.add('bg-surface-container', 'text-primary', 'font-bold');
+    btn.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+
+    const inputWrap = document.getElementById('customRangeInput');
+    if (mode === 'custom') {
+      inputWrap.classList.remove('hidden');
+    } else {
+      inputWrap.classList.add('hidden');
+    }
+  }
+
+  function switchBatchMode(isBatch) {
+    const drawer = document.getElementById('batchQueueDrawer');
+    const singleBtn = document.getElementById('singleModeBtn');
+    const batchBtn = document.getElementById('batchModeBtn');
+
+    if (isBatch) {
+      drawer.classList.remove('hidden');
+      batchBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+      batchBtn.classList.remove('text-on-surface-variant');
+      singleBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+      singleBtn.classList.add('text-on-surface-variant');
+    } else {
+      drawer.classList.add('hidden');
+      singleBtn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+      singleBtn.classList.remove('text-on-surface-variant');
+      batchBtn.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+      batchBtn.classList.add('text-on-surface-variant');
+    }
+  }
+
+  function toggleActionMenu() {
+    const menu = document.getElementById('actionSubMenu');
+    menu.classList.toggle('hidden');
+  }
+
+  function triggerConversion() {
+    const btn = document.getElementById('convertActionBtn');
+    const originalText = document.getElementById('convertBtnLabel').textContent;
+    
+    document.getElementById('convertBtnLabel').textContent = 'Processing WASM Matrix...';
+    btn.classList.add('opacity-80', 'pointer-events-none');
+
+    setTimeout(() => {
+      document.getElementById('convertBtnLabel').textContent = 'Document Synthesized!';
+      setTimeout(() => {
+        document.getElementById('convertBtnLabel').textContent = originalText;
+        btn.classList.remove('opacity-80', 'pointer-events-none');
+      }, 1400);
+    }, 1800);
+  }
+
+  // Close menus on click outside
+  document.addEventListener('click', function(e) {
+    const actionSubMenu = document.getElementById('actionSubMenu');
+    if (actionSubMenu && !actionSubMenu.contains(e.target) && !e.target.closest('button[onclick="toggleActionMenu()"]')) {
+      actionSubMenu.classList.add('hidden');
+    }
+  });
+</script><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></body></html>

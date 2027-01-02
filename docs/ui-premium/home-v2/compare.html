@@ -1,0 +1,273 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PDF NOVA home: before / after</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f4f2ee;
+        --ink: #1b1c1a;
+        --muted: #5c403c;
+        --line: #d9cfc8;
+        --accent: #c9201d;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131215;
+          --ink: #e9e4e1;
+          --muted: #d2c0bc;
+          --line: #3a3438;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 16px 80px;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          15px/1.55 system-ui,
+          'Segoe UI',
+          sans-serif;
+      }
+      main {
+        max-width: 1500px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+      }
+      h2 {
+        margin: 56px 0 4px;
+        font-size: 19px;
+      }
+      p {
+        margin: 0 0 14px;
+        max-width: 78ch;
+        color: var(--muted);
+      }
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+      .pair.phone {
+        max-width: 860px;
+      }
+      .solo {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+        gap: 16px;
+        align-items: start;
+      }
+      figure {
+        margin: 0;
+      }
+      figcaption {
+        margin-bottom: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      figcaption.after {
+        color: var(--accent);
+      }
+      img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid var(--line);
+        border-radius: 10px;
+      }
+      @media (max-width: 800px) {
+        .pair {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>PDF NOVA home page: before / after</h1>
+      <p>
+        Before = the live site (2026-11-20). After = the local production build of branch
+        <code>claude/home-premium-redesign-4645</code> (not deployed). French pages unless noted. Motion
+        cannot be shown in pictures: open the local page to see the tab pill, the theme change and the hover
+        states.
+      </p>
+
+      <h2>Header and hero (1440 px)</h2>
+      <p>
+        Search field instead of the bordered square, the sun/moon switch, no "Tableau de bord" link, new drop
+        card.
+      </p>
+      <div class="pair">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/desktop-light-fr-top.png" alt="Live header and hero" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/desktop-light-fr-top.png" alt="New header and hero" />
+        </figure>
+      </div>
+
+      <h2>Catalog, Popular view (1440 px)</h2>
+      <p>
+        Tab rail without counts or scrollbar, quieter category headings, compact cards, the new flagship card.
+      </p>
+      <div class="pair">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/desktop-light-fr-catalog.png" alt="Live catalog" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/desktop-light-fr-catalog.png" alt="New catalog" />
+        </figure>
+      </div>
+
+      <h2>Catalog, Convert category (1440 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/desktop-light-fr-catalog-convert.png" alt="Live Convert category" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/desktop-light-fr-catalog-convert.png" alt="New Convert category" />
+        </figure>
+      </div>
+
+      <h2>Dark theme (1440 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/desktop-dark-fr-catalog.png" alt="Live catalog, dark" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/desktop-dark-fr-catalog.png" alt="New catalog, dark" />
+        </figure>
+      </div>
+      <div class="pair" style="margin-top: 16px">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/desktop-dark-fr-top.png" alt="Live hero, dark" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/desktop-dark-fr-top.png" alt="New hero, dark" />
+        </figure>
+      </div>
+
+      <h2>Phone (390 px)</h2>
+      <div class="pair phone">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/mobile-light-fr-top.png" alt="Live phone header and hero" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/mobile-light-fr-top.png" alt="New phone header and hero" />
+        </figure>
+      </div>
+      <div class="pair phone" style="margin-top: 16px">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/mobile-light-fr-catalog.png" alt="Live phone catalog" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/mobile-light-fr-catalog.png" alt="New phone catalog" />
+        </figure>
+      </div>
+      <div class="pair phone" style="margin-top: 16px">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/mobile-dark-fr-catalog.png" alt="Live phone catalog, dark" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/mobile-dark-fr-catalog.png" alt="New phone catalog, dark" />
+        </figure>
+      </div>
+
+      <h2>Tablet (820 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/tablet-light-fr-catalog.png" alt="Live tablet catalog" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/tablet-light-fr-catalog.png" alt="New tablet catalog" />
+        </figure>
+      </div>
+
+      <h2>Arabic, right to left (1440 px)</h2>
+      <div class="pair">
+        <figure>
+          <figcaption>Before</figcaption>
+          <img src="before/desktop-light-ar-catalog.png" alt="Live Arabic catalog" />
+        </figure>
+        <figure>
+          <figcaption class="after">After</figcaption>
+          <img src="after/desktop-light-ar-catalog.png" alt="New Arabic catalog" />
+        </figure>
+      </div>
+
+      <h2>New states (after only)</h2>
+      <p>
+        Search suggestions and results, the empty state, the flagship card while hovered, a hovered card, the
+        phone tab row with its arrow, and the German header at 1280 px where the search folds into a button.
+      </p>
+      <div class="solo">
+        <figure>
+          <figcaption class="after">Search: suggestions</figcaption>
+          <img src="after/desktop-light-fr-search-suggest.png" alt="Search suggestions" />
+        </figure>
+        <figure>
+          <figcaption class="after">Search: "compres"</figcaption>
+          <img src="after/desktop-light-fr-search-results.png" alt="Search results" />
+        </figure>
+        <figure>
+          <figcaption class="after">Search: nothing matches (dark)</figcaption>
+          <img src="after/desktop-dark-fr-search-empty.png" alt="Search empty state" />
+        </figure>
+        <figure>
+          <figcaption class="after">Search in Arabic</figcaption>
+          <img src="after/desktop-light-ar-search-results.png" alt="Arabic search results" />
+        </figure>
+        <figure>
+          <figcaption class="after">Flagship card, hovered</figcaption>
+          <img src="after/desktop-light-fr-flagship-hover.png" alt="Flagship card hovered" />
+        </figure>
+        <figure>
+          <figcaption class="after">Tool card, hovered</figcaption>
+          <img src="after/desktop-light-fr-card-hover.png" alt="Tool card hovered" />
+        </figure>
+        <figure>
+          <figcaption class="after">Phone tab row</figcaption>
+          <img src="after/mobile-light-fr-tabs.png" alt="Phone tab row with arrow" />
+        </figure>
+        <figure>
+          <figcaption class="after">German header, 1280 px</figcaption>
+          <img src="after/laptop-light-de-header.png" alt="German header with folded search" />
+        </figure>
+        <figure>
+          <figcaption class="after">German search, opened by synonym "verklein"</figcaption>
+          <img src="after/laptop-light-de-search-results.png" alt="German search expanded" />
+        </figure>
+      </div>
+    </main>
+  </body>
+</html>

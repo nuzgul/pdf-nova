@@ -1,0 +1,6 @@
+Signature fonts (SIL Open Font License 1.1), from Fontsource:
+- dancing-script.woff2 — Dancing Script, Copyright The Dancing Script Project Authors
+- great-vibes.woff2 — Great Vibes, Copyright TypeSETit
+- caveat.woff2 — Caveat, Copyright The Caveat Project Authors
+
+Full license: https://openfontlicense.org

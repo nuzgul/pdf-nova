@@ -1,0 +1,214 @@
+import type { DeepPartial } from '@/i18n/format';
+import type { Messages } from '../en';
+
+const home: DeepPartial<Messages['home']> = {
+  meta: {
+    // PDF NOVA — Free PDF Editor: Edit PDF Text, Convert, Merge & Sign
+    title: 'PDF NOVA: editor PDF gratis para editar texto, convertir y firmar',
+    // Edit the existing text in any PDF and keep its original style. Merge, split, compress, convert and sign too — free, in your browser, files stay on your device.
+    description:
+      'Edite el texto existente de un PDF y conserve su estilo original. También puede unir, dividir, comprimir, convertir y firmar, gratis y en el navegador.',
+  },
+  hero: {
+    // All-in-one PDF workspace • Core tools run in your browser
+    eyebrow: 'Espacio de trabajo PDF todo en uno • Las herramientas principales se ejecutan en su navegador',
+    // Everything you need for PDFs.
+    titleLine1: 'Todo lo que necesita para sus PDF.',
+    // In one place.
+    titleLine2: 'En un solo lugar.',
+    // Edit, merge, convert, sign and organize PDFs with free browser tools, including OCR and password protection. Explore the full directory to find the right tool for the job.
+    intro:
+      'Edite, combine, convierta, firme y organice PDF con herramientas gratuitas del navegador, incluidos OCR, protección con contraseña y un escáner de documentos que convierte sus fotos en PDF limpios. Explore el directorio completo para encontrar la herramienta adecuada para cada tarea.',
+    // No upload for local tools
+    noUpload: 'Sin subida de archivos en las herramientas locales',
+    // No sign-up required
+    noSignUp: 'No requiere registro',
+    // No watermarks
+    noWatermarks: 'Sin marcas de agua',
+    previewNote: 'Una sesión real en el editor de PDF NOVA, grabada en el navegador.',
+  },
+  // All {count} tools
+  marquee: 'Las {count} herramientas',
+  pauseMotion: 'Pausar la animación',
+  catalog: {
+    // Architectural dock // document tools
+    // Precision Instruments Catalog
+    title: 'Catálogo de instrumentos de precisión',
+    // Focused tools for everyday document work. Choose an instrument and get started.
+    intro: 'Herramientas concretas para el trabajo diario con documentos. Elija un instrumento y empiece.',
+    // Filter tools
+    filterLabel: 'Filtrar herramientas',
+    // Popular tools
+    popular: 'Herramientas populares',
+    groups: {
+      edit: {
+        // Edit & Markup
+        label: 'Editar y anotar',
+        // Edit & document markup
+        title: 'Edición y anotación de documentos',
+      },
+      convert: {
+        // Convert
+        label: 'Convertir',
+        // Convert, collate & text extraction
+        title: 'Conversión, compaginación y extracción de texto',
+      },
+      organize: {
+        // Organize
+        label: 'Organizar',
+        // Pages & document structure
+        title: 'Páginas y estructura del documento',
+      },
+      security: {
+        // Security
+        label: 'Seguridad',
+        // Security & privacy
+        title: 'Seguridad y privacidad',
+      },
+      sign: {
+        // Sign & Forms
+        label: 'Firma y formularios',
+        // Signatures & interactive forms
+        title: 'Firmas y formularios interactivos',
+      },
+      ai: {
+        // Intelligence
+        label: 'Inteligencia',
+        // Compare & document intelligence
+        title: 'Comparación e inteligencia documental',
+      },
+    },
+    groupCount: '{count} herramientas',
+    viewAll: 'Ver las {count}',
+    scrollPrev: 'Categorías anteriores',
+    scrollNext: 'Más categorías',
+    // Flagship instrument
+    flagshipEyebrow: 'Instrumento estrella',
+    // {tool} & Document Markup
+    flagshipTitle: '{tool} y anotación de documentos',
+    // Add text, images and annotations. Match detected text styles with visual replacement overlays.
+    flagshipBody:
+      'Añada texto, imágenes y anotaciones. Iguale los estilos de texto detectados con superposiciones visuales de reemplazo.',
+    // Direct object manipulation
+    flagshipDetail: 'Manipulación directa de objetos',
+    // In your browser
+    inBrowser: 'En su navegador',
+    // Not available yet
+    notAvailable: 'Aún no disponible',
+    // Open {tool}
+    openTool: 'Abrir {tool}',
+    // Launch Editor
+    launchEditor: 'Abrir el editor',
+    scanEyebrow: 'Escáner en el navegador',
+    scanTitle: 'Convierta una foto del móvil en un PDF escaneado',
+    scanBody:
+      'Fotografíe una página: PDF NOVA detecta sus bordes, la endereza y corrige las sombras y la luz amarilla, como un escáner plano.',
+    scanDetail: 'Recorte y perspectiva corregidos automáticamente',
+    scanCta: 'Escanear un documento',
+    makeEyebrow: 'Plantillas en tu navegador',
+    makeTitle: 'CV y facturas con aspecto profesional',
+    makeBody:
+      'Crea un CV con puntuación ATS y mejoras con IA, o una factura con el IVA calculado, tu firma y tu sello. Descarga un PDF listo para imprimir.',
+    makeDetail: 'Puntuación ATS, revisión con IA y sellos en Pro',
+    makeCta: 'Crear un CV',
+    makeInvoiceCta: 'Crear una factura',
+    // Explore
+    // Explore all {count} tools in the directory
+    allTools: 'Explore las {count} herramientas del directorio',
+  },
+  security: {
+    // Document architecture // Privacy & performance
+    eyebrow: 'Arquitectura documental // Privacidad y rendimiento',
+    // A Lighter Way to Work with PDFs.
+    title: 'Una forma más ligera de trabajar con PDF.',
+    // Start in your browser. Choose local tools for everyday work, with clear boundaries around server-dependent features.
+    intro:
+      'Empiece en su navegador. Elija herramientas locales para el trabajo diario, con límites claros en las funciones que dependen del servidor.',
+    light: {
+      // Know your processing route
+      eyebrow: 'Conozca su ruta de procesamiento',
+      // Choose the right tool for the job
+      title: 'Elija la herramienta adecuada para cada tarea',
+      items: [
+        {
+          // Provider-dependent conversions
+          title: 'Conversiones que dependen de un proveedor',
+          // Office conversions need an available server engine. Availability is shown before you begin.
+          body: 'Las conversiones de Office necesitan un motor de servidor disponible. La disponibilidad se muestra antes de empezar.',
+        },
+        {
+          // AI is an optional service
+          title: 'La IA es un servicio opcional',
+          // AI tools require a configured provider. Their data handling differs from local PDF processing.
+          body: 'Las herramientas de IA requieren un proveedor configurado. Su tratamiento de los datos difiere del procesamiento local de PDF.',
+        },
+        {
+          // Understand editing limits
+          title: 'Conozca los límites de la edición',
+          // Text replacement uses a visual overlay. Permanent redaction is a separate tool that rebuilds affected pages.
+          body: 'El reemplazo de texto usa una superposición visual. La censura permanente es una herramienta aparte que reconstruye las páginas afectadas.',
+        },
+      ],
+      // Check tool availability
+      link: 'Consultar la disponibilidad de las herramientas',
+    },
+    dark: {
+      // Browser-based document workspace
+      eyebrow: 'Espacio de trabajo documental en el navegador',
+      // Local core tools
+      tag: 'Herramientas principales locales',
+      // PDF NOVA Browser Runtime
+      title: 'Entorno de ejecución de PDF NOVA en el navegador',
+      items: [
+        {
+          // No desktop installation
+          title: 'Sin instalación de escritorio',
+          // Open a tool and work in your browser. PDF engines load when you need them.
+          body: 'Abra una herramienta y trabaje en su navegador. Los motores PDF se cargan cuando los necesita.',
+        },
+        {
+          // Your files stay on your device
+          title: 'Sus archivos permanecen en su dispositivo',
+          // Local tools process documents in browser workers. Files are not uploaded for those operations.
+          body: 'Las herramientas locales procesan los documentos en workers del navegador. Los archivos no se suben en esas operaciones.',
+        },
+        {
+          // Continue where you left off
+          title: 'Continúe donde lo dejó',
+          // The active PDF carries between compatible tools. Local recovery restores the committed file after a refresh.
+          body: 'El PDF activo pasa de una herramienta compatible a otra. La recuperación local restaura el archivo confirmado tras recargar la página.',
+        },
+      ],
+      // Read our privacy approach
+      link: 'Lea nuestro enfoque de privacidad',
+    },
+  },
+  metrics: {
+    // Workspace capabilities
+    label: 'Capacidades del espacio de trabajo',
+    // 01 // Local tools
+    localLabel: '01 // Herramientas locales',
+    // Implemented browser tools
+    localNote: 'Herramientas de navegador implementadas',
+    // 02 // Access
+    accessLabel: '02 // Acceso',
+    // No sign-up
+    accessValue: 'Sin registro',
+    // Start with free local tools
+    accessNote: 'Empiece con herramientas locales gratuitas',
+    // 03 // Documents
+    documentsLabel: '03 // Documentos',
+    // One session
+    documentsValue: 'Una sesión',
+    // Reuse your PDF across compatible tools
+    documentsNote: 'Reutilice su PDF en las herramientas compatibles',
+    // 04 // Privacy
+    privacyLabel: '04 // Privacidad',
+    // Your device
+    privacyValue: 'Su dispositivo',
+    // Local processing for core tools
+    privacyNote: 'Procesamiento local en las herramientas principales',
+  },
+};
+
+export default home;

@@ -1,0 +1,1 @@
+export const ic_stop = "M300-660v360-360Zm-60 420v-480h480v480H240Zm60-60h360v-360H300v360Z";

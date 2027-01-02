@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base { html, body { margin: 0; padding: 0; } body { overscroll-behavior: none; } main > :first-child { margin-top: 0 !important; } main > :last-child { margin-bottom: 0 !important; } } ::-webkit-scrollbar { display: none; }</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "on-tertiary-fixed-variant": "#005137", "surface-dim": "#d2d9f4", "on-primary-fixed": "#0f0069", "surface-container-high": "#e2e7ff", "error": "#ba1a1a", "on-tertiary": "#ffffff", "secondary-fixed-dim": "#c3c0ff", "primary-fixed-dim": "#c3c0ff", "surface-container": "#eaedff", "primary-container": "#4f46e5", "tertiary-container": "#006e4c", "surface-bright": "#faf8ff", "background": "#faf8ff", "on-tertiary-fixed": "#002114", "inverse-primary": "#c3c0ff", "tertiary-fixed": "#85f8c4", "primary-fixed": "#e2dfff", "on-error-container": "#93000a", "secondary-fixed": "#e3dfff", "tertiary": "#005338", "tertiary-fixed-dim": "#68dba9", "on-surface-variant": "#464555", "inverse-surface": "#283044", "on-primary": "#ffffff", "surface-variant": "#dae2fd", "surface-container-lowest": "#ffffff", "on-secondary-fixed-variant": "#372abf", "on-secondary-container": "#fffbff", "outline-variant": "#c7c4d8", "outline": "#777587", "surface": "#faf8ff", "on-surface": "#131b2e", "inverse-on-surface": "#eef0ff", "on-secondary": "#ffffff", "secondary": "#4e45d5", "on-tertiary-container": "#7df1bd", "surface-container-highest": "#dae2fd", "error-container": "#ffdad6", "on-secondary-fixed": "#100069", "surface-tint": "#4d44e3", "on-primary-container": "#dad7ff", "on-background": "#131b2e", "on-error": "#ffffff", "on-primary-fixed-variant": "#3323cc", "surface-container-low": "#f2f3ff", "primary": "#3525cd", "secondary-container": "#6860ef" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": { "gutter-desktop": "1.5rem", "margin": "1rem", "space-xs": "0.375rem", "space-lg": "1rem", "space-2xs": "0.25rem", "space-sm": "0.5rem", "gutter-tablet": "1.5rem", "margin-desktop": "2rem", "gutter": "1rem", "margin-tablet": "1.5rem", "space-xl": "1.5rem", "space-2xl": "2rem", "space-md": "0.75rem" }, "fontFamily": { "headline-xl": ["Inter"], "body-sm": ["Inter"], "title-sm": ["Inter"], "section-header": ["Inter"], "label-md": ["Inter"], "label-sm": ["Inter"], "headline-md": ["Inter"], "body-lg": ["Inter"], "headline-lg": ["Inter"], "headline-xl-mobile": ["Inter"], "body-md": ["Inter"], "title-md": ["Inter"], "headline-sm": ["Inter"] }, "fontSize": { "headline-xl": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-sm": ["12px", { "lineHeight": "18px", "letterSpacing": "0", "fontWeight": "400" }], "title-sm": ["14px", { "lineHeight": "20px", "letterSpacing": "0", "fontWeight": "600" }], "section-header": ["11px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }], "label-md": ["13px", { "lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "500" }], "label-sm": ["11px", { "lineHeight": "16px", "letterSpacing": "0.02em", "fontWeight": "500" }], "headline-md": ["22px", { "lineHeight": "30px", "letterSpacing": "-0.015em", "fontWeight": "600" }], "body-lg": ["16px", { "lineHeight": "24px", "letterSpacing": "0", "fontWeight": "400" }], "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "headline-xl-mobile": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.02em", "fontWeight": "600" }], "body-md": ["14px", { "lineHeight": "21px", "letterSpacing": "0", "fontWeight": "400" }], "title-md": ["16px", { "lineHeight": "24px", "letterSpacing": "-0.01em", "fontWeight": "600" }], "headline-sm": ["18px", { "lineHeight": "26px", "letterSpacing": "-0.01em", "fontWeight": "600" }] } } } };</script></head><body class="bg-surface font-body-md text-on-surface antialiased"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg shadow-[0_1px_8px_rgba(0,0,0,0.04)] overflow-y-auto"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center gap-space-sm"><img alt="Brand logo. - Primary color: #4f46e5 - Font: inter - Mode: light - Roundness: rounded-md" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="flex flex-col"><div class="flex items-center gap-space-2xs"><span class="font-title-sm text-title-sm tracking-tight text-on-surface font-bold">PDF NOW</span><span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-1.5 py-0.5 rounded">PRO</span></div><span class="font-label-sm text-label-sm text-on-surface-variant font-medium tracking-wider uppercase">STUDIO</span></div></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Workspace</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary shadow-sm font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="home-dashboard" href="#">Home Dashboard</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="pdf-studio" href="#">PDF Studio</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="ai-copilot" href="#">AI Copilot</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="create-pdf" href="#">Create PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="all-tools" href="#">All Tools</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="files-and-cloud" href="#">Files &amp; Cloud</a></nav></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Tools Studio</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary shadow-sm font-semibold"><a aria-current="page" class="flex items-center px-space-md py-space-sm rounded-lg transition-colors bg-primary-container text-on-primary shadow-sm font-semibold" data-path="unlock-pdf" href="#">Unlock PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="split-pdf" href="#">Split PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="crop-pdf" href="#">Crop PDF</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="merge-pdf" href="#">Merge PDF</a></nav></div><div class="flex flex-col gap-space-md"><div class="px-space-lg"><span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant opacity-80">Account</span></div><nav class="flex flex-col gap-space-2xs px-space-md" data-active-classes="bg-primary-container text-on-primary font-semibold"><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="subscription" href="#">Subscription</a><a class="flex items-center px-space-md py-space-sm rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors font-label-md text-label-md" data-path="settings" href="#">Settings</a></nav></div></div><div class="px-space-md pt-space-lg"><div class="bg-surface-container-lowest p-space-md rounded-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] flex flex-col gap-space-xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface font-semibold">Cloud Storage</span><span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-medium"><span class="material-symbols-outlined text-[14px]">lock</span>Encrypted</span></div><div class="w-full bg-surface-container h-1.5 rounded-full overflow-hidden"><div class="bg-primary h-full w-[8.4%] rounded-full"></div></div><div class="flex items-center justify-between pt-space-2xs"><span class="font-body-sm text-body-sm text-on-surface-variant">4.2 / 50 GB</span><a class="font-label-sm text-label-sm text-primary hover:text-on-primary-fixed-variant font-semibold transition-colors" data-path="subscription" href="#">Upgrade</a></div></div></div></aside><div class="pl-64"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)] z-40 flex items-center justify-between px-space-lg"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><div class="relative w-full flex items-center"><span class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant">search</span><input class="w-full bg-surface-container-low pl-10 pr-12 py-space-xs rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest transition-all" placeholder="Search documents, tools, actions..." type="text"/><div class="absolute right-space-md flex items-center gap-0.5 bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm"><span>⌘</span><span>K</span></div></div><div class="hidden xl:flex items-center gap-space-xs whitespace-nowrap bg-surface-container-low px-space-md py-space-xs rounded-full"><span class="relative flex h-2 w-2"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-tertiary-fixed-dim opacity-75"></span><span class="relative inline-flex rounded-full h-2 w-2 bg-tertiary"></span></span><span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Sync: Google Drive • E2EE Active</span></div></div><div class="flex items-center gap-space-md"><button class="bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-md text-label-md font-semibold px-space-md py-space-xs rounded-xl flex items-center gap-space-2xs transition-colors"><span class="material-symbols-outlined text-[18px]">add</span><span>New / Upload</span></button><button class="relative p-space-xs rounded-xl text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-colors flex items-center justify-center"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="relative pt-16 bg-surface"><div class="flex flex-col w-full">
+<!-- Sub-Header / Enclave Meta Strip -->
+<div class="px-space-2xl py-space-lg bg-surface flex flex-col gap-space-sm">
+<div class="flex flex-wrap items-center justify-between gap-space-md">
+<!-- Breadcrumbs & Document Title Context -->
+<div class="flex flex-col gap-space-2xs">
+<nav class="flex items-center gap-space-xs font-label-sm text-label-sm text-on-surface-variant">
+<span class="hover:text-primary cursor-pointer transition-colors">Workspace</span>
+<span class="material-symbols-outlined text-[13px] opacity-40">chevron_right</span>
+<span class="hover:text-primary cursor-pointer transition-colors">Security &amp; Enclave</span>
+<span class="material-symbols-outlined text-[13px] opacity-40">chevron_right</span>
+<span class="text-on-surface font-semibold">Unlock PDF &amp; Password Decryption Enclave</span>
+</nav>
+<div class="flex items-baseline gap-space-md">
+<h1 class="font-headline-md text-headline-md tracking-tight text-on-surface flex items-center gap-space-xs">
+            Password Decryption Enclave
+            <span class="bg-primary-fixed text-on-primary-fixed font-label-sm text-label-sm px-2 py-0.5 rounded-full uppercase tracking-wider font-semibold">Client WASM Enclave</span>
+</h1>
+</div>
+</div>
+<!-- Trust Badges -->
+<div class="flex flex-wrap items-center gap-space-xs">
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-tertiary">memory</span>
+<span>Hardware WebCrypto AES-256</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-primary">wifi_off</span>
+<span>Air-Gapped Zero Ping</span>
+</div>
+<div class="flex items-center gap-1.5 px-space-sm py-1 rounded-full bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm shadow-sm">
+<span class="material-symbols-outlined text-[15px] text-on-surface-variant">verified_user</span>
+<span>ISO 32000 Conformance</span>
+</div>
+</div>
+</div>
+<!-- Active File Banner Card -->
+<div class="bg-surface-container-lowest p-space-md rounded-xl shadow-sm flex flex-wrap items-center justify-between gap-space-md mt-space-2xs">
+<div class="flex items-center gap-space-md min-w-0">
+<div class="w-12 h-12 rounded-xl bg-error-container text-on-error-container flex items-center justify-center shrink-0">
+<span class="material-symbols-outlined text-[26px]">lock</span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-space-xs flex-wrap">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold truncate max-w-md">Restricted_Board_Resolution_2025_Encrypted.pdf</span>
+<span class="px-2 py-0.5 rounded bg-error-container text-on-error-container font-label-sm text-label-sm font-semibold tracking-wide">AES-256 R6 Cipher</span>
+<span class="px-2 py-0.5 rounded bg-surface-container-high text-on-surface font-label-sm text-label-sm">Owner &amp; User Lock</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant mt-0.5">
+            36 Pages • 22.4 MB • Encrypted with Acrobat Standard v9.0+ • Dual Envelope Hash: PBKDF2-HMAC-SHA512
+          </p>
+</div>
+</div>
+<div class="flex items-center gap-space-sm shrink-0">
+<button class="px-space-md py-1.5 rounded-lg bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md transition-colors flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px]">swap_horiz</span>
+<span>Switch Target</span>
+</button>
+<button class="p-1.5 rounded-lg bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high transition-colors">
+<span class="material-symbols-outlined text-[20px]">info</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Primary 3-Column Studio Canvas -->
+<div class="px-space-2xl pb-space-2xl grid grid-cols-12 gap-space-lg items-start">
+<!-- LEFT PANEL: Decryption Vault & Credential Modes (Width: 3.5 cols) -->
+<section class="col-span-12 xl:col-span-4 flex flex-col gap-space-lg">
+<!-- Credential Modes Panel -->
+<div class="bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Decryption Vault</span>
+<span class="font-label-sm text-label-sm text-tertiary flex items-center gap-1 font-semibold">
+<span class="material-symbols-outlined text-[14px]">shield</span> WebAssembly Native
+          </span>
+</div>
+<!-- Mode Selectors Tab Strip -->
+<div class="grid grid-cols-3 gap-1 bg-surface-container-low p-1 rounded-xl">
+<button class="py-space-xs px-space-xs rounded-lg text-center font-label-sm text-label-sm font-semibold bg-surface-container-lowest text-primary shadow-sm transition-all flex flex-col items-center gap-1" id="mode-pass">
+<span class="material-symbols-outlined text-[18px]">password</span>
+<span>Passphrase</span>
+</button>
+<button class="py-space-xs px-space-xs rounded-lg text-center font-label-sm text-label-sm font-medium text-on-surface-variant hover:text-on-surface transition-all flex flex-col items-center gap-1" id="mode-yubi">
+<span class="material-symbols-outlined text-[18px]">usb</span>
+<span>FIDO / YubiKey</span>
+</button>
+<button class="py-space-xs px-space-xs rounded-lg text-center font-label-sm text-label-sm font-medium text-on-surface-variant hover:text-on-surface transition-all flex flex-col items-center gap-1" id="mode-cert">
+<span class="material-symbols-outlined text-[18px]">badge</span>
+<span>.p12 / PKI Cert</span>
+</button>
+</div>
+<!-- Passphrase Form Block -->
+<div class="flex flex-col gap-space-md">
+<div class="flex flex-col gap-space-2xs">
+<div class="flex items-center justify-between">
+<label class="font-title-sm text-title-sm text-on-surface font-semibold" for="pass-input">Master or User Password</label>
+<button class="font-label-sm text-label-sm text-primary hover:underline">Paste Key</button>
+</div>
+<div class="relative flex items-center">
+<span class="material-symbols-outlined absolute left-space-md text-[20px] text-on-surface-variant">key</span>
+<input class="w-full bg-surface-container-low pl-11 pr-12 py-space-sm rounded-xl font-body-md text-body-md text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-lowest transition-all" id="pass-input" placeholder="Enter password to decrypt..." type="password" value="Resolution-Master-2025#"/>
+<button class="absolute right-space-md text-on-surface-variant hover:text-on-surface" id="toggle-pass-visibility">
+<span class="material-symbols-outlined text-[20px]" id="eye-icon">visibility</span>
+</button>
+</div>
+</div>
+<!-- Entropy & Strength Meter -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex flex-col gap-space-2xs">
+<div class="flex items-center justify-between">
+<span class="font-label-sm text-label-sm text-on-surface-variant font-medium">Entropy Evaluation</span>
+<span class="font-label-sm text-label-sm text-tertiary font-semibold flex items-center gap-1">
+<span class="w-2 h-2 rounded-full bg-tertiary"></span> 98.4 Bits (High Strength)
+              </span>
+</div>
+<div class="grid grid-cols-4 gap-1.5 h-1.5 my-1">
+<div class="bg-tertiary rounded-full"></div>
+<div class="bg-tertiary rounded-full"></div>
+<div class="bg-tertiary rounded-full"></div>
+<div class="bg-tertiary rounded-full"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Match found in local pre-loaded enterprise keyring. Key schedule verified.</span>
+</div>
+<!-- Quick Checkboxes -->
+<div class="flex flex-col gap-space-xs">
+<label class="flex items-center gap-space-sm cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Retain key in memory for this session (Auto-purge on close)</span>
+</label>
+<label class="flex items-center gap-space-sm cursor-pointer select-none">
+<input checked="" class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+<span class="font-body-sm text-body-sm text-on-surface">Auto-detect UTF-8 / Hex string encoded salts</span>
+</label>
+</div>
+</div>
+<!-- Local WASM Speed Hash Gauge & Dictionary Probe -->
+<div class="bg-surface-container p-space-md rounded-xl flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[18px] text-primary">bolt</span>
+              Local Hardware Accelerators
+            </span>
+<span class="bg-surface-container-high px-2 py-0.5 rounded text-primary font-label-sm text-label-sm font-semibold">WebGPU Active</span>
+</div>
+<!-- Gauge Visual Representation -->
+<div class="flex items-center gap-space-md">
+<div class="relative w-16 h-16 shrink-0 flex items-center justify-center">
+<svg class="w-16 h-16 -rotate-90" viewbox="0 0 36 36">
+<path class="text-surface-variant stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-width="3.5"></path>
+<path class="text-primary stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke-dasharray="82, 100" stroke-linecap="round" stroke-width="3.5"></path>
+</svg>
+<span class="absolute font-label-sm text-label-sm font-bold text-on-surface">450k</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-label-md text-label-md font-semibold text-on-surface">450,000 hashes/sec</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Client-side WASM PBKDF2 pipeline ready for parallel wordlist fallback.</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-space-xs">
+<button class="font-label-sm text-label-sm text-primary hover:text-on-primary-fixed-variant font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[15px]">search_check</span>
+              Probe Known Enterprise Dictionaries
+            </button>
+<span class="font-label-sm text-label-sm text-on-surface-variant">0 ms latency</span>
+</div>
+</div>
+<!-- Master Zero-Knowledge Notice -->
+<div class="bg-surface-container-low p-space-md rounded-xl flex items-start gap-space-sm">
+<span class="material-symbols-outlined text-tertiary text-[20px] shrink-0 mt-0.5">verified</span>
+<div class="flex flex-col gap-0.5">
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Zero-Knowledge Guarantee</span>
+<p class="font-body-sm text-body-sm text-on-surface-variant leading-relaxed">
+              Decryption is evaluated 100% inside client WebAssembly memory sandbox. No keys, hashes, or unencrypted document byte streams ever leave this local CPU thread.
+            </p>
+</div>
+</div>
+</div>
+<!-- Quick Cryptographic Specs Card -->
+<div class="bg-surface-container-lowest p-space-lg rounded-xl shadow-sm flex flex-col gap-space-sm">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Security Protocol Metadata</span>
+<div class="grid grid-cols-2 gap-space-sm text-left">
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Handler Version</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">V=5 (Revision 6)</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Key Length</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface">256-bit CBC (Zero IV)</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Permissions Mask</span>
+<span class="font-label-md text-label-md font-semibold text-on-surface font-mono">0xFFFFF0C0</span>
+</div>
+<div class="bg-surface-container-low p-space-sm rounded-lg flex flex-col">
+<span class="font-label-sm text-label-sm text-on-surface-variant">Metadata Encrypted</span>
+<span class="font-label-md text-label-md font-semibold text-tertiary">Yes (True)</span>
+</div>
+</div>
+</div>
+</section>
+<!-- CENTER PANEL: Document Verification & Security Policy Inspector (Width: 5.5 cols) -->
+<section class="col-span-12 xl:col-span-5 flex flex-col gap-space-lg">
+<!-- Interactive Viewport Card -->
+<div class="bg-surface-container-lowest rounded-xl shadow-sm flex flex-col overflow-hidden">
+<!-- Viewport Header Toolbar -->
+<div class="px-space-md py-space-sm bg-surface-container-low flex flex-wrap items-center justify-between gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-title-sm text-title-sm text-on-surface font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px] text-tertiary">visibility</span>
+              Live Sandbox Preview
+            </span>
+<span class="bg-surface-container-high px-2 py-0.5 rounded text-on-surface-variant font-label-sm text-label-sm font-medium">Page 1 of 36</span>
+</div>
+<div class="flex items-center gap-space-xs">
+<div class="flex items-center bg-surface-container-lowest rounded-lg p-0.5 shadow-sm">
+<button class="p-1 hover:bg-surface-container rounded text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<span class="font-label-sm text-label-sm px-2 text-on-surface font-semibold">100%</span>
+<button class="p-1 hover:bg-surface-container rounded text-on-surface-variant hover:text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+</div>
+<button class="px-space-sm py-1 rounded-lg bg-primary-fixed text-on-primary-fixed hover:bg-primary-fixed-dim font-label-sm text-label-sm font-semibold flex items-center gap-1 transition-colors" id="diff-toggle-btn">
+<span class="material-symbols-outlined text-[15px]">compare</span>
+              Permissions Diff
+            </button>
+</div>
+</div>
+<!-- Document Sheet Render Area -->
+<div class="p-space-lg bg-surface-container flex justify-center items-center min-h-[540px] relative overflow-hidden">
+<!-- Virtual Document Canvas (Paper-plane metaphor) -->
+<div class="relative w-full max-w-[460px] bg-surface-container-lowest rounded-xl shadow-xl p-space-xl flex flex-col gap-space-md select-none">
+<!-- Watermark / Security Hologram Stamp in preview -->
+<div class="absolute top-4 right-4 flex items-center gap-1 px-2 py-0.5 rounded bg-tertiary/10 text-tertiary font-label-sm text-label-sm font-semibold uppercase tracking-wider">
+<span class="material-symbols-outlined text-[14px]">lock_open</span> Decrypted State
+            </div>
+<!-- Page Header Mock -->
+<div class="flex flex-col border-b-2 border-surface-container pb-space-sm">
+<span class="font-section-header text-section-header uppercase tracking-widest text-on-surface-variant font-bold">VANGUARD PACIFIC ASSET CORP</span>
+<h2 class="font-headline-sm text-headline-sm text-on-surface tracking-tight font-bold mt-1">RESTRICTED BOARD RESOLUTION #2025-08B</h2>
+<span class="font-label-sm text-label-sm text-on-surface-variant mt-0.5">Session: Executive Committee Closed Briefing • November 12, 2025</span>
+</div>
+<!-- Document Text Body (Revealing state with transitional animation cues) -->
+<div class="flex flex-col gap-space-xs font-body-sm text-body-sm text-on-surface leading-relaxed">
+<p class="font-medium text-on-surface">
+                1. <span class="font-semibold text-primary">Authorization of Strategic Restructuring:</span> The Board of Directors hereby confers full irrevocable authority to execute the capital reorganization under Schedule 4-A.
+              </p>
+<!-- Financial Mini-Table -->
+<div class="my-space-xs bg-surface-container-low rounded-lg p-space-sm flex flex-col gap-1.5">
+<div class="flex justify-between items-center font-label-sm text-label-sm text-on-surface-variant font-semibold">
+<span>Tranche Designation</span>
+<span>Allocation ($M)</span>
+<span>Yield Vector</span>
+</div>
+<div class="flex justify-between items-center font-body-sm text-body-sm text-on-surface font-mono">
+<span>Tier 1 Senior Notes</span>
+<span class="font-semibold text-primary">$450.00M</span>
+<span class="text-tertiary font-semibold">+4.85% SOFR</span>
+</div>
+<div class="flex justify-between items-center font-body-sm text-body-sm text-on-surface font-mono">
+<span>Mezzanine Liquidity</span>
+<span class="font-semibold text-primary">$185.50M</span>
+<span class="text-tertiary font-semibold">+7.20% Fixed</span>
+</div>
+</div>
+<p class="text-on-surface-variant">
+                2. <span class="font-semibold text-on-surface">Confidentiality Protocol Waiver:</span> Upon unsealing of this master envelope, previous restrictions governed under Non-Disclosure Addendum IV shall be harmonized for public register submission.
+              </p>
+</div>
+<!-- Redacted Lock Lifting Micro-Banner Overlay -->
+<div class="mt-space-xs bg-surface-container p-space-sm rounded-lg flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-tertiary text-[20px]">check_circle</span>
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">Byte stream decrypted cleanly via AES Key schedule</span>
+</div>
+<span class="font-mono font-label-sm text-label-sm text-on-surface-variant">0 error flushes</span>
+</div>
+<!-- Fake Signatures Line -->
+<div class="pt-space-md flex items-end justify-between border-t border-surface-container-high mt-space-xs">
+<div class="flex flex-col">
+<div class="font-mono text-xs text-on-surface-variant underline decoration-dotted mb-1">E-Signed via HSM Enclave</div>
+<span class="font-label-sm text-label-sm font-bold text-on-surface">D. Chen, Corporate Secretary</span>
+</div>
+<div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center text-primary font-bold text-xs">
+                SEAL
+              </div>
+</div>
+</div>
+</div>
+</div>
+<!-- Permissions Diff Matrix Inspector -->
+<div class="bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-primary text-[20px]">tune</span>
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Policy Enforcement &amp; Permissions Diff</span>
+</div>
+<span class="px-2 py-0.5 rounded bg-tertiary-fixed text-on-tertiary-fixed font-label-sm text-label-sm font-semibold">4 Locks Ready to Lift</span>
+</div>
+<div class="flex flex-col gap-space-xs">
+<!-- Diff Row 1: Printing -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between transition-colors hover:bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-error">print_disabled</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">High-Resolution Printing</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Currently prevented by Owner policy bit 3</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm font-semibold">
+<span class="text-error line-through">Blocked</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>
+<span class="text-tertiary bg-surface-container-lowest px-2 py-0.5 rounded shadow-sm">100% Unrestricted</span>
+</div>
+</div>
+<!-- Diff Row 2: Content Extraction -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between transition-colors hover:bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-error">content_copy</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Content Copying &amp; Extraction</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Disables clipboard OCR and screen readers</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm font-semibold">
+<span class="text-error line-through">Restricted</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>
+<span class="text-tertiary bg-surface-container-lowest px-2 py-0.5 rounded shadow-sm">Full Copy Permitted</span>
+</div>
+</div>
+<!-- Diff Row 3: Form Modifications -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between transition-colors hover:bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-error">edit_document</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Form Fields &amp; Document Assembly</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Prevents page re-ordering, insertion, and signing</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm font-semibold">
+<span class="text-error line-through">Locked</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>
+<span class="text-tertiary bg-surface-container-lowest px-2 py-0.5 rounded shadow-sm">Writable &amp; Editable</span>
+</div>
+</div>
+<!-- Diff Row 4: Annotations -->
+<div class="p-space-sm rounded-lg bg-surface-container-low flex items-center justify-between transition-colors hover:bg-surface-container">
+<div class="flex items-center gap-space-sm">
+<span class="material-symbols-outlined text-[20px] text-error">comment</span>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Annotations &amp; Highlights</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Read-only restriction</span>
+</div>
+</div>
+<div class="flex items-center gap-space-xs font-label-sm text-label-sm font-semibold">
+<span class="text-error line-through">Read-Only</span>
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">arrow_forward</span>
+<span class="text-tertiary bg-surface-container-lowest px-2 py-0.5 rounded shadow-sm">Full Collaboration</span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- RIGHT PANEL: Decryption Actions & Output Sanitization (Width: 3 cols) -->
+<section class="col-span-12 xl:col-span-3 flex flex-col gap-space-lg">
+<!-- Primary Decrypt Action Hub -->
+<div class="bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col gap-space-lg">
+<div class="flex flex-col gap-1">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Enclave Execution</span>
+<span class="font-title-sm text-title-sm font-semibold text-on-surface">Sanitization Target</span>
+</div>
+<!-- Master Trigger Button -->
+<button class="w-full bg-primary hover:bg-on-primary-fixed-variant text-on-primary font-label-md text-label-md font-semibold py-3.5 px-space-md rounded-xl flex items-center justify-center gap-space-xs shadow-md hover:shadow-lg transition-all active:scale-[0.99]" id="main-decrypt-btn">
+<span class="material-symbols-outlined text-[20px]">lock_open</span>
+<span>Decrypt &amp; Strip All Restrictions</span>
+</button>
+<button class="w-full bg-surface-container text-on-surface hover:bg-surface-container-high font-label-md text-label-md font-semibold py-2.5 px-space-md rounded-xl flex items-center justify-center gap-space-xs transition-colors">
+<span class="material-symbols-outlined text-[18px]">save_as</span>
+<span>Save As New Unrestricted PDF</span>
+</button>
+<!-- Post Decryption Radio Options -->
+<div class="flex flex-col gap-space-sm pt-space-xs border-t border-surface-container">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface uppercase tracking-wide">Output Profile &amp; Strategy</span>
+<label class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input checked="" class="mt-0.5 accent-primary text-primary focus:ring-0 cursor-pointer" name="decrypt-mode" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Strip Original Envelope</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Permanently unencrypts standard document streams.</span>
+</div>
+</label>
+<label class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input class="mt-0.5 accent-primary text-primary focus:ring-0 cursor-pointer" name="decrypt-mode" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Re-Encrypt With New Key</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Update credentials without owner password.</span>
+</div>
+</label>
+<label class="flex items-start gap-space-sm p-space-sm rounded-lg bg-surface-container-low hover:bg-surface-container cursor-pointer transition-colors">
+<input class="mt-0.5 accent-primary text-primary focus:ring-0 cursor-pointer" name="decrypt-mode" type="radio"/>
+<div class="flex flex-col">
+<span class="font-label-md text-label-md font-semibold text-on-surface">Purge Owner Locks Only</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Retain document opening passphrase.</span>
+</div>
+</label>
+</div>
+<!-- Archival Output Standard -->
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">inventory_2</span>
+<span class="font-label-sm text-label-sm font-medium text-on-surface">Export as ISO PDF/A-2b</span>
+</div>
+<input class="w-4 h-4 rounded text-primary focus:ring-0 cursor-pointer accent-primary" type="checkbox"/>
+</div>
+</div>
+<!-- Decryption Audit Log & Checksum Card -->
+<div class="bg-surface-container-lowest p-space-xl rounded-xl shadow-sm flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-section-header text-section-header uppercase tracking-wider text-on-surface-variant">Cryptographic Audit</span>
+<span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span>
+</div>
+<div class="flex flex-col gap-space-xs font-mono">
+<div class="flex flex-col gap-0.5">
+<span class="font-label-sm text-label-sm font-sans text-on-surface-variant">Calculated SHA-256 Origin:</span>
+<span class="bg-surface-container-low p-1.5 rounded text-[11px] text-on-surface break-all select-all font-mono">
+              e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855
+            </span>
+</div>
+<div class="flex flex-col gap-0.5 mt-1">
+<span class="font-label-sm text-label-sm font-sans text-on-surface-variant">AES-GCM Tag Checksum:</span>
+<span class="bg-surface-container-low p-1.5 rounded text-[11px] text-on-surface break-all select-all font-mono">
+              8f14e45fceea167a5a36dedd4bea2543
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-1.5 pt-space-xs border-t border-surface-container">
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface-variant">Entropy verification</span>
+<span class="font-semibold text-tertiary">Passed (0.9998)</span>
+</div>
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface-variant">X.509 Certificate Chain</span>
+<span class="font-semibold text-on-surface">Valid / Unrevoked</span>
+</div>
+<div class="flex justify-between items-center font-body-sm text-body-sm">
+<span class="text-on-surface-variant">Memory Sandbox Heap</span>
+<span class="font-semibold text-on-surface">Isolated (44.8 MB)</span>
+</div>
+</div>
+</div>
+</section>
+</div>
+</div>
+<script>
+  // Simple micro-interactions for interactive password enclave
+  (function() {
+    const passInput = document.getElementById('pass-input');
+    const togglePassBtn = document.getElementById('toggle-pass-visibility');
+    const eyeIcon = document.getElementById('eye-icon');
+    const mainDecryptBtn = document.getElementById('main-decrypt-btn');
+
+    if (togglePassBtn && passInput && eyeIcon) {
+      togglePassBtn.addEventListener('click', function() {
+        if (passInput.type === 'password') {
+          passInput.type = 'text';
+          eyeIcon.textContent = 'visibility_off';
+        } else {
+          passInput.type = 'password';
+          eyeIcon.textContent = 'visibility';
+        }
+      });
+    }
+
+    if (mainDecryptBtn) {
+      mainDecryptBtn.addEventListener('click', function() {
+        const originalText = mainDecryptBtn.innerHTML;
+        mainDecryptBtn.disabled = true;
+        mainDecryptBtn.innerHTML = `
+          <span class="material-symbols-outlined text-[20px] animate-spin">refresh</span>
+          <span>Evaluating WebCrypto Keystream...</span>
+        `;
+        setTimeout(function() {
+          mainDecryptBtn.innerHTML = `
+            <span class="material-symbols-outlined text-[20px]">check_circle</span>
+            <span>Document Unlocked & Saved!</span>
+          `;
+          mainDecryptBtn.classList.remove('bg-primary');
+          mainDecryptBtn.classList.add('bg-tertiary');
+          setTimeout(function() {
+            mainDecryptBtn.disabled = false;
+            mainDecryptBtn.innerHTML = originalText;
+            mainDecryptBtn.classList.remove('bg-tertiary');
+            mainDecryptBtn.classList.add('bg-primary');
+          }, 3000);
+        }, 1200);
+      });
+    }
+
+    // Tab switching visual effect for modes
+    const modeBtns = [
+      document.getElementById('mode-pass'),
+      document.getElementById('mode-yubi'),
+      document.getElementById('mode-cert')
+    ];
+
+    modeBtns.forEach(btn => {
+      if (!btn) return;
+      btn.addEventListener('click', function() {
+        modeBtns.forEach(b => {
+          b.classList.remove('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+          b.classList.add('text-on-surface-variant', 'font-medium');
+        });
+        btn.classList.add('bg-surface-container-lowest', 'text-primary', 'shadow-sm', 'font-semibold');
+        btn.classList.remove('text-on-surface-variant', 'font-medium');
+      });
+    });
+  })();
+</script></main></div></body></html>

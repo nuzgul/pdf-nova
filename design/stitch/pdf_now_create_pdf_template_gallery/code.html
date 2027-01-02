@@ -1,0 +1,876 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={"darkMode":"class","theme":{"extend":{"colors":{"inverse-surface":"#283044","inverse-primary":"#c3c0ff","surface-tint":"#4d44e3","secondary-fixed":"#e3dfff","on-secondary":"#ffffff","surface-container-low":"#f2f3ff","on-tertiary-container":"#7df1bd","primary-fixed":"#e2dfff","surface-container-high":"#e2e7ff","on-error":"#ffffff","on-primary":"#ffffff","error":"#ba1a1a","secondary-container":"#6860ef","on-secondary-container":"#fffbff","on-surface":"#131b2e","secondary-fixed-dim":"#c3c0ff","tertiary-container":"#006e4c","on-primary-container":"#dad7ff","on-surface-variant":"#464555","on-secondary-fixed-variant":"#372abf","outline-variant":"#c7c4d8","surface-bright":"#faf8ff","primary-container":"#4f46e5","surface-container-lowest":"#ffffff","on-secondary-fixed":"#100069","tertiary":"#005338","surface-container-highest":"#dae2fd","primary":"#3525cd","on-tertiary-fixed-variant":"#005137","inverse-on-surface":"#eef0ff","on-error-container":"#93000a","tertiary-fixed-dim":"#68dba9","surface":"#faf8ff","on-primary-fixed":"#0f0069","surface-dim":"#d2d9f4","on-background":"#131b2e","surface-container":"#eaedff","primary-fixed-dim":"#c3c0ff","on-tertiary-fixed":"#002114","background":"#faf8ff","on-primary-fixed-variant":"#3323cc","outline":"#777587","surface-variant":"#dae2fd","tertiary-fixed":"#85f8c4","secondary":"#4e45d5","on-tertiary":"#ffffff","error-container":"#ffdad6"},"borderRadius":{"DEFAULT":"0.25rem","lg":"0.5rem","xl":"0.75rem","full":"9999px"},"spacing":{"gutter":"1rem","gutter-tablet":"1.5rem","space-2xl":"2rem","space-sm":"0.5rem","gutter-desktop":"1.5rem","space-lg":"1rem","margin-tablet":"1.5rem","space-xl":"1.5rem","space-md":"0.75rem","space-2xs":"0.25rem","margin":"1rem","margin-desktop":"2rem","space-xs":"0.375rem"},"fontFamily":{"headline-xl-mobile":["Inter"],"title-md":["Inter"],"headline-lg":["Inter"],"headline-md":["Inter"],"body-md":["Inter"],"body-lg":["Inter"],"title-sm":["Inter"],"section-header":["Inter"],"headline-sm":["Inter"],"label-md":["Inter"],"body-sm":["Inter"],"label-sm":["Inter"],"headline-xl":["Inter"]},"fontSize":{"headline-xl-mobile":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"title-md":["16px",{"lineHeight":"24px","letterSpacing":"-0.01em","fontWeight":"600"}],"headline-lg":["28px",{"lineHeight":"36px","letterSpacing":"-0.02em","fontWeight":"600"}],"headline-md":["22px",{"lineHeight":"30px","letterSpacing":"-0.015em","fontWeight":"600"}],"body-md":["14px",{"lineHeight":"21px","letterSpacing":"0","fontWeight":"400"}],"body-lg":["16px",{"lineHeight":"24px","letterSpacing":"0","fontWeight":"400"}],"title-sm":["14px",{"lineHeight":"20px","letterSpacing":"0","fontWeight":"600"}],"section-header":["11px",{"lineHeight":"16px","letterSpacing":"0.05em","fontWeight":"600"}],"headline-sm":["18px",{"lineHeight":"26px","letterSpacing":"-0.01em","fontWeight":"600"}],"label-md":["13px",{"lineHeight":"18px","letterSpacing":"0.01em","fontWeight":"500"}],"body-sm":["12px",{"lineHeight":"18px","letterSpacing":"0","fontWeight":"400"}],"label-sm":["11px",{"lineHeight":"16px","letterSpacing":"0.02em","fontWeight":"500"}],"headline-xl":["36px",{"lineHeight":"44px","letterSpacing":"-0.02em","fontWeight":"600"}]}}}};</script></head><body class="bg-surface font-body-md text-body-md text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-64 bg-surface-container-low z-50 flex flex-col justify-between py-space-lg"><div class="flex flex-col gap-space-lg"><div class="px-space-lg flex items-center justify-between"><a class="flex items-center gap-space-sm" data-path="dashboard" href="#"><div class="w-9 h-9 rounded-xl bg-primary-container flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[20px]">picture_as_pdf</span></div><div class="flex flex-col"><span class="font-title-sm text-title-sm text-on-surface leading-tight">PDF NOW</span><span class="font-label-sm text-label-sm text-primary tracking-wide font-bold">PRO STUDIO</span></div></a></div><div class="px-space-md"><button class="w-full flex items-center justify-center gap-space-sm py-space-sm px-space-md rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all shadow-sm"><span class="material-symbols-outlined text-[18px]">add_circle</span><span>New / Upload</span></button></div><nav class="flex flex-col gap-space-2xs px-space-sm" data-active-classes="bg-surface-container-high text-primary font-title-sm rounded-xl"><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="dashboard" href="#"><span class="material-symbols-outlined text-[20px]">grid_view</span><span class="font-label-md text-label-md">Home Dashboard</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="editor" href="#"><span class="material-symbols-outlined text-[20px]">edit_document</span><span class="font-label-md text-label-md">PDF Studio</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="ai-intelligence" href="#"><span class="material-symbols-outlined text-[20px]">neurology</span><span class="font-label-md text-label-md">AI Copilot</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="templates" href="#"><span class="material-symbols-outlined text-[20px]">dashboard_customize</span><span class="font-label-md text-label-md">Create PDF</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="tools" href="#"><span class="material-symbols-outlined text-[20px]">apps</span><span class="font-label-md text-label-md">All Tools</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="files" href="#"><span class="material-symbols-outlined text-[20px]">cloud_done</span><span class="font-label-md text-label-md">Files &amp; Cloud</span></a><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="pricing" href="#"><span class="material-symbols-outlined text-[20px]">workspace_premium</span><span class="font-label-md text-label-md">Subscription</span></a></nav></div><div class="px-space-sm flex flex-col gap-space-2xs"><div class="mx-space-sm p-space-sm rounded-xl bg-surface-container flex flex-col gap-space-2xs"><div class="flex items-center justify-between"><span class="font-label-sm text-label-sm text-on-surface-variant">Cloud Storage</span><span class="font-label-sm text-label-sm text-primary font-bold">4.2 / 50 GB</span></div><div class="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden"><div class="w-[15%] h-full bg-primary-container rounded-full"></div></div></div><a class="flex items-center gap-space-sm px-space-md py-space-sm rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all" data-path="settings" href="#"><span class="material-symbols-outlined text-[20px]">settings</span><span class="font-label-md text-label-md">Settings</span></a></div></aside><div class="pl-64 flex flex-col min-h-screen"><header class="fixed top-0 left-64 right-0 h-16 bg-surface/85 backdrop-blur-xl z-40 flex items-center justify-between px-space-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-space-lg flex-1 max-w-xl"><img alt="Brand logo. - Primary color: #4f46e5
+- Font: inter
+- Mode: light
+- Roundness: rounded-md
+" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1VOMUL6vqtAfyThSw4LpLyPtCcsZ-1J7BTCDqzuzLDRzxz09lsUUTlR5PaNx6LwIMaPlJ855XKVBO6u1HZiBIN9xfPbrbcQy2yVQSjWOHfJ2pByaJ5zrMPQiAkawHfBHCHksFWhzXc2J93kL92Abe5v7OuXVS83ep73jIWRgePXJ5O1f_dx1Y9LIfb6xzyNm_UdFAUci_t8AczjR3UsXPcWe89po3Y0AnHoGADCJpNvo1orusCF3RJBmw"/><div class="relative w-full"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">search</span><input class="w-full h-10 pl-10 pr-12 rounded-xl bg-surface-container-lowest text-on-surface placeholder:text-on-surface-variant font-body-sm text-body-sm outline-none focus:ring-1 focus:ring-primary shadow-sm" placeholder="Search documents, OCR text, or commands... (⌘K)" readonly="" type="text"/><kbd class="absolute right-3 top-1/2 -translate-y-1/2 font-label-sm text-label-sm bg-surface-container-high px-1.5 py-0.5 rounded text-on-surface-variant">⌘K</kbd></div></div><div class="flex items-center gap-space-md"><div class="hidden lg:flex items-center gap-space-sm px-space-md py-space-xs rounded-lg bg-surface-container-low"><span class="flex h-2 w-2 rounded-full bg-tertiary"></span><span class="font-label-sm text-label-sm text-on-surface-variant">Sync: Google Drive • E2EE Active</span></div><button class="w-10 h-10 rounded-xl flex items-center justify-center text-on-surface-variant hover:bg-surface-container transition-colors relative"><span class="material-symbols-outlined text-[20px]">notifications</span><span class="absolute top-2.5 right-2.5 w-2 h-2 rounded-full bg-error"></span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 flex-1 bg-surface px-space-xl pb-10"><div class="flex flex-col w-full">
+<!-- Interactive Modal Container for Quick Preview (Client-side interactive state) -->
+<div class="fixed inset-0 z-50 hidden bg-inverse-surface/40 backdrop-blur-sm flex items-center justify-center p-space-lg transition-opacity duration-200" id="preview-modal">
+<div class="bg-surface-container-lowest rounded-xl max-w-3xl w-full p-space-xl shadow-xl flex flex-col gap-space-lg transform transition-transform duration-200 scale-95" id="modal-card">
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-space-md">
+<div class="w-10 h-10 rounded-lg bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[24px]">description</span>
+</div>
+<div>
+<h3 class="font-headline-sm text-headline-sm text-on-surface" id="modal-title">Template Inspection</h3>
+<p class="font-label-sm text-label-sm text-on-surface-variant" id="modal-meta">Client-side compiled WASM document schema v2.4</p>
+</div>
+</div>
+<button class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant transition-colors" onclick="closePreviewModal()">
+<span class="material-symbols-outlined text-[18px]">close</span>
+</button>
+</div>
+<div class="bg-surface-container-low rounded-xl p-space-lg max-h-[60vh] overflow-y-auto flex flex-col gap-space-md">
+<div class="bg-surface-container-lowest p-space-xl rounded-lg shadow-sm flex flex-col gap-space-md font-body-sm text-body-sm text-on-surface">
+<div class="flex justify-between items-start pb-space-sm bg-surface-container-lowest">
+<div>
+<div class="font-title-sm text-title-sm text-primary font-bold">PDF NOW SECURE ENGINE</div>
+<div class="font-label-sm text-label-sm text-outline">COMPLIANCE CODE: ISO 19005-3 / SEC-2026-X</div>
+</div>
+<span class="px-space-sm py-space-2xs bg-tertiary-container/10 text-tertiary font-label-sm text-label-sm rounded-md font-semibold flex items-center gap-space-2xs">
+<span class="material-symbols-outlined text-[14px]">verified</span> Zero-Knowledge Enclave
+            </span>
+</div>
+<div class="h-2.5 w-3/4 bg-surface-container rounded"></div>
+<div class="h-2 w-full bg-surface-container-high rounded"></div>
+<div class="h-2 w-5/6 bg-surface-container-high rounded"></div>
+<div class="grid grid-cols-2 gap-space-md my-space-sm">
+<div class="p-space-sm rounded bg-surface-container-low flex flex-col gap-space-2xs">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">PARTY A (DISCLOSER)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Global Enterprise Core, Inc. Delaware LLC</span>
+</div>
+<div class="p-space-sm rounded bg-surface-container-low flex flex-col gap-space-2xs">
+<span class="font-label-sm text-label-sm font-semibold text-on-surface">PARTY B (RECIPIENT)</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Authorized Independent Contractor Entity</span>
+</div>
+</div>
+<div class="flex items-center justify-between p-space-sm bg-surface-container-high/60 rounded">
+<span class="font-label-sm text-label-sm text-on-surface-variant">WASM Compilation Latency</span>
+<span class="font-label-sm text-label-sm font-semibold text-primary">3.12ms (Native Client Sandbox)</span>
+</div>
+</div>
+</div>
+<div class="flex items-center justify-end gap-space-md pt-space-xs">
+<button class="px-space-lg py-space-sm rounded-xl font-label-md text-label-md text-on-surface-variant hover:bg-surface-container transition-colors" onclick="closePreviewModal()">
+          Close Inspector
+        </button>
+<button class="px-space-xl py-space-sm rounded-xl bg-primary-container text-on-primary font-label-md text-label-md hover:bg-secondary-container transition-all flex items-center gap-space-xs shadow-sm">
+<span>Open in PDF Studio</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Header & Primary Command Actions -->
+<section class="flex flex-col gap-space-xl pb-space-xl">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-lg">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-space-xs">
+<span class="px-space-sm py-space-2xs rounded-full bg-primary-fixed text-primary font-label-sm text-label-sm font-bold uppercase tracking-wider">
+            Blueprint Repository
+          </span>
+<span class="text-on-surface-variant font-label-sm text-label-sm">• Release 2026.4.1</span>
+</div>
+<h1 class="font-headline-xl text-headline-xl text-on-surface tracking-tight">Document Blueprint &amp; Template Gallery</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-3xl">
+          Choose from 240+ legally vetted, ISO-compliant templates. Customize fields with live WebAssembly compilation.
+        </p>
+</div>
+<div class="flex items-center gap-space-md shrink-0">
+<button class="flex items-center gap-space-xs px-space-lg py-space-sm rounded-xl bg-surface-container-low text-primary hover:bg-surface-container font-label-md text-label-md transition-all shadow-sm">
+<span class="material-symbols-outlined text-[18px]">file_upload</span>
+<span>Import Custom JSON/PDF Template</span>
+</button>
+<button class="flex items-center gap-space-xs px-space-lg py-space-sm rounded-xl bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all shadow-md">
+<span class="material-symbols-outlined text-[18px]">auto_awesome</span>
+<span>Generate with AI Copilot</span>
+</button>
+</div>
+</div>
+<!-- Live Search & Global Filter Bar -->
+<div class="bg-surface-container-lowest rounded-xl p-space-md shadow-sm flex flex-col lg:flex-row items-center gap-space-md">
+<div class="relative flex-1 w-full">
+<span class="material-symbols-outlined absolute left-3.5 top-1/2 -translate-y-1/2 text-outline text-[20px]">search</span>
+<input class="w-full h-11 pl-11 pr-24 rounded-lg bg-surface-container-low text-on-surface placeholder:text-outline font-body-md text-body-md outline-none focus:bg-surface-container-lowest transition-colors" id="templateSearchInput" oninput="handleSearch(this.value)" placeholder="Search templates by keyword, document type, or legal jurisdiction... (⌘K)" type="text"/>
+<div class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-space-2xs text-outline font-label-sm text-label-sm bg-surface-container px-2 py-0.5 rounded">
+<span>⌘</span><span>K</span>
+</div>
+</div>
+<div class="flex items-center gap-space-sm w-full lg:w-auto overflow-x-auto pb-1 lg:pb-0">
+<!-- Format Selector -->
+<div class="flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 shrink-0">
+<span class="font-label-sm text-label-sm text-outline mr-space-xs">Format:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface outline-none cursor-pointer">
+<option>All Formats</option>
+<option>A4 Standard</option>
+<option>US Letter</option>
+</select>
+</div>
+<!-- Tier Selector -->
+<div class="flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 shrink-0">
+<span class="font-label-sm text-label-sm text-outline mr-space-xs">Tier:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface outline-none cursor-pointer">
+<option>All Tiers</option>
+<option>Free Only</option>
+<option>Pro Enclave Only</option>
+</select>
+</div>
+<!-- Language Selector -->
+<div class="flex items-center bg-surface-container-low rounded-lg px-space-sm py-1.5 shrink-0">
+<span class="font-label-sm text-label-sm text-outline mr-space-xs">Language:</span>
+<select class="bg-transparent font-label-md text-label-md text-on-surface outline-none cursor-pointer">
+<option>English (US/UK)</option>
+<option>French (FR)</option>
+<option>German (DE)</option>
+<option>Spanish (ES)</option>
+</select>
+</div>
+<button class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant transition-colors shrink-0" title="Reset Filters">
+<span class="material-symbols-outlined text-[18px]">filter_alt_off</span>
+</button>
+</div>
+</div>
+<!-- Category Pill Filter Navigation -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-space-xs scrollbar-none">
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-primary-container text-on-primary transition-all shrink-0" onclick="setCategory('all', this)">
+<span>All Templates</span>
+<span class="text-on-primary-container font-label-sm text-label-sm bg-primary/40 px-1.5 py-0.5 rounded-full">240+</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all shrink-0" onclick="setCategory('billing', this)">
+<span>Invoices &amp; Billing</span>
+<span class="text-outline font-label-sm text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">42</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all shrink-0" onclick="setCategory('proposals', this)">
+<span>Business Proposals &amp; NDAs</span>
+<span class="text-outline font-label-sm text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">38</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all shrink-0" onclick="setCategory('employment', this)">
+<span>Employment &amp; CVs</span>
+<span class="text-outline font-label-sm text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">29</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all shrink-0" onclick="setCategory('contracts', this)">
+<span>Legal Contracts &amp; Agendas</span>
+<span class="text-outline font-label-sm text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">45</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all shrink-0" onclick="setCategory('certificates', this)">
+<span>Certificates &amp; Receipts</span>
+<span class="text-outline font-label-sm text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">31</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all shrink-0" onclick="setCategory('medical', this)">
+<span>Medical &amp; Real Estate</span>
+<span class="text-outline font-label-sm text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">25</span>
+</button>
+<button class="category-pill flex items-center gap-space-xs px-space-md py-space-xs rounded-full font-label-md text-label-md bg-surface-container-low text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-all shrink-0" onclick="setCategory('tax', this)">
+<span>Tax &amp; Corporate Compliance</span>
+<span class="text-outline font-label-sm text-label-sm bg-surface-container px-1.5 py-0.5 rounded-full">30</span>
+</button>
+</div>
+</section>
+<!-- Gallery Grid (8 Curated Cards) -->
+<section class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-space-xl" id="templateGrid">
+<!-- CARD 1: Executive MSA -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="contracts proposals" data-title="Executive Master Services Agreement (MSA) v2.4">
+<div class="flex flex-col gap-space-md">
+<!-- Top Card Badge Row -->
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-primary-fixed text-primary font-label-sm text-label-sm rounded-md font-bold tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">verified_user</span> PRO • Enclave Verified
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview (Two-Column Contract Metaphor) -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pb-space-xs">
+<div class="flex items-center gap-1 text-primary">
+<span class="material-symbols-outlined text-[16px]">account_balance</span>
+<span class="text-[9px] font-bold tracking-wider">MSA AGREEMENT</span>
+</div>
+<div class="w-4 h-4 rounded-full bg-primary/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-[10px] text-primary">verified</span>
+</div>
+</div>
+<!-- Scaled contract lines -->
+<div class="h-2 w-4/5 bg-on-surface-variant/20 rounded-sm"></div>
+<div class="h-1.5 w-full bg-on-surface-variant/15 rounded-sm"></div>
+<div class="h-1.5 w-11/12 bg-on-surface-variant/15 rounded-sm"></div>
+<div class="grid grid-cols-2 gap-1.5 pt-2">
+<div class="h-12 bg-surface-container-lowest rounded p-1 flex flex-col gap-1">
+<div class="h-1 w-2/3 bg-on-surface-variant/20 rounded"></div>
+<div class="h-1 w-full bg-on-surface-variant/10 rounded"></div>
+<div class="h-1 w-4/5 bg-on-surface-variant/10 rounded"></div>
+</div>
+<div class="h-12 bg-surface-container-lowest rounded p-1 flex flex-col gap-1">
+<div class="h-1 w-2/3 bg-on-surface-variant/20 rounded"></div>
+<div class="h-1 w-full bg-on-surface-variant/10 rounded"></div>
+<div class="h-1 w-3/4 bg-on-surface-variant/10 rounded"></div>
+</div>
+</div>
+</div>
+<!-- Deliverables schedule & signature mock -->
+<div class="flex flex-col gap-1.5 pt-2">
+<div class="h-1.5 w-full bg-on-surface-variant/15 rounded-sm"></div>
+<div class="flex items-center justify-between pt-1">
+<div class="flex flex-col gap-0.5">
+<div class="h-1 w-10 bg-primary/40 rounded"></div>
+<span class="text-[8px] text-outline">Party A Signature</span>
+</div>
+<div class="flex flex-col gap-0.5 items-end">
+<div class="h-1 w-10 bg-primary/40 rounded"></div>
+<span class="text-[8px] text-outline">KYC Stamp</span>
+</div>
+</div>
+</div>
+<!-- Hover quick preview overlay -->
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<!-- Info Area -->
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Executive Master Services Agreement (MSA) v2.4
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>4 Pages</span>
+<span>•</span>
+<span class="text-tertiary font-medium">ISO 19005-3 PDF/A</span>
+<span>•</span>
+<span>12.4k Uses</span>
+</div>
+</div>
+</div>
+<!-- Card Action Buttons -->
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Executive Master Services Agreement (MSA) v2.4', '4 Pages • ISO 19005-3 PDF/A • 12.4k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+<!-- CARD 2: Minimalist Freelance Invoice -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="billing" data-title="Modern Minimalist Freelance Invoice #2026">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm rounded-md font-bold tracking-wide">
+            FREE • Standard Tax Ready
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview: Invoice -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="text-[9px] font-bold text-on-surface">INVOICE #INV-889</span>
+<span class="text-[9px] font-bold text-primary">EUR / USD</span>
+</div>
+<div class="h-2 w-1/2 bg-on-surface-variant/20 rounded-sm"></div>
+<!-- Invoice Table -->
+<div class="bg-surface-container-lowest rounded p-1.5 flex flex-col gap-1 my-1">
+<div class="flex justify-between items-center text-[8px] text-outline font-semibold">
+<span>Description</span>
+<span>Subtotal</span>
+</div>
+<div class="h-1 w-full bg-on-surface-variant/10 rounded"></div>
+<div class="h-1 w-full bg-on-surface-variant/10 rounded"></div>
+<div class="h-1 w-4/5 bg-on-surface-variant/10 rounded"></div>
+</div>
+<div class="flex justify-between items-center pt-1 text-[8px]">
+<span class="text-outline">Tax / VAT (19%)</span>
+<span class="font-bold text-on-surface">$1,420.00</span>
+</div>
+</div>
+<!-- QR Payment Mock -->
+<div class="flex items-center justify-between pt-2">
+<div class="w-8 h-8 rounded bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">qr_code_2</span>
+</div>
+<span class="text-[8px] text-tertiary font-bold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">lock</span> SEPA Compliant
+            </span>
+</div>
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Modern Minimalist Freelance Invoice #2026
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>1 Page</span>
+<span>•</span>
+<span>Multi-Currency</span>
+<span>•</span>
+<span class="text-tertiary font-medium">45.1k Uses</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Modern Minimalist Freelance Invoice #2026', '1 Page • Multi-Currency • 45.1k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+<!-- CARD 3: Bilateral NDA -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="proposals contracts" data-title="Bilateral Non-Disclosure Agreement (NDA)">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-primary-fixed text-primary font-label-sm text-label-sm rounded-md font-bold tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">gavel</span> PRO • Delaware / UK Law
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview: NDA -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="text-[9px] font-bold text-on-surface">MUTUAL NDA</span>
+<span class="text-[8px] text-error font-semibold flex items-center gap-0.5">
+<span class="material-symbols-outlined text-[10px]">shield</span> STRICT
+              </span>
+</div>
+<div class="h-2 w-3/4 bg-on-surface-variant/20 rounded-sm"></div>
+<div class="h-1.5 w-full bg-on-surface-variant/15 rounded-sm"></div>
+<div class="h-1.5 w-5/6 bg-on-surface-variant/15 rounded-sm"></div>
+<div class="p-1 bg-surface-container-lowest rounded text-[8px] text-outline mt-1">
+              "Clause 4.1: Non-Circumvention &amp; Proprietary Trade Secrets..."
+            </div>
+</div>
+<div class="p-1.5 bg-surface-container-highest/80 rounded flex items-center justify-between">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[12px] text-primary">fingerprint</span>
+<span class="text-[8px] font-mono text-on-surface">SHA-256 eSignature Seal</span>
+</div>
+<span class="text-[8px] font-bold text-tertiary">VALID</span>
+</div>
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Bilateral Non-Disclosure Agreement (NDA)
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>2 Pages</span>
+<span>•</span>
+<span class="text-tertiary font-medium">Legal Enclave</span>
+<span>•</span>
+<span>28.9k Uses</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Bilateral Non-Disclosure Agreement (NDA)', '2 Pages • Legal Enclave Verified • 28.9k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+<!-- CARD 4: C-Level Resume -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="employment" data-title="Executive C-Level Resume / Curriculum Vitae">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm rounded-md font-bold tracking-wide">
+            FREE • ATS-Friendly
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview: CV -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center gap-2 pb-space-xs">
+<div class="w-6 h-6 rounded-full bg-secondary-fixed flex items-center justify-center text-primary font-bold text-[10px]">
+                JD
+              </div>
+<div class="flex flex-col">
+<span class="text-[9px] font-bold text-on-surface">JOHNATHAN DOE</span>
+<span class="text-[7px] text-outline">CHIEF TECHNOLOGY OFFICER</span>
+</div>
+</div>
+<!-- Timeline progression -->
+<div class="flex flex-col gap-1 border-l-2 border-primary/20 pl-1.5 ml-1">
+<div class="flex flex-col">
+<span class="text-[8px] font-semibold text-primary">VP of Engineering (2022–2026)</span>
+<span class="text-[7px] text-on-surface-variant">Scaled global infrastructure to 40M DAU</span>
+</div>
+<div class="flex flex-col pt-0.5">
+<span class="text-[8px] font-semibold text-on-surface">Principal Architect (2018–2022)</span>
+<span class="text-[7px] text-on-surface-variant">Zero-trust architecture transition</span>
+</div>
+</div>
+<!-- Skills Matrix Pills -->
+<div class="flex flex-wrap gap-1 pt-1">
+<span class="text-[7px] bg-surface-container-lowest px-1 rounded text-primary">Distributed Systems</span>
+<span class="text-[7px] bg-surface-container-lowest px-1 rounded text-primary">Rust / WASM</span>
+<span class="text-[7px] bg-surface-container-lowest px-1 rounded text-primary">Enterprise AI</span>
+</div>
+</div>
+<div class="text-[8px] text-outline flex items-center justify-between">
+<span>ATS Pass Rate: 99.4%</span>
+<span class="text-tertiary font-bold">Verified</span>
+</div>
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Executive C-Level Resume / Curriculum Vitae
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>2 Pages</span>
+<span>•</span>
+<span>Vector Typography</span>
+<span>•</span>
+<span class="text-tertiary font-medium">64.3k Uses</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Executive C-Level Resume / Curriculum Vitae', '2 Pages • Vector Typography • 64.3k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+<!-- CARD 5: SaaS SLA -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="contracts tax" data-title="Enterprise Software SaaS Service Level Agreement (SLA)">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-primary-fixed text-primary font-label-sm text-label-sm rounded-md font-bold tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">speed</span> PRO • 99.99% Uptime
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview: SLA -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="text-[9px] font-bold text-on-surface">ENTERPRISE SLA</span>
+<span class="text-[8px] bg-tertiary-container/20 text-tertiary font-bold px-1 rounded">TIER 1</span>
+</div>
+<!-- Uptime calculations table -->
+<div class="bg-surface-container-lowest rounded p-1.5 flex flex-col gap-1">
+<div class="flex justify-between text-[7px] font-semibold text-outline">
+<span>Monthly Uptime</span>
+<span>Penalty Credit</span>
+</div>
+<div class="flex justify-between text-[7px] text-on-surface">
+<span>99.90% – 99.99%</span>
+<span class="font-bold text-error">10% Credit</span>
+</div>
+<div class="flex justify-between text-[7px] text-on-surface">
+<span>&lt; 99.00%</span>
+<span class="font-bold text-error">50% Credit</span>
+</div>
+</div>
+<div class="h-1.5 w-full bg-on-surface-variant/15 rounded-sm mt-1"></div>
+<div class="h-1.5 w-3/4 bg-on-surface-variant/15 rounded-sm"></div>
+</div>
+<!-- Incident Response SLA Mock -->
+<div class="flex items-center justify-between p-1 bg-surface-container-high/60 rounded">
+<span class="text-[8px] text-on-surface-variant">Sev-1 Response Time:</span>
+<span class="text-[8px] font-bold text-primary">&lt; 15 Minutes</span>
+</div>
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Enterprise Software SaaS Service Level Agreement (SLA)
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>6 Pages</span>
+<span>•</span>
+<span class="text-tertiary font-medium">Enterprise Verified</span>
+<span>•</span>
+<span>8.7k Uses</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Enterprise Software SaaS Service Level Agreement (SLA)', '6 Pages • Enterprise Verified • 8.7k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+<!-- CARD 6: Contractor & IP Agreement -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="contracts employment" data-title="Independent Contractor Agreement &amp; IP Assignment">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-primary-fixed text-primary font-label-sm text-label-sm rounded-md font-bold tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">copyright</span> PRO • IP Safeguard
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview: IP Assignment -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="text-[9px] font-bold text-on-surface">IP ASSIGNMENT &amp; SOW</span>
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+</div>
+<div class="h-2 w-2/3 bg-on-surface-variant/20 rounded-sm"></div>
+<div class="h-1.5 w-full bg-on-surface-variant/15 rounded-sm"></div>
+<div class="h-1.5 w-4/5 bg-on-surface-variant/15 rounded-sm"></div>
+<div class="p-1.5 bg-surface-container-lowest rounded flex flex-col gap-0.5 mt-1">
+<span class="text-[7px] font-bold text-primary">WORK-FOR-HIRE DOCTRINE</span>
+<span class="text-[7px] text-outline">Exclusive worldwide copyright handover upon milestone release</span>
+</div>
+</div>
+<div class="flex justify-between items-center text-[8px] pt-2">
+<span class="text-outline">Escrow Clause: Active</span>
+<span class="text-tertiary font-bold">Clean Title</span>
+</div>
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Independent Contractor Agreement &amp; IP Assignment
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>3 Pages</span>
+<span>•</span>
+<span class="text-tertiary font-medium">Legal Enclave</span>
+<span>•</span>
+<span>19.2k Uses</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Independent Contractor Agreement &amp; IP Assignment', '3 Pages • Legal Enclave Verified • 19.2k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+<!-- CARD 7: Commercial Lease -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="medical contracts" data-title="Commercial Lease &amp; Property Rental Contract">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-surface-container-high text-on-surface-variant font-label-sm text-label-sm rounded-md font-bold tracking-wide">
+            FREE • Standard Lease
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview: Commercial Lease -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col gap-space-xs">
+<div class="flex items-center justify-between pb-space-xs">
+<span class="text-[9px] font-bold text-on-surface">COMMERCIAL LEASE</span>
+<span class="material-symbols-outlined text-[14px] text-outline">apartment</span>
+</div>
+<div class="h-2 w-3/4 bg-on-surface-variant/20 rounded-sm"></div>
+<!-- Premises schedule -->
+<div class="bg-surface-container-lowest rounded p-1.5 flex flex-col gap-1 mt-1">
+<div class="flex justify-between text-[7px] text-outline">
+<span>Premises: Suite 400</span>
+<span>4,250 SF</span>
+</div>
+<div class="h-1 w-full bg-on-surface-variant/10 rounded"></div>
+<div class="h-1 w-5/6 bg-on-surface-variant/10 rounded"></div>
+</div>
+<div class="text-[7px] text-outline pt-1">
+              "Security Deposit: 3 Months Base Rent held in Segregated FDIC Escrow."
+            </div>
+</div>
+<div class="flex justify-between items-center text-[8px] pt-2">
+<span class="text-outline">Term: 36 Months</span>
+<span class="text-primary font-bold">Standard Triple Net</span>
+</div>
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Commercial Lease &amp; Property Rental Contract
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>5 Pages</span>
+<span>•</span>
+<span>Printable &amp; Fillable</span>
+<span>•</span>
+<span class="text-tertiary font-medium">14.5k Uses</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Commercial Lease &amp; Property Rental Contract', '5 Pages • Printable &amp; Fillable • 14.5k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+<!-- CARD 8: Certificate of Completion -->
+<article class="template-card group bg-surface-container-lowest rounded-xl p-space-md shadow-sm hover:shadow-md transition-all duration-200 flex flex-col justify-between" data-category="certificates" data-title="Formal Certificate of Completion &amp; Achievement">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="px-2 py-0.5 bg-primary-fixed text-primary font-label-sm text-label-sm rounded-md font-bold tracking-wide flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">military_tech</span> PRO • Gold Cryptographic Seal
+          </span>
+<span class="text-outline hover:text-primary cursor-pointer transition-colors" title="Bookmark Blueprint">
+<span class="material-symbols-outlined text-[18px]">bookmark_border</span>
+</span>
+</div>
+<!-- Miniature Document Preview: Landscape Certificate -->
+<div class="relative w-full aspect-[3/4] bg-surface-container-low rounded-lg p-space-md overflow-hidden flex flex-col justify-between group-hover:bg-surface-container transition-colors">
+<div class="flex flex-col items-center gap-space-xs text-center pt-2">
+<span class="material-symbols-outlined text-secondary text-[22px]">workspace_premium</span>
+<span class="text-[9px] font-bold tracking-wider text-on-surface uppercase">Certificate of Excellence</span>
+<div class="h-1 w-12 bg-secondary rounded-full"></div>
+<span class="text-[8px] text-outline pt-1">PROUDLY PRESENTED TO</span>
+<div class="h-2 w-32 bg-primary/20 rounded mt-0.5"></div>
+<span class="text-[7px] text-on-surface-variant max-w-[140px] pt-1">
+              For mastering Advanced Cryptographic PDF Security and Cloud Integrity Workflows
+            </span>
+</div>
+<!-- Ornamental Guilloche & Verification QR -->
+<div class="flex items-center justify-between border-t border-dashed border-outline-variant pt-2">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified</span>
+<span class="text-[7px] font-mono text-outline">ID: 8F2A-99B1</span>
+</div>
+<div class="w-6 h-6 rounded bg-surface-container-highest flex items-center justify-center">
+<span class="material-symbols-outlined text-[14px] text-on-surface-variant">qr_code</span>
+</div>
+</div>
+<div class="absolute inset-0 bg-inverse-surface/10 opacity-0 group-hover:opacity-100 backdrop-blur-[1px] transition-opacity flex items-center justify-center">
+<span class="bg-surface-container-lowest text-on-surface text-label-sm font-label-sm px-space-md py-1 rounded-full shadow-sm">
+              Quick View
+            </span>
+</div>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h2 class="font-title-sm text-title-sm text-on-surface line-clamp-1 group-hover:text-primary transition-colors">
+            Formal Certificate of Completion &amp; Achievement
+          </h2>
+<div class="flex items-center gap-space-xs text-on-surface-variant font-label-sm text-label-sm">
+<span>1 Page</span>
+<span>•</span>
+<span class="text-tertiary font-medium">Guilloche Seal</span>
+<span>•</span>
+<span>11.2k Uses</span>
+</div>
+</div>
+</div>
+<div class="grid grid-cols-2 gap-space-xs pt-space-md">
+<button class="w-full py-1.5 px-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors text-center" onclick="openPreviewModal('Formal Certificate of Completion &amp; Achievement', '1 Page • Vector Guilloche Seal • 11.2k Uses')">
+          Quick Preview
+        </button>
+<button class="w-full py-1.5 px-2 rounded-lg bg-primary-container text-on-primary hover:bg-secondary-container font-label-md text-label-md transition-all text-center flex items-center justify-center gap-1">
+<span>Use</span>
+<span class="material-symbols-outlined text-[16px]">edit_document</span>
+</button>
+</div>
+</article>
+</section>
+<!-- Empty State (Shown when search/filter yields zero items) -->
+<div class="hidden flex-col items-center justify-center py-space-2xl text-center gap-space-md" id="noResultsNotice">
+<div class="w-16 h-16 rounded-2xl bg-surface-container-high flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[32px]">folder_off</span>
+</div>
+<div class="flex flex-col gap-space-2xs">
+<h3 class="font-headline-sm text-headline-sm text-on-surface">No Blueprints Matched Your Query</h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+        Try adjusting your search criteria, clearing category pills, or ask our AI Copilot to generate a custom ISO template from scratch.
+      </p>
+</div>
+<button class="px-space-lg py-space-sm bg-surface-container hover:bg-surface-container-high rounded-xl font-label-md text-label-md text-primary transition-colors" onclick="resetGalleryFilters()">
+      Clear All Filters
+    </button>
+</div>
+<!-- Bottom Pagination & Sandbox Status Footer -->
+<section class="mt-space-2xl pt-space-lg flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-sm font-label-sm text-label-sm text-on-surface-variant">
+<span id="resultsCountText">Showing 1–8 of 240 templates</span>
+<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-tertiary-container/10 text-tertiary font-medium">
+<span class="material-symbols-outlined text-[12px]">bolt</span>
+        All templates compile client-side in browser sandbox
+      </span>
+</div>
+<!-- Pagination Controls -->
+<div class="flex items-center gap-space-2xs">
+<button class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface-variant transition-colors disabled:opacity-40" disabled="">
+<span class="material-symbols-outlined text-[18px]">chevron_left</span>
+</button>
+<button class="w-9 h-9 rounded-lg bg-primary-container text-on-primary font-label-md text-label-md">1</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors">2</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors">3</button>
+<span class="px-2 text-outline">...</span>
+<button class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface font-label-md text-label-md transition-colors">30</button>
+<button class="w-9 h-9 rounded-lg bg-surface-container hover:bg-surface-container-high flex items-center justify-center text-on-surface transition-colors">
+<span class="material-symbols-outlined text-[18px]">chevron_right</span>
+</button>
+</div>
+</section>
+<!-- Interactive JavaScript logic for filtering, search, and inspector modal -->
+<script>
+    let activeCategory = 'all';
+
+    function setCategory(category, element) {
+      activeCategory = category;
+      document.querySelectorAll('.category-pill').forEach(pill => {
+        pill.classList.remove('bg-primary-container', 'text-on-primary');
+        pill.classList.add('bg-surface-container-low', 'text-on-surface-variant');
+        const countSpan = pill.querySelector('span:last-child');
+        if (countSpan) {
+          countSpan.classList.remove('bg-primary/40', 'text-on-primary-container');
+          countSpan.classList.add('bg-surface-container', 'text-outline');
+        }
+      });
+
+      element.classList.remove('bg-surface-container-low', 'text-on-surface-variant');
+      element.classList.add('bg-primary-container', 'text-on-primary');
+      const activeCount = element.querySelector('span:last-child');
+      if (activeCount) {
+        activeCount.classList.remove('bg-surface-container', 'text-outline');
+        activeCount.classList.add('bg-primary/40', 'text-on-primary-container');
+      }
+
+      applyFilters();
+    }
+
+    function handleSearch(term) {
+      applyFilters();
+    }
+
+    function applyFilters() {
+      const searchTerm = (document.getElementById('templateSearchInput').value || '').toLowerCase().trim();
+      const cards = document.querySelectorAll('.template-card');
+      let visibleCount = 0;
+
+      cards.forEach(card => {
+        const categories = (card.getAttribute('data-category') || '').toLowerCase();
+        const title = (card.getAttribute('data-title') || '').toLowerCase();
+        
+        const matchesCategory = activeCategory === 'all' || categories.includes(activeCategory);
+        const matchesSearch = !searchTerm || title.includes(searchTerm) || categories.includes(searchTerm);
+
+        if (matchesCategory && matchesSearch) {
+          card.classList.remove('hidden');
+          card.classList.add('flex');
+          visibleCount++;
+        } else {
+          card.classList.remove('flex');
+          card.classList.add('hidden');
+        }
+      });
+
+      const noResults = document.getElementById('noResultsNotice');
+      const countLabel = document.getElementById('resultsCountText');
+      if (visibleCount === 0) {
+        noResults.classList.remove('hidden');
+        noResults.classList.add('flex');
+        countLabel.textContent = 'Showing 0 templates';
+      } else {
+        noResults.classList.add('hidden');
+        noResults.classList.remove('flex');
+        countLabel.textContent = `Showing 1–${visibleCount} of 240 templates`;
+      }
+    }
+
+    function resetGalleryFilters() {
+      document.getElementById('templateSearchInput').value = '';
+      const allBtn = document.querySelector('.category-pill');
+      if (allBtn) setCategory('all', allBtn);
+      applyFilters();
+    }
+
+    function openPreviewModal(title, meta) {
+      const modal = document.getElementById('preview-modal');
+      const modalCard = document.getElementById('modal-card');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-meta').textContent = meta;
+      
+      modal.classList.remove('hidden');
+      setTimeout(() => {
+        modalCard.classList.remove('scale-95');
+        modalCard.classList.add('scale-100');
+      }, 10);
+    }
+
+    function closePreviewModal() {
+      const modal = document.getElementById('preview-modal');
+      const modalCard = document.getElementById('modal-card');
+      modalCard.classList.remove('scale-100');
+      modalCard.classList.add('scale-95');
+      setTimeout(() => {
+        modal.classList.add('hidden');
+      }, 150);
+    }
+
+    // Keyboard shortcut handler for Command/Ctrl + K
+    window.addEventListener('keydown', (e) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        const input = document.getElementById('templateSearchInput');
+        if (input) input.focus();
+      }
+      if (e.key === 'Escape') {
+        closePreviewModal();
+      }
+    });
+  </script>
+</div></main><footer class="w-full h-9 bg-surface-container-lowest px-space-xl flex items-center justify-between font-label-sm text-label-sm text-on-surface-variant shadow-[0_-1px_6px_rgba(0,0,0,0.02)]"><div class="flex items-center gap-space-lg"><span class="flex items-center gap-space-2xs text-tertiary font-bold"><span class="material-symbols-outlined text-[14px]">shield</span>Zero-Knowledge Secure Enclave Active</span><span class="flex items-center gap-space-2xs"><span class="material-symbols-outlined text-[14px]">bolt</span>WASM Native Client 4.2x Engine</span></div><div class="flex items-center gap-space-md"><span>Latency: 4ms (Local Client)</span><span>Auto-Saved</span></div></footer></div></body></html>

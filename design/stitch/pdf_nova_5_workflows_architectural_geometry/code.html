@@ -1,0 +1,1379 @@
+<!DOCTYPE html>
+
+<html lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="web_standard" name="shell-type"/>
+<title>PDF NOVA — Sovereign Document Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,300..900;1,300..900&amp;family=Space+Grotesk:wght@300..700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<style>
+    @layer base {
+      html, body { margin: 0; padding: 0; }
+      body { overscroll-behavior: none; }
+      main > :first-child { margin-top: 0 !important; }
+      main > :last-child { margin-bottom: 0 !important; }
+    }
+    ::-webkit-scrollbar { display: none; }
+  </style>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+    tailwind.config = {
+      darkMode: "class",
+      theme: {
+        extend: {
+          colors: {
+            "on-primary-fixed-variant": "#930008",
+            "on-secondary-container": "#646265",
+            "error-container": "#ffdad6",
+            "on-error-container": "#93000a",
+            "inverse-on-surface": "#f2f0ed",
+            "surface-container-highest": "#e4e2df",
+            "outline-variant": "#e5bdb8",
+            "surface-bright": "#fbf9f6",
+            "on-secondary-fixed-variant": "#484649",
+            "on-secondary": "#ffffff",
+            "surface-container-lowest": "#ffffff",
+            "on-error": "#ffffff",
+            "on-surface-variant": "#5c403c",
+            "inverse-surface": "#121114",
+            "background": "#fbf9f6",
+            "surface": "#fbf9f6",
+            "primary-fixed": "#ffdad5",
+            "surface-container-high": "#eae8e5",
+            "surface-dim": "#dbdad7",
+            "surface-container": "#efeeeb",
+            "on-background": "#1b1c1a",
+            "on-tertiary": "#ffffff",
+            "inverse-primary": "#ffb4aa",
+            "secondary-container": "#e3dee2",
+            "on-surface": "#1b1c1a",
+            "on-primary-container": "#ffdfdb",
+            "error": "#ba1a1a",
+            "surface-container-low": "#f5f3f0",
+            "tertiary-container": "#6b665e",
+            "tertiary": "#534e47",
+            "on-tertiary-fixed-variant": "#4a463f",
+            "secondary-fixed": "#e6e1e5",
+            "on-secondary-fixed": "#1c1b1e",
+            "primary-fixed-dim": "#ffb4aa",
+            "tertiary-fixed": "#e9e1d7",
+            "secondary-fixed-dim": "#c9c5c9",
+            "on-tertiary-fixed": "#1e1b15",
+            "surface-variant": "#e4e2df",
+            "primary-container": "#c9201d",
+            "secondary": "#605d61",
+            "surface-tint": "#bc1415",
+            "on-primary-fixed": "#410001",
+            "on-tertiary-container": "#ede5db",
+            "tertiary-fixed-dim": "#cdc5bc",
+            "primary": "#a3000a",
+            "on-primary": "#ffffff",
+            "outline": "#906f6b"
+          },
+          borderRadius: {
+            "DEFAULT": "0.125rem",
+            "lg": "0.25rem",
+            "xl": "0.5rem",
+            "full": "0.75rem"
+          },
+          spacing: {
+            "margin-desktop": "2.5rem",
+            "margin-tablet": "1.5rem",
+            "space-md": "0.75rem",
+            "space-lg": "1.25rem",
+            "margin": "1rem",
+            "gutter-desktop": "1.5rem",
+            "space-xs": "0.25rem",
+            "gutter": "1rem",
+            "space-sm": "0.5rem",
+            "space-xl": "2rem"
+          },
+          fontFamily: {
+            "body-lg": ["Hanken Grotesk"],
+            "display-xl-mobile": ["Space Grotesk"],
+            "body-sm": ["Hanken Grotesk"],
+            "label-mono": ["Space Grotesk"],
+            "display-xl": ["Space Grotesk"],
+            "title-sm": ["Space Grotesk"],
+            "headline-lg-mobile": ["Space Grotesk"],
+            "label-caps": ["Space Grotesk"],
+            "headline-md": ["Space Grotesk"],
+            "body-md": ["Hanken Grotesk"],
+            "headline-lg": ["Space Grotesk"]
+          },
+          fontSize: {
+            "body-lg": ["16px", {"lineHeight": "26px", "letterSpacing": "-0.005em", "fontWeight": "400"}],
+            "display-xl-mobile": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "600"}],
+            "body-sm": ["12px", {"lineHeight": "18px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+            "label-mono": ["12px", {"lineHeight": "16px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+            "display-xl": ["56px", {"lineHeight": "64px", "letterSpacing": "-0.03em", "fontWeight": "600"}],
+            "title-sm": ["16px", {"lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "600"}],
+            "headline-lg-mobile": ["26px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+            "label-caps": ["11px", {"lineHeight": "16px", "letterSpacing": "0.08em", "fontWeight": "600"}],
+            "headline-md": ["22px", {"lineHeight": "28px", "letterSpacing": "-0.01em", "fontWeight": "500"}],
+            "body-md": ["14px", {"lineHeight": "22px", "letterSpacing": "0em", "fontWeight": "400"}],
+            "headline-lg": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "600"}]
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-surface text-on-surface font-body-md text-body-md antialiased min-h-screen relative selection:bg-primary-container selection:text-on-primary">
+<!-- GLOBAL GEOMETRIC DRAFTING CANVAS UNDERLAY -->
+<div class="pointer-events-none fixed inset-0 z-0 overflow-hidden">
+<!-- Subtle warm blurs -->
+<div class="absolute -top-32 -right-32 w-[720px] h-[720px] rounded-full bg-secondary-container/40 blur-3xl"></div>
+<div class="absolute top-1/3 -left-48 w-[580px] h-[580px] rounded-full bg-outline-variant/20 blur-3xl"></div>
+<div class="absolute bottom-20 right-1/4 w-[460px] h-[460px] rounded-full bg-tertiary-fixed/30 blur-2xl"></div>
+<!-- Precision 64pt Draft Grid -->
+<svg class="absolute inset-0 w-full h-full opacity-25 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="64" id="main-draft-grid" patternunits="userSpaceOnUse" width="64">
+<path d="M 64 0 L 0 0 0 64" fill="none" stroke="#906f6b" stroke-opacity="0.35" stroke-width="0.75"></path>
+<circle cx="0" cy="0" fill="#c9201d" fill-opacity="0.35" r="1.5"></circle>
+<circle cx="64" cy="64" fill="#c9201d" fill-opacity="0.35" r="1.5"></circle>
+</pattern>
+</defs>
+<rect fill="url(#main-draft-grid)" height="100%" width="100%"></rect>
+</svg>
+<!-- Technical Monograph Margins & Coordinates -->
+<div class="absolute top-24 left-10 font-label-mono text-[10px] text-on-surface-variant/40 tracking-widest uppercase select-none">
+    REG: NOVA-WASM // AXIS 01:2026 • 64PT GRID
+  </div>
+<div class="absolute top-24 right-10 font-label-mono text-[10px] text-on-surface-variant/40 tracking-widest uppercase select-none">
+    APERTURE: AIR-GAPPED • CALIBRATION ZERO-EGRESS
+  </div>
+</div>
+<!-- FIXED TOP NAVIGATION BAR -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-surface/90 backdrop-blur-md border-b border-surface-container-highest/60 shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<div class="h-20 max-w-7xl mx-auto px-margin-desktop flex items-center justify-between">
+<div class="flex items-center gap-space-xl">
+<a class="flex items-center gap-space-sm group" data-path="home" href="#">
+<img alt="PDF NOVA Red Emblem" class="h-8 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WJ5ClfP55ioPgZD55ZLeyYiX3B0wP7K8-SLrp2-Okwd5NkZW34i5KFs-T_dUitpcwXAshDnzWJsT3WvHZASTHDPZd3z9jJeUBkLg2UeE7Fk_dVPa26BiTO9kAbNRLcaXEtlNvPUkbVCeey2GVv4CbBxR8m67BwVU7mZhr6QRZeHU1GDBZIoRdGvcumjKZeaqLDi__aXFdurYMpmMXapcENM0NlbUr9d5ytI76QV3S3Dx8gyIeB1ajluKQ"/>
+<div class="flex flex-col">
+<span class="font-title-sm text-title-sm text-on-surface tracking-wider uppercase font-semibold">PDF NOVA</span>
+<span class="font-label-caps text-label-caps text-on-surface-variant -mt-1">Document Engine</span>
+</div>
+</a>
+<nav class="hidden md:flex items-center gap-space-md font-body-md text-body-md text-on-surface-variant">
+<a class="px-space-sm py-1.5 rounded text-on-surface hover:text-primary transition-colors font-medium" data-path="tools" href="#">Tools</a>
+<a class="px-space-sm py-1.5 rounded hover:text-on-surface transition-colors" data-path="workspaces" href="#">Workspaces</a>
+<a class="px-space-sm py-1.5 rounded hover:text-on-surface transition-colors" data-path="security" href="#">Security</a>
+<a class="px-space-sm py-1.5 rounded hover:text-on-surface transition-colors" data-path="pricing" href="#">Pricing</a>
+</nav>
+</div>
+<div class="flex items-center gap-space-sm sm:gap-space-md">
+<button class="flex items-center gap-2 px-space-md py-2 rounded-lg bg-surface-container hover:bg-surface-container-high text-on-surface-variant text-body-sm transition-colors border border-outline-variant/30">
+<span class="material-symbols-outlined text-[16px]">search</span>
+<span class="hidden sm:inline font-body-sm text-body-sm">Search</span>
+<kbd class="font-label-mono text-[11px] bg-surface-container-highest text-on-surface px-1.5 py-0.5 rounded font-semibold">⌘K</kbd>
+</button>
+<a class="px-space-md py-2 rounded-lg text-on-surface font-title-sm text-title-sm hover:text-primary transition-colors font-medium" data-path="sign-in" href="#">Sign In</a>
+<a class="inline-flex items-center justify-center px-space-lg py-2.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all shadow-md active:scale-95" data-path="launch-studio" href="#">Launch Studio</a>
+</div>
+</div>
+</header>
+<main class="relative z-10 w-full pt-20 bg-transparent min-h-[calc(100vh-20rem)]">
+<div class="flex flex-col w-full">
+<!-- HERO SECTION: ARCHITECTURAL DESK WITH PROMINENT COMPASS CIRCLES & CROSSHAIRS -->
+<section class="relative w-full px-margin-desktop py-space-xl overflow-hidden">
+<!-- 1. HERO PROMINENT GEOMETRIC SHAPES (Concentric compass circles, precision crosshairs, angled drafting guidelines) -->
+<div class="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
+<!-- Giant Precision Compass Radial (Top-Right) -->
+<svg class="absolute -top-16 -right-20 w-[780px] h-[780px] text-primary-container opacity-30" fill="none" stroke="currentColor" viewbox="0 0 500 500">
+<!-- Concentric Compass Circles -->
+<circle cx="250" cy="250" r="235" stroke-dasharray="5 5" stroke-width="1.2"></circle>
+<circle cx="250" cy="250" r="190" stroke-width="1"></circle>
+<circle cx="250" cy="250" r="140" stroke-dasharray="2 4" stroke-width="1.5"></circle>
+<circle cx="250" cy="250" r="85" stroke-width="1.2"></circle>
+<circle cx="250" cy="250" r="40" stroke="#c9201d" stroke-width="2"></circle>
+<circle cx="250" cy="250" fill="#c9201d" r="4"></circle>
+<!-- Crosshairs & Angled Drafting Guidelines -->
+<line stroke="#906f6b" stroke-dasharray="3 3" stroke-width="1.2" x1="0" x2="500" y1="250" y2="250"></line>
+<line stroke="#906f6b" stroke-dasharray="3 3" stroke-width="1.2" x1="250" x2="250" y1="0" y2="500"></line>
+<line stroke="#c9201d" stroke-opacity="0.8" stroke-width="1.2" x1="75" x2="425" y1="75" y2="425"></line>
+<line stroke="#c9201d" stroke-opacity="0.8" stroke-width="1.2" x1="75" x2="425" y1="425" y2="75"></line>
+<!-- Outer Degree Ticks -->
+<circle cx="250" cy="250" r="215" stroke="#906f6b" stroke-dasharray="1 8" stroke-width="2.5"></circle>
+<!-- Polygon Reticle -->
+<polygon fill="#c9201d" fill-opacity="0.04" points="250,60 440,250 250,440 60,250" stroke="#c9201d" stroke-width="1.2"></polygon>
+</svg>
+<!-- Secondary Compass Geometry (Hero Left Edge) -->
+<svg class="absolute top-[380px] -left-36 w-[480px] h-[480px] text-outline opacity-25" fill="none" stroke="currentColor" viewbox="0 0 300 300">
+<circle cx="150" cy="150" r="140" stroke-dasharray="4 6" stroke-width="1"></circle>
+<circle cx="150" cy="150" r="95" stroke-width="1.2"></circle>
+<line stroke="#c9201d" stroke-width="1" x1="0" x2="300" y1="150" y2="150"></line>
+<line stroke="#c9201d" stroke-width="1" x1="150" x2="150" y1="0" y2="300"></line>
+<polygon fill="#c9201d" fill-opacity="0.02" points="150,25 275,225 25,225" stroke="#c9201d" stroke-width="1"></polygon>
+</svg>
+<!-- Rotated Architectural Drafting Framing Guides -->
+<div class="absolute top-28 left-6 w-80 h-96 border border-outline-variant/40 rounded-xl rotate-6 bg-surface-container-lowest/30 backdrop-blur-[1px]"></div>
+<div class="absolute top-44 right-16 w-96 h-80 border border-primary-container/20 rounded-xl -rotate-3 bg-surface-container-low/20"></div>
+</div>
+<div class="max-w-7xl mx-auto flex flex-col gap-space-lg relative z-10">
+<!-- Monogram Status Indicator -->
+<div class="inline-flex items-center gap-space-xs self-start px-space-md py-1.5 rounded-full bg-surface-container-high border border-outline-variant/40 shadow-sm">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-pulse"></span>
+<span class="font-label-caps text-label-caps text-on-surface uppercase tracking-widest font-semibold">
+            Architectural Document System // 2026 WASM Engine
+          </span>
+<span class="text-on-surface-variant font-label-mono text-label-mono ml-2 border-l border-outline-variant/50 pl-2">v4.18 • AIR-GAPPED</span>
+</div>
+<!-- Headline Block -->
+<div class="flex flex-col lg:flex-row lg:items-end justify-between gap-space-lg">
+<div class="max-w-3xl flex flex-col gap-space-sm">
+<h1 class="font-display-xl text-display-xl text-on-surface tracking-tight leading-[1.08]">
+              The Document Engine.<br/>
+<span class="text-primary-container">Redefined in Red.</span>
+</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mt-space-xs">
+              64 precision instruments for high-throughput editorial reflow, bitwise redaction, and cryptographic signing. Executed 100% in local memory with true zero cloud transfer.
+            </p>
+</div>
+<div class="hidden xl:flex flex-col items-end gap-1.5 font-label-mono text-label-mono text-on-surface-variant bg-surface-container-low/80 p-space-md rounded-xl border border-outline-variant/40">
+<div class="flex items-center gap-2">
+<span class="w-2 h-2 rounded-full bg-primary-container"></span>
+<span class="text-on-surface font-semibold">MEMORY PROFILE:</span> 18.2 MB Static
+            </div>
+<div>INSPECTION LATENCY: <span class="text-on-surface font-semibold">0.82ms</span></div>
+<div>ISOMORPHIC COMPLIANCE: <span class="text-primary font-semibold">ISO 32000-2</span></div>
+</div>
+</div>
+<!-- Quick Context Switcher Tabs -->
+<div class="flex items-center gap-space-xs overflow-x-auto pb-1 mt-space-xs border-b border-surface-container-highest">
+<button class="flex items-center gap-2 px-space-md py-2 text-on-surface font-title-sm text-title-sm font-semibold border-b-2 border-primary-container bg-surface-container-low transition-all">
+<span class="material-symbols-outlined text-[18px] text-primary-container">edit_document</span>
+<span>Edit &amp; Markup</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2 text-on-surface-variant hover:text-on-surface font-title-sm text-title-sm transition-all rounded-t-lg hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">call_split</span>
+<span>Merge &amp; Split</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2 text-on-surface-variant hover:text-on-surface font-title-sm text-title-sm transition-all rounded-t-lg hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">swap_horiz</span>
+<span>Convert to Office</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2 text-on-surface-variant hover:text-on-surface font-title-sm text-title-sm transition-all rounded-t-lg hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">verified_user</span>
+<span>Sign &amp; Vault</span>
+</button>
+<button class="flex items-center gap-2 px-space-md py-2 text-on-surface-variant hover:text-on-surface font-title-sm text-title-sm transition-all rounded-t-lg hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">psychology</span>
+<span>AI Intelligence</span>
+</button>
+</div>
+<!-- WORKBENCH GRID: INGESTION STAGE + LIVE DOCUMENT CANVAS -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-desktop mt-space-xs">
+<!-- Ingestion Zone: Drop Aperture (Col 1-5) -->
+<div class="lg:col-span-5 flex flex-col justify-between p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 relative overflow-hidden">
+<!-- Draftsman Registration Corners -->
+<span class="absolute top-3 left-3 font-label-mono text-[11px] text-primary-container leading-none select-none">⌜</span>
+<span class="absolute top-3 right-3 font-label-mono text-[11px] text-primary-container leading-none select-none">⌝</span>
+<span class="absolute bottom-3 left-3 font-label-mono text-[11px] text-primary-container leading-none select-none">⌞</span>
+<span class="absolute bottom-3 right-3 font-label-mono text-[11px] text-primary-container leading-none select-none">⌟</span>
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-primary uppercase font-bold tracking-widest">
+                  STAGE 01 // LOCAL APERTURE
+                </span>
+<span class="font-label-mono text-label-mono text-on-surface-variant bg-surface-container px-2 py-0.5 rounded border border-outline-variant/40">
+                  MAX 1.2 GB
+                </span>
+</div>
+<!-- Drag & Drop Zone -->
+<div class="group cursor-pointer flex flex-col items-center justify-center p-space-xl bg-surface-container-low rounded-lg transition-all hover:bg-surface-container border border-dashed border-outline-variant/60 hover:border-primary-container" id="drop-target">
+<div class="w-14 h-14 rounded-full bg-surface-container-lowest flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform mb-space-sm border border-outline-variant/40">
+<span class="material-symbols-outlined text-primary-container text-[28px]">upload_file</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface text-center font-semibold">
+                  Drop PDF, CAD Sheet, or Dossier
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant text-center mt-1">
+                  Drag into local memory or browse disk
+                </p>
+<button class="mt-space-md inline-flex items-center justify-center px-space-lg py-2.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all shadow-sm">
+                  Choose Local File
+                </button>
+</div>
+<!-- Alternative Quick Samples & Handlers -->
+<div class="flex flex-col gap-space-xs pt-space-xs">
+<div class="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant">
+<span>Direct import alternatives:</span>
+<button class="text-primary-container hover:underline font-title-sm text-body-sm font-semibold">
+                    Load Audit Dossier (3.8 MB)
+                  </button>
+</div>
+<div class="grid grid-cols-3 gap-space-xs pt-1">
+<button class="flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container rounded text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm border border-outline-variant/30">
+<span class="material-symbols-outlined text-[16px] text-tertiary">cloud</span>
+<span>Google Drive</span>
+</button>
+<button class="flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container rounded text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm border border-outline-variant/30">
+<span class="material-symbols-outlined text-[16px] text-tertiary">inventory_2</span>
+<span>Dropbox</span>
+</button>
+<button class="flex items-center justify-center gap-1.5 py-1.5 px-2 bg-surface-container rounded text-on-surface hover:bg-surface-container-high transition-colors font-body-sm text-body-sm border border-outline-variant/30">
+<span class="material-symbols-outlined text-[16px] text-tertiary">folder_shared</span>
+<span>OneDrive</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Micro-Telemetry Sandbox Bar -->
+<div class="mt-space-lg pt-space-sm bg-surface-container-low px-space-md py-2 rounded-lg flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant border border-outline-variant/30">
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+                Air-Gapped Sandbox
+              </span>
+<span>Zero Network I/O</span>
+<span class="text-primary-container font-semibold">0.00 KB Cloud</span>
+</div>
+</div>
+<!-- Live Document Canvas Preview (Col 6-12) -->
+<div class="lg:col-span-7 flex flex-col bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 p-space-md overflow-hidden relative">
+<!-- Canvas Top Sub-ribbon -->
+<div class="flex items-center justify-between pb-space-sm bg-surface-container-lowest px-space-sm">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-mono text-label-mono text-on-surface font-semibold bg-surface-container px-2 py-0.5 rounded border border-outline-variant/30">
+                  FOLIO #MSA-8491-REV04.PDF
+                </span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">
+                  100% SCALE • A4 210×297mm
+                </span>
+</div>
+<div class="flex items-center gap-1">
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">zoom_out</span>
+</button>
+<span class="font-label-mono text-label-mono px-1">125%</span>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">zoom_in</span>
+</button>
+<div class="h-4 w-px bg-surface-container-highest mx-1"></div>
+<button class="p-1 rounded text-on-surface-variant hover:text-on-surface hover:bg-surface-container">
+<span class="material-symbols-outlined text-[18px]">fullscreen</span>
+</button>
+</div>
+</div>
+<!-- The Live Drafting Canvas Stage -->
+<div class="relative bg-surface-container-low rounded-lg p-space-md flex items-center justify-center overflow-hidden border border-outline-variant/20">
+<svg class="absolute inset-0 w-full h-full opacity-20 pointer-events-none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="24" id="canvas-grid" patternunits="userSpaceOnUse" width="24">
+<path d="M 24 0 L 0 0 0 24" fill="none" stroke="#906f6b" stroke-width="0.5"></path>
+</pattern>
+</defs>
+<rect fill="url(#canvas-grid)" height="100%" width="100%"></rect>
+</svg>
+<!-- Floating Inline Typographic Toolbar -->
+<div class="absolute top-4 left-6 z-20 flex items-center gap-space-xs bg-inverse-surface text-inverse-on-surface px-space-md py-1.5 rounded-lg shadow-lg border border-outline-variant/30">
+<span class="font-label-mono text-label-mono text-inverse-on-surface/70">FONT:</span>
+<span class="font-title-sm text-body-sm font-semibold text-inverse-on-surface">Space Grotesk</span>
+<div class="h-3 w-px bg-surface-variant/30 mx-1"></div>
+<span class="font-label-mono text-label-mono text-inverse-on-surface">11.5pt</span>
+<div class="h-3 w-px bg-surface-variant/30 mx-1"></div>
+<span class="font-label-mono text-label-mono text-inverse-on-surface">0.02em</span>
+<div class="h-3 w-px bg-surface-variant/30 mx-1"></div>
+<span class="w-3.5 h-3.5 rounded-full bg-primary-container inline-block shadow-sm"></span>
+</div>
+<!-- Paper Sheet Simulation -->
+<div class="relative w-full max-w-lg bg-surface-container-lowest p-space-xl shadow-xl rounded my-space-sm border border-outline-variant/40">
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[10px] pb-4 uppercase">
+<span>SECTION 04 // OBLIGATIONS</span>
+<span class="text-primary-container font-semibold">ISO CERTIFIED VAULT DOC</span>
+</div>
+<h4 class="font-display-xl-mobile text-headline-md text-on-surface font-semibold tracking-tight">
+                  Master Services Agreement &amp; Technical Spec
+                </h4>
+<div class="relative mt-space-md p-space-sm bg-primary-fixed/30 rounded border border-primary-container/40">
+<p class="font-body-md text-body-md text-on-surface leading-relaxed">
+                    "The Contractor shall execute all cryptographic verification procedures within client-side WebAssembly sandbox. At no interval shall decrypted payload bytes traverse external transmission buffers..."
+                  </p>
+<span class="absolute -top-1.5 -left-1.5 w-3 h-3 bg-primary-container rounded-sm shadow"></span>
+<span class="absolute -top-1.5 -right-1.5 w-3 h-3 bg-primary-container rounded-sm shadow"></span>
+<span class="absolute -bottom-1.5 -left-1.5 w-3 h-3 bg-primary-container rounded-sm shadow"></span>
+<span class="absolute -bottom-1.5 -right-1.5 w-3 h-3 bg-primary-container rounded-sm shadow"></span>
+<div class="absolute -bottom-6 right-0 font-label-mono text-[10px] bg-primary-container text-on-primary px-1.5 py-0.5 rounded shadow">
+                    ΔX: 42.00mm • ΔY: 184.25mm
+                  </div>
+</div>
+<div class="mt-space-lg flex items-center justify-between bg-inverse-surface text-inverse-on-surface p-space-sm rounded border border-outline-variant/30">
+<span class="font-label-mono text-label-mono tracking-widest text-primary-fixed uppercase font-semibold">
+                    CONFIDENTIAL // SANITIZED LAYER 08
+                  </span>
+<span class="font-label-mono text-[10px] text-inverse-on-surface/60">BYTE-FLATTENED</span>
+</div>
+<div class="mt-space-lg flex items-center justify-between pt-space-md border-t border-surface-container-highest">
+<div class="flex items-center gap-space-sm">
+<div class="w-10 h-10 rounded-full bg-primary-container/10 flex items-center justify-center">
+<span class="material-symbols-outlined text-primary-container text-[20px]">approval_delegation</span>
+</div>
+<div class="flex flex-col">
+<span class="font-title-sm text-body-sm font-semibold text-on-surface">PAdES LTV Signed</span>
+<span class="font-label-mono text-[11px] text-on-surface-variant">SHA-512 • 2026-04-18T10:14Z</span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-full bg-primary-container flex items-center justify-center text-on-primary shadow-md">
+<span class="material-symbols-outlined text-[24px]">verified</span>
+</div>
+</div>
+</div>
+<!-- Right-Docked Micro-Inspector -->
+<div class="absolute right-4 top-16 bottom-16 w-44 bg-surface-container-high/95 backdrop-blur-md rounded-lg p-space-sm flex flex-col justify-between shadow-md hidden sm:flex border border-outline-variant/40">
+<div class="flex flex-col gap-space-xs">
+<span class="font-label-caps text-[10px] text-on-surface-variant uppercase tracking-wider font-semibold">
+                    ACTIVE LAYER
+                  </span>
+<span class="font-title-sm text-body-sm font-bold text-on-surface">TextRun #042</span>
+<div class="h-px bg-surface-container-highest my-1"></div>
+<div class="flex flex-col gap-1 font-label-mono text-[11px] text-on-surface-variant">
+<div class="flex justify-between"><span>X Pos:</span><span class="text-on-surface">38.4 pt</span></div>
+<div class="flex justify-between"><span>Y Pos:</span><span class="text-on-surface">192.1 pt</span></div>
+<div class="flex justify-between"><span>Kerning:</span><span class="text-on-surface">+0.015</span></div>
+</div>
+</div>
+<div class="flex flex-col gap-1.5">
+<button class="w-full py-1.5 px-2 bg-surface-container-lowest text-on-surface rounded font-title-sm text-[11px] font-semibold hover:bg-surface-container transition-colors text-left flex items-center justify-between border border-outline-variant/30">
+<span>Reflow Text</span>
+<span class="material-symbols-outlined text-[14px]">sync</span>
+</button>
+<button class="w-full py-1.5 px-2 bg-surface-container-lowest text-on-surface rounded font-title-sm text-[11px] font-semibold hover:bg-surface-container transition-colors text-left flex items-center justify-between border border-outline-variant/30">
+<span>Audit Clauses</span>
+<span class="material-symbols-outlined text-[14px]">policy</span>
+</button>
+<button class="w-full py-1.5 px-2 bg-primary-container text-on-primary rounded font-title-sm text-[11px] font-semibold hover:bg-primary transition-colors text-left flex items-center justify-between shadow-sm">
+<span>Apply Wax Seal</span>
+<span class="material-symbols-outlined text-[14px]">verified</span>
+</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- 2. NEW SECTION: 5 COMPLETE WORKFLOW PIPELINES -->
+<section class="relative w-full px-margin-desktop py-space-xl bg-surface-container-low/80 border-y border-surface-container-highest overflow-hidden">
+<!-- Architectural background geometries for pipeline section -->
+<div class="absolute inset-0 pointer-events-none opacity-25">
+<svg class="absolute -right-24 top-0 w-96 h-96 text-primary-container" fill="none" stroke="currentColor" viewbox="0 0 200 200">
+<circle cx="100" cy="100" r="90" stroke-dasharray="3 3" stroke-width="1"></circle>
+<circle cx="100" cy="100" r="60" stroke-width="1"></circle>
+<circle cx="100" cy="100" r="30" stroke="#c9201d" stroke-width="1.5"></circle>
+<line stroke="#906f6b" stroke-width="0.8" x1="0" x2="200" y1="100" y2="100"></line>
+</svg>
+<svg class="absolute -left-16 bottom-0 w-80 h-80 text-outline" fill="none" stroke="currentColor" viewbox="0 0 160 160">
+<rect height="120" stroke-dasharray="2 4" stroke-width="0.8" width="120" x="20" y="20"></rect>
+<circle cx="80" cy="80" r="50" stroke-width="1"></circle>
+</svg>
+</div>
+<div class="max-w-7xl mx-auto flex flex-col gap-space-lg relative z-10">
+<!-- Section Header -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-1 max-w-2xl">
+<span class="font-label-caps text-label-caps text-primary-container uppercase tracking-widest font-bold">
+              AUTONOMOUS PIPELINE RUNTIMES // 5 SUITES
+            </span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-semibold">
+              Engineered Document Workflows // 5 Autonomous Pipelines
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+              Multi-stage deterministic workflows executing linearly inside client-side WASM memory. Zero intermediate files written to disk, zero network egress.
+            </p>
+</div>
+<div class="flex items-center gap-space-xs font-label-mono text-label-mono text-on-surface-variant">
+<span class="inline-block w-2 h-2 rounded-full bg-primary-container"></span>
+<span>PIPELINE ENGINE: <strong class="text-on-surface font-semibold">WASM-AIR 2.4</strong></span>
+</div>
+</div>
+<!-- 5 Pipelines Detailed Cards -->
+<div class="flex flex-col gap-space-md">
+<!-- Pipeline 01: Legal & Regulatory Sanitization -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/40 flex flex-col gap-space-md relative overflow-hidden group hover:border-primary-container/60 transition-all">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container-highest">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-mono text-[12px] bg-primary-container text-on-primary font-bold px-2 py-0.5 rounded">PIPE-01</span>
+<h3 class="font-title-sm text-headline-md text-on-surface font-semibold">Legal &amp; Regulatory Sanitization</h3>
+<span class="font-label-caps text-label-caps uppercase bg-surface-container text-on-surface-variant px-2 py-0.5 rounded border border-outline-variant/30">DOJ / GDPR / HIPAA</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-mono text-label-mono text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">speed</span> &lt; 0.65ms Latency
+                </span>
+<button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-body-sm font-semibold hover:bg-primary transition-all shadow-sm">
+<span>Run Pipeline</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<!-- Steps Step-flow Interface -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 01</span>
+<span class="text-primary font-bold">READY</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Ingestion &amp; Parser</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Raw binary byte stream mapping into isolated memory slab without page spooling.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">0.12ms • Linear Parse</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 02</span>
+<span class="text-primary font-bold">BIT-FLATTEN</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Bit-Level Redaction</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Direct deletion of vector glyphs, clipping paths, and structural tree primitives.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Irreversible Byte-Null</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 03</span>
+<span class="text-primary font-bold">SCRUB</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Metadata Strip</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Purge XMP packages, author GUIDs, print spool histories, and hidden thumbnail streams.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Zero Artifact Traces</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 04</span>
+<span class="text-primary font-bold">LTV-SEAL</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">PAdES LTV Vault Seal</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Apply SHA-512 CMS envelope with embedded OCSP revocation token.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-primary font-semibold">ISO 32000-2 Sealed</span>
+</div>
+</div>
+</div>
+<!-- Pipeline 02: Architectural & CAD Blueprint Collation -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/40 flex flex-col gap-space-md relative overflow-hidden group hover:border-primary-container/60 transition-all">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container-highest">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-mono text-[12px] bg-primary-container text-on-primary font-bold px-2 py-0.5 rounded">PIPE-02</span>
+<h3 class="font-title-sm text-headline-md text-on-surface font-semibold">Architectural &amp; CAD Blueprint Collation</h3>
+<span class="font-label-caps text-label-caps uppercase bg-surface-container text-on-surface-variant px-2 py-0.5 rounded border border-outline-variant/30">A0-A4 / DWG / DGN</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-mono text-label-mono text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">speed</span> &lt; 0.94ms Latency
+                </span>
+<button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-body-sm font-semibold hover:bg-primary transition-all shadow-sm">
+<span>Run Pipeline</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<!-- Steps Step-flow Interface -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 01</span>
+<span class="text-primary font-bold">1200 DPI</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">1200 DPI Vector Ingest</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">High-density architectural line work parsing with bezier curve interpolation.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Retain True Vector</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 02</span>
+<span class="text-primary font-bold">SUB-MM</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Caliper Measurement</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Sub-millimeter dimension calibration across custom sheet scales and imperial ratios.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">±0.005mm Caliper</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 03</span>
+<span class="text-primary font-bold">OCG LAYERS</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Layer Preservation</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Keep HVAC, electrical, and structural OCG layer visibility controls intact.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Non-destructive Tree</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 04</span>
+<span class="text-primary font-bold">PDF/A-4</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">PDF/A-4 Archival Export</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Compile into perpetual archival standard conforming to ISO 19005-4 engineering profiles.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-primary font-semibold">Perpetual Preservation</span>
+</div>
+</div>
+</div>
+<!-- Pipeline 03: Financial Table & Formula Extraction -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/40 flex flex-col gap-space-md relative overflow-hidden group hover:border-primary-container/60 transition-all">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container-highest">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-mono text-[12px] bg-primary-container text-on-primary font-bold px-2 py-0.5 rounded">PIPE-03</span>
+<h3 class="font-title-sm text-headline-md text-on-surface font-semibold">Financial Table &amp; Formula Extraction</h3>
+<span class="font-label-caps text-label-caps uppercase bg-surface-container text-on-surface-variant px-2 py-0.5 rounded border border-outline-variant/30">10-K / AUDIT / STATEMENTS</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-mono text-label-mono text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">speed</span> &lt; 0.78ms Latency
+                </span>
+<button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-body-sm font-semibold hover:bg-primary transition-all shadow-sm">
+<span>Run Pipeline</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<!-- Steps Step-flow Interface -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 01</span>
+<span class="text-primary font-bold">MULT-PAGE</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Multi-Page Folio Ingest</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Handles multi-hundred page SEC filings and audited ledger dossiers simultaneously.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Stream Chunking</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 02</span>
+<span class="text-primary font-bold">NEURAL OCR</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Neural Layout Extraction</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Discovers matrix borders, merged cells, currency headers, and nested parentheticals.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Topology Heuristics</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 03</span>
+<span class="text-primary font-bold">MATH CORE</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Formula Reconstruction</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Converts printed summation rows and tax multipliers back into active Excel formulas (=SUM, =IRR).</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Living Logic Cells</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 04</span>
+<span class="text-primary font-bold">XLSX / CSV</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Native Reflow Export</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Exports formatted XLSX workbooks, Parquet columns, and CSV streams cleanly.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-primary font-semibold">Direct File Download</span>
+</div>
+</div>
+</div>
+<!-- Pipeline 04: Multi-Party Cryptographic Signing -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/40 flex flex-col gap-space-md relative overflow-hidden group hover:border-primary-container/60 transition-all">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container-highest">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-mono text-[12px] bg-primary-container text-on-primary font-bold px-2 py-0.5 rounded">PIPE-04</span>
+<h3 class="font-title-sm text-headline-md text-on-surface font-semibold">Multi-Party Cryptographic Signing</h3>
+<span class="font-label-caps text-label-caps uppercase bg-surface-container text-on-surface-variant px-2 py-0.5 rounded border border-outline-variant/30">eIDAS / PKI / RFC 3161</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-mono text-label-mono text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">speed</span> &lt; 0.52ms Latency
+                </span>
+<button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-body-sm font-semibold hover:bg-primary transition-all shadow-sm">
+<span>Run Pipeline</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<!-- Steps Step-flow Interface -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 01</span>
+<span class="text-primary font-bold">SOVEREIGN</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Folio Distribution</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Peer-to-peer encrypted payload exchange with no intermediary server repository.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">End-to-End Ratchet</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 02</span>
+<span class="text-primary font-bold">FIDO2 / HSM</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Hardware Biometric Token</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Direct integration with WebAuthn, YubiKey, and Apple Secure Enclave credentials.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Zero-Export Keys</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 03</span>
+<span class="text-primary font-bold">RFC 3161</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Timestamp Audit Trail</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Trusted timestamp authority cryptographic proof binding signing moment forever.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Non-repudiation</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 04</span>
+<span class="text-primary font-bold">AIR-GAPPED</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Air-Gapped Validation</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Complete certificate chain verification executed entirely offline in memory.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-primary font-semibold">100% Validated</span>
+</div>
+</div>
+</div>
+<!-- Pipeline 05: Autonomous On-Device AI Synthesis -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/40 flex flex-col gap-space-md relative overflow-hidden group hover:border-primary-container/60 transition-all">
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-space-sm pb-space-sm border-b border-surface-container-highest">
+<div class="flex items-center gap-space-sm">
+<span class="font-label-mono text-[12px] bg-primary-container text-on-primary font-bold px-2 py-0.5 rounded">PIPE-05</span>
+<h3 class="font-title-sm text-headline-md text-on-surface font-semibold">Autonomous On-Device AI Synthesis</h3>
+<span class="font-label-caps text-label-caps uppercase bg-surface-container text-on-surface-variant px-2 py-0.5 rounded border border-outline-variant/30">LOCAL SLM / ZERO-API</span>
+</div>
+<div class="flex items-center gap-space-md">
+<span class="font-label-mono text-label-mono text-primary font-semibold flex items-center gap-1">
+<span class="material-symbols-outlined text-[16px]">speed</span> &lt; 0.89ms Latency
+                </span>
+<button class="inline-flex items-center gap-1.5 px-space-md py-1.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-body-sm font-semibold hover:bg-primary transition-all shadow-sm">
+<span>Run Pipeline</span>
+<span class="material-symbols-outlined text-[16px]">play_arrow</span>
+</button>
+</div>
+</div>
+<!-- Steps Step-flow Interface -->
+<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm">
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 01</span>
+<span class="text-primary font-bold">WASM SLM</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">In-Memory Model Boot</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Lightweight quantised neural weights loaded straight into WebGPU/WASM memory.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Zero Cloud Call</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 02</span>
+<span class="text-primary font-bold">LEGAL SCAN</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Clause Risk &amp; Indemnity</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Automated discovery of non-standard indemnification liabilities, warranties, and SLAs.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Risk Highlight HUD</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 03</span>
+<span class="text-primary font-bold">SYNOPSIS</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Executive Brief Summary</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Synthesizes 50-page complex agreements into structured key decision matrices.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-on-surface-variant">Deterministic Proof</span>
+</div>
+<div class="p-space-sm bg-surface-container-low rounded-lg border border-outline-variant/30 flex flex-col justify-between">
+<div>
+<div class="flex items-center justify-between text-on-surface-variant font-label-mono text-[11px] mb-1">
+<span>STAGE 04</span>
+<span class="text-primary font-bold">NO-EGRESS</span>
+</div>
+<h4 class="font-title-sm text-body-sm font-bold text-on-surface">Zero-Exfiltration Flush</h4>
+<p class="font-body-sm text-[12px] text-on-surface-variant mt-1">Immediate zero-out memory flush upon task conclusion leaving no cached prompts.</p>
+</div>
+<span class="mt-2 text-[11px] font-label-mono text-primary font-semibold">0.00 KB Leaked</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- PRACTICAL 64-INSTRUMENT DOCKED CATALOG WITH MIDDLE SECTION GEOMETRIC WATERMARKS -->
+<section class="w-full px-margin-desktop py-space-xl bg-surface relative overflow-hidden">
+<!-- 1. MIDDLE SECTION PROMINENT GEOMETRIC SHAPES (Curved arcs, drafting radials, coordinate grid marks) -->
+<div class="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
+<!-- Floating Curved Arcs & Drafting Radials (Right Side) -->
+<svg class="absolute top-10 -right-20 w-[600px] h-[600px] text-outline opacity-25" fill="none" stroke="currentColor" viewbox="0 0 400 400">
+<circle cx="200" cy="200" r="180" stroke-dasharray="6 4" stroke-width="1.2"></circle>
+<circle cx="200" cy="200" r="130" stroke-width="1"></circle>
+<circle cx="200" cy="200" r="75" stroke="#c9201d" stroke-dasharray="2 4" stroke-width="1.5"></circle>
+<path d="M 20 200 A 180 180 0 0 1 380 200" stroke="#c9201d" stroke-width="1.5"></path>
+<line stroke="#906f6b" stroke-dasharray="4 4" stroke-width="1" x1="200" x2="200" y1="20" y2="380"></line>
+<line stroke="#906f6b" stroke-dasharray="4 4" stroke-width="1" x1="20" x2="380" y1="200" y2="200"></line>
+</svg>
+<!-- Coordinate Grid Marks & Geometric Layer Framing (Left Side) -->
+<svg class="absolute top-1/2 -left-24 w-[500px] h-[500px] text-primary-container opacity-20" fill="none" stroke="currentColor" viewbox="0 0 300 300">
+<circle cx="150" cy="150" r="130" stroke-dasharray="4 6" stroke-width="1"></circle>
+<rect height="200" stroke="#c9201d" stroke-dasharray="3 3" stroke-width="1" width="200" x="50" y="50"></rect>
+<line stroke="#906f6b" stroke-width="0.8" x1="50" x2="250" y1="50" y2="250"></line>
+<line stroke="#906f6b" stroke-width="0.8" x1="50" x2="250" y1="250" y2="50"></line>
+<!-- Corner coordinate marks -->
+<circle cx="50" cy="50" fill="#c9201d" r="3"></circle>
+<circle cx="250" cy="50" fill="#c9201d" r="3"></circle>
+<circle cx="50" cy="250" fill="#c9201d" r="3"></circle>
+<circle cx="250" cy="250" fill="#c9201d" r="3"></circle>
+</svg>
+</div>
+<div class="max-w-7xl mx-auto flex flex-col gap-space-lg relative z-10">
+<!-- Section Header with Metrics & Filters -->
+<div class="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
+<div class="flex flex-col gap-1">
+<span class="font-label-caps text-label-caps text-primary-container uppercase tracking-widest font-bold">
+              ARCHITECTURAL DOCK // 64 MODULES
+            </span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-semibold">
+              Precision Instruments Catalog
+            </h2>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-xl">
+              Each utility runs autonomously inside its own sandboxed WebAssembly execution thread.
+            </p>
+</div>
+<!-- Filter Pills with Vermilion Accents -->
+<div class="flex items-center gap-1.5 overflow-x-auto pb-1">
+<button class="px-space-md py-1.5 rounded-full bg-primary-container text-on-primary font-title-sm text-body-sm font-semibold shadow-sm">
+              All 64 Tools
+            </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-sm text-body-sm transition-colors border border-outline-variant/30">
+              Edit &amp; Markup (16)
+            </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-sm text-body-sm transition-colors border border-outline-variant/30">
+              Organize (12)
+            </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-sm text-body-sm transition-colors border border-outline-variant/30">
+              Convert (10)
+            </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-sm text-body-sm transition-colors border border-outline-variant/30">
+              Scan &amp; OCR (8)
+            </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-sm text-body-sm transition-colors border border-outline-variant/30">
+              Sign &amp; Vault (8)
+            </button>
+<button class="px-space-md py-1.5 rounded-full bg-surface-container-high text-on-surface hover:bg-surface-container-highest font-title-sm text-body-sm transition-colors border border-outline-variant/30">
+              AI Intelligence (10)
+            </button>
+</div>
+</div>
+<!-- Instrument Matrix: EDIT & MARKUP (Priority Section) -->
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between pt-space-xs">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-primary-container"></span>
+<span class="font-title-sm text-title-sm font-bold text-on-surface uppercase tracking-wide">
+                Category 01: Edit &amp; Vector Reflow
+              </span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">16 AVAILABLE // SUITE 1A</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-desktop">
+<!-- Featured Flagship Card (2 Cols) -->
+<div class="md:col-span-2 p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 flex flex-col justify-between relative group hover:shadow-lg transition-all">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center justify-between">
+<span class="font-label-caps text-label-caps uppercase bg-primary-fixed text-on-primary-fixed-variant px-2 py-0.5 rounded font-bold">
+                    FLAGSHIP INSTRUMENT
+                  </span>
+<span class="font-label-mono text-label-mono text-on-surface-variant">INST-01 // VECTOR</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold mt-1">
+                  Edit PDF &amp; Vector Typography Reflow
+                </h3>
+<p class="font-body-md text-body-md text-on-surface-variant max-w-md">
+                  Direct in-place text replacement, ligature preservation, baseline shifting, and bezier curve adjustment without flattening or converting to raster imagery.
+                </p>
+<!-- Mini Visualized Control Bar -->
+<div class="p-space-sm bg-surface-container-low rounded-lg mt-space-sm flex items-center justify-between border border-outline-variant/30">
+<div class="flex items-center gap-space-sm font-label-mono text-label-mono text-on-surface">
+<span class="material-symbols-outlined text-primary-container text-[18px]">format_shapes</span>
+<span>Kerning: Metric • Micro-reflow Active</span>
+</div>
+<span class="font-label-mono text-label-mono text-primary font-bold">0.4ms LATENCY</span>
+</div>
+</div>
+<div class="pt-space-lg flex items-center justify-between">
+<a class="inline-flex items-center gap-2 px-space-lg py-2 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all shadow-sm" href="#">
+<span>Launch Editor</span>
+<span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</a>
+<span class="font-label-mono text-label-mono text-on-surface-variant">WASM MEMORY: 32MB</span>
+</div>
+</div>
+<!-- Bit-Scrub Redaction -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 flex flex-col justify-between group hover:shadow-lg transition-all">
+<div class="flex flex-col gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors border border-outline-variant/20">
+<span class="material-symbols-outlined text-[22px]">shield_with_heart</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">
+                  Bit-Scrub Redaction
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Permanent bitwise sanitization. Strips underlying character vectors, metadata dictionaries, and hidden annotations.
+                </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-primary-container font-bold uppercase">Irreversible</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[20px]">open_in_new</span>
+</div>
+</div>
+<!-- Annotate & Precision Calipers -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 flex flex-col justify-between group hover:shadow-lg transition-all">
+<div class="flex flex-col gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors border border-outline-variant/20">
+<span class="material-symbols-outlined text-[22px]">square_foot</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">
+                  Annotate &amp; Calipers
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Sub-pixel dimension calipers, drafting redlines, cloud revision perimeter stamps, and angular protractor readouts.
+                </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant font-bold uppercase">CAD Spec</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[20px]">open_in_new</span>
+</div>
+</div>
+</div>
+<!-- Matrix: CONVERT & ORGANIZE (Category 02) -->
+<div class="flex items-center justify-between pt-space-lg">
+<div class="flex items-center gap-2">
+<span class="w-2.5 h-2.5 rounded-sm bg-tertiary"></span>
+<span class="font-title-sm text-title-sm font-bold text-on-surface uppercase tracking-wide">
+                Category 02: Convert, Collate &amp; Neural Extraction
+              </span>
+</div>
+<span class="font-label-mono text-label-mono text-on-surface-variant">22 AVAILABLE // SUITE 1B</span>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-gutter-desktop">
+<!-- Merge & Collate Folios -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 flex flex-col justify-between group hover:shadow-lg transition-all">
+<div class="flex flex-col gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors border border-outline-variant/20">
+<span class="material-symbols-outlined text-[22px]">layers</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">
+                  Merge &amp; Collate Folios
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Assemble multi-chapter publications, alternate duplex folios, and sync page bookmarks with zero document decompression artifacts.
+                </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant font-bold uppercase">Lossless</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[20px]">open_in_new</span>
+</div>
+</div>
+<!-- PDF to Word / Excel with Formulas -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 flex flex-col justify-between group hover:shadow-lg transition-all">
+<div class="flex flex-col gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors border border-outline-variant/20">
+<span class="material-symbols-outlined text-[22px]">table_chart</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">
+                  PDF to Office &amp; Formulas
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Heuristic structural analysis transforms tables into living XLSX workbooks with formula cell reconstruction and DocX reflow.
+                </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant font-bold uppercase">Formula Engine</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[20px]">open_in_new</span>
+</div>
+</div>
+<!-- High-Speed Document Compression -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 flex flex-col justify-between group hover:shadow-lg transition-all">
+<div class="flex flex-col gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors border border-outline-variant/20">
+<span class="material-symbols-outlined text-[22px]">compress</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">
+                  Deep JBIG2 Compression
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  Average -88% payload reduction using JBIG2/Huffman stream repacking while sustaining 1200 DPI vector clarity.
+                </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-primary-container font-bold uppercase">-88% Retain</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[20px]">open_in_new</span>
+</div>
+</div>
+<!-- On-Device Neural OCR -->
+<div class="p-space-lg bg-surface-container-lowest rounded-xl shadow-md border border-outline-variant/30 flex flex-col justify-between group hover:shadow-lg transition-all">
+<div class="flex flex-col gap-space-sm">
+<div class="w-10 h-10 rounded-lg bg-surface-container-low flex items-center justify-center text-primary-container group-hover:bg-primary-container group-hover:text-on-primary transition-colors border border-outline-variant/20">
+<span class="material-symbols-outlined text-[22px]">document_scanner</span>
+</div>
+<h3 class="font-title-sm text-title-sm text-on-surface font-semibold mt-1">
+                  Tesseract Neural OCR
+                </h3>
+<p class="font-body-sm text-body-sm text-on-surface-variant">
+                  120-language on-device OCR model with automatic deskewing, un-warp perspective mapping, and invisible text layer injection.
+                </p>
+</div>
+<div class="pt-space-md flex items-center justify-between">
+<span class="font-label-caps text-label-caps text-on-surface-variant font-bold uppercase">120 Dialects</span>
+<span class="material-symbols-outlined text-on-surface-variant group-hover:text-primary transition-colors text-[20px]">open_in_new</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- EDITORIAL CONTRAST BENCHMARK: WHY NOVA BREAKS LEGACY SPOOL TRAPS -->
+<section class="w-full px-margin-desktop py-space-xl relative">
+<div class="max-w-7xl mx-auto flex flex-col gap-space-lg">
+<div class="flex flex-col gap-1 max-w-2xl">
+<span class="font-label-caps text-label-caps text-primary-container uppercase tracking-widest font-bold">
+            ARCHITECTURAL DISSIDENCE // PERFORMANCE
+          </span>
+<h2 class="font-headline-lg text-headline-lg text-on-surface font-semibold">
+            Breaking Legacy Spool Printer Traps
+          </h2>
+<p class="font-body-md text-body-md text-on-surface-variant">
+            PostScript engines from 1995 were constructed for slow mechanical printers. PDF NOVA operates on an immutable, client-side memory bus built for modern Silicon.
+          </p>
+</div>
+<!-- Side-by-Side Architectural Monograph Comparison -->
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter-desktop mt-space-sm">
+<!-- Legacy Side (Subdued Charcoal/Stone) -->
+<div class="p-space-xl bg-surface-container rounded-xl flex flex-col justify-between relative shadow-sm border border-outline-variant/40">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm bg-surface-container">
+<span class="font-label-caps text-label-caps text-on-surface-variant uppercase font-bold tracking-widest">
+                  ARCHAIC ENGINE // SPOOL PRINTER ERA
+                </span>
+<span class="font-label-mono text-label-mono text-error font-semibold">OBSOLETE PARADIGM</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface font-semibold">
+                Legacy Desktop &amp; Cloud Tools
+              </h3>
+<div class="flex flex-col gap-space-md mt-space-sm">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error text-[20px] mt-0.5">close</span>
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface font-semibold">2.4 GB Bloated Installers</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Requires kernel-level helper daemons, constant license check-ins, and sluggish local background spoolers.</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error text-[20px] mt-0.5">close</span>
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface font-semibold">Cloud File Exfiltration</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Every conversion uploads sensitive corporate legal contracts to undisclosed foreign server clusters.</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-error text-[20px] mt-0.5">close</span>
+<div>
+<h4 class="font-title-sm text-title-sm text-on-surface font-semibold">Destructive Rasterization</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Edits often crush native vector paths into flattened low-DPI JPEG tiles, ruining fine typography.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-md flex items-center justify-between font-label-mono text-label-mono text-on-surface-variant bg-surface-container-high p-space-sm rounded border border-outline-variant/30">
+<span>NETWORK EXFILTRATION: <span class="text-error font-bold">100% EXPOSED</span></span>
+<span>BOOT LATENCY: <span class="text-on-surface">12.4 SECONDS</span></span>
+</div>
+</div>
+<!-- PDF NOVA Side (Obsidian & Vermilion Accent) -->
+<div class="p-space-xl bg-inverse-surface text-inverse-on-surface rounded-xl flex flex-col justify-between relative shadow-xl border border-primary-container/40">
+<div class="flex flex-col gap-space-md">
+<div class="flex items-center justify-between pb-space-sm">
+<span class="font-label-caps text-label-caps text-primary-fixed uppercase font-bold tracking-widest">
+                  IMMUTABLE WASM // 2026 BENCHMARK
+                </span>
+<span class="font-label-mono text-label-mono text-primary-fixed font-bold bg-primary-container px-2 py-0.5 rounded text-on-primary">
+                  AIR-GAPPED SOVEREIGN
+                </span>
+</div>
+<h3 class="font-headline-md text-headline-md text-inverse-on-surface font-semibold">
+                PDF NOVA Memory Runtime
+              </h3>
+<div class="flex flex-col gap-space-md mt-space-sm">
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-fixed text-[20px] mt-0.5">check_circle</span>
+<div>
+<h4 class="font-title-sm text-title-sm text-inverse-on-surface font-semibold">Zero-Install Instant Boot</h4>
+<p class="font-body-sm text-body-sm text-inverse-on-surface/70">WASM bytecode executes straight in the browser memory thread. No admin privileges or installations required.</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-fixed text-[20px] mt-0.5">check_circle</span>
+<div>
+<h4 class="font-title-sm text-title-sm text-inverse-on-surface font-semibold">True Zero-Knowledge Privacy</h4>
+<p class="font-body-sm text-body-sm text-inverse-on-surface/70">Disconnect your WiFi entirely — every single tool operates identically without an internet connection.</p>
+</div>
+</div>
+<div class="flex items-start gap-3">
+<span class="material-symbols-outlined text-primary-fixed text-[20px] mt-0.5">check_circle</span>
+<div>
+<h4 class="font-title-sm text-title-sm text-inverse-on-surface font-semibold">Lossless Bezier Vector Reflow</h4>
+<p class="font-body-sm text-body-sm text-inverse-on-surface/70">Direct geometric path editing preserves 1200 DPI archival fidelity, OpenType ligatures, and structural trees.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="mt-space-lg pt-space-md flex items-center justify-between font-label-mono text-label-mono bg-inverse-on-surface/10 p-space-sm rounded border border-outline-variant/20">
+<span>NETWORK EXFILTRATION: <span class="text-primary-fixed font-bold">0.00 KB</span></span>
+<span>RENDER LATENCY: <span class="text-primary-fixed font-bold">0.82 MS</span></span>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- MONOGRAPH ARCHITECTURAL CALLOUT: DATA AT REST STATS -->
+<section class="w-full px-margin-desktop py-space-lg">
+<div class="max-w-7xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-gutter-desktop p-space-lg bg-surface-container-lowest rounded-xl shadow-sm border border-outline-variant/30">
+<div class="flex flex-col gap-1">
+<span class="font-label-mono text-label-mono text-primary-container font-semibold">01 // TELEMETRY</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">0.00 KB</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Cloud transfer on all files</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-mono text-label-mono text-primary-container font-semibold">02 // LATENCY</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">&lt; 1.0 ms</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">First vector path parse time</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-mono text-label-mono text-primary-container font-semibold">03 // TOOL SUITE</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">64 Tools</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Integrated in unified runtime</span>
+</div>
+<div class="flex flex-col gap-1">
+<span class="font-label-mono text-label-mono text-primary-container font-semibold">04 // COMPLIANCE</span>
+<span class="font-headline-lg text-headline-lg font-bold text-on-surface">ISO / eIDAS</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Archival PDF/A-4 &amp; PAdES</span>
+</div>
+</div>
+</section>
+<!-- 3. COMPLETELY REDESIGNED BOTTOM CTA ARCHITECTURAL PORTAL WITH CORNER BRACKETS & VERMILION GLOW -->
+<section class="relative w-full px-margin-desktop py-space-xl overflow-hidden">
+<!-- 1. BOTTOM SECTION PROMINENT GEOMETRIC SHAPES (Dynamic curves, intersecting technical circles, registration marks) -->
+<div class="absolute inset-0 pointer-events-none select-none overflow-hidden z-0">
+<!-- Intersecting Technical Drafting Circles Behind Portal -->
+<svg class="absolute -bottom-20 -left-20 w-[640px] h-[640px] text-primary-container opacity-25" fill="none" stroke="currentColor" viewbox="0 0 400 400">
+<circle cx="200" cy="200" r="190" stroke-dasharray="4 4" stroke-width="1.2"></circle>
+<circle cx="200" cy="200" r="140" stroke-width="1"></circle>
+<circle cx="200" cy="200" r="80" stroke="#c9201d" stroke-width="1.5"></circle>
+<line stroke="#906f6b" stroke-width="0.8" x1="0" x2="400" y1="200" y2="200"></line>
+<line stroke="#906f6b" stroke-width="0.8" x1="200" x2="200" y1="0" y2="400"></line>
+</svg>
+<svg class="absolute -top-16 -right-16 w-[560px] h-[560px] text-outline opacity-20" fill="none" stroke="currentColor" viewbox="0 0 300 300">
+<circle cx="150" cy="150" r="135" stroke-dasharray="3 6" stroke-width="1"></circle>
+<circle cx="150" cy="150" r="75" stroke-width="1.2"></circle>
+<path d="M 20 150 Q 150 20 280 150" stroke="#c9201d" stroke-width="1.2"></path>
+</svg>
+</div>
+<!-- Architectural Portal Box -->
+<div class="max-w-7xl mx-auto rounded-2xl bg-inverse-surface text-inverse-on-surface p-space-xl md:p-12 relative overflow-hidden shadow-2xl border-2 border-primary-container/80 shadow-[0_0_50px_rgba(201,32,29,0.18)] z-10">
+<!-- Precision Corner Registration Brackets -->
+<span class="absolute top-4 left-4 font-label-mono text-xl text-primary-container font-bold leading-none select-none">⌜</span>
+<span class="absolute top-4 right-4 font-label-mono text-xl text-primary-container font-bold leading-none select-none">⌝</span>
+<span class="absolute bottom-4 left-4 font-label-mono text-xl text-primary-container font-bold leading-none select-none">⌞</span>
+<span class="absolute bottom-4 right-4 font-label-mono text-xl text-primary-container font-bold leading-none select-none">⌟</span>
+<!-- Intricate Internal Technical Drafting Grid Watermark -->
+<svg class="absolute inset-0 w-full h-full opacity-15 pointer-events-none select-none" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<pattern height="40" id="portal-draft-grid" patternunits="userSpaceOnUse" width="40">
+<path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e5bdb8" stroke-width="0.5"></path>
+<circle cx="0" cy="0" fill="#c9201d" r="1"></circle>
+</pattern>
+</defs>
+<rect fill="url(#portal-draft-grid)" height="100%" width="100%"></rect>
+<!-- Additional Drafting Crosses Inside Portal -->
+<circle cx="85%" cy="30%" r="90" stroke="#c9201d" stroke-dasharray="3 3" stroke-width="1"></circle>
+<circle cx="85%" cy="30%" r="50" stroke="#c9201d" stroke-width="1"></circle>
+<line stroke="#c9201d" stroke-width="0.8" x1="85%" x2="85%" y1="10%" y2="50%"></line>
+</svg>
+<div class="relative z-10 max-w-3xl flex flex-col gap-space-md">
+<!-- Monogram Tag -->
+<div class="inline-flex items-center gap-2 self-start px-space-md py-1 rounded bg-inverse-on-surface/10 text-primary-fixed font-label-mono text-label-mono border border-primary-container/30">
+<span class="w-2 h-2 rounded-full bg-primary-container animate-ping"></span>
+<span>PORTAL READY // AIR-GAPPED COMPLIANCE CORE</span>
+</div>
+<!-- Bold Headline -->
+<h2 class="font-display-xl-mobile text-headline-lg md:font-display-xl md:text-display-xl font-bold tracking-tight text-inverse-on-surface leading-tight">
+            Initialize Your Sovereign Document Desk.
+          </h2>
+<!-- Subhead -->
+<p class="font-body-lg text-body-lg text-inverse-on-surface/85 max-w-2xl">
+            No sign-up. Zero telemetry. 64 WebAssembly engines running 100% in your local machine's memory.
+          </p>
+<!-- CTAs: High Impact Red Primary + Technical Secondary -->
+<div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-space-md pt-space-sm">
+<button class="inline-flex items-center justify-center gap-2 px-space-xl py-3.5 rounded-lg bg-primary-container text-on-primary font-title-sm text-title-sm font-semibold hover:bg-primary transition-all shadow-lg hover:shadow-primary-container/40 text-center active:scale-95">
+<span>Launch Air-Gapped Studio</span>
+<span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+</button>
+<button class="px-space-lg py-3.5 rounded-lg bg-inverse-on-surface/10 text-inverse-on-surface font-title-sm text-title-sm font-semibold hover:bg-inverse-on-surface/20 transition-all text-center border border-outline-variant/30">
+              Explore Architecture Spec
+            </button>
+</div>
+<!-- Technical Guarantee Bar -->
+<div class="mt-space-md pt-space-md border-t border-inverse-on-surface/15 flex flex-wrap items-center justify-between gap-y-2 gap-x-4 text-inverse-on-surface/75 font-label-mono text-[12px]">
+<span class="flex items-center gap-1.5 text-inverse-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary-fixed">verified</span>
+              ISO 32000-2 Certified
+            </span>
+<span class="text-inverse-on-surface/40 hidden sm:inline">•</span>
+<span class="flex items-center gap-1.5 text-inverse-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary-fixed">lock_clock</span>
+              Zero Cloud Egress
+            </span>
+<span class="text-inverse-on-surface/40 hidden sm:inline">•</span>
+<span class="flex items-center gap-1.5 text-inverse-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary-fixed">data_thresholding</span>
+              0.00 KB Network Transfer
+            </span>
+<span class="text-inverse-on-surface/40 hidden sm:inline">•</span>
+<span class="flex items-center gap-1.5 text-inverse-on-surface">
+<span class="material-symbols-outlined text-[15px] text-primary-fixed">bolt</span>
+              Instant WASM Boot
+            </span>
+</div>
+</div>
+</div>
+</section>
+<!-- INLINE CLIENT-SIDE MICRO-INTERACTIONS -->
+<script>
+      const dropTarget = document.getElementById('drop-target');
+      if (dropTarget) {
+        dropTarget.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          dropTarget.classList.add('bg-primary-fixed/20');
+        });
+        dropTarget.addEventListener('dragleave', () => {
+          dropTarget.classList.remove('bg-primary-fixed/20');
+        });
+        dropTarget.addEventListener('drop', (e) => {
+          e.preventDefault();
+          dropTarget.classList.remove('bg-primary-fixed/20');
+        });
+      }
+    </script>
+</div>
+</main>
+<!-- FOOTER -->
+<footer class="relative z-10 w-full bg-surface-container-low text-on-surface mt-space-xl border-t border-surface-container-highest shadow-[0_1px_8px_rgba(0,0,0,0.04)]">
+<div class="w-full px-margin-desktop py-space-xl">
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-gutter-desktop mb-space-xl">
+<div class="flex flex-col gap-space-sm">
+<div class="flex items-center gap-space-sm">
+<img alt="PDF NOVA Red Emblem" class="h-6 w-auto object-contain" src="https://lh3.googleusercontent.com/aida/AEtjO1WJ5ClfP55ioPgZD55ZLeyYiX3B0wP7K8-SLrp2-Okwd5NkZW34i5KFs-T_dUitpcwXAshDnzWJsT3WvHZASTHDPZd3z9jJeUBkLg2UeE7Fk_dVPa26BiTO9kAbNRLcaXEtlNvPUkbVCeey2GVv4CbBxR8m67BwVU7mZhr6QRZeHU1GDBZIoRdGvcumjKZeaqLDi__aXFdurYMpmMXapcENM0NlbUr9d5ytI76QV3S3Dx8gyIeB1ajluKQ"/>
+<span class="font-title-sm text-title-sm text-on-surface uppercase tracking-wider font-semibold">PDF NOVA</span>
+</div>
+<p class="font-body-sm text-body-sm text-on-surface-variant max-w-xs mt-space-xs">
+          Architectural-grade document runtime executed fully in-memory via client-side WebAssembly. True zero-telemetry posture.
+        </p>
+<div class="flex flex-col gap-1.5 mt-space-md">
+<div class="flex items-center gap-2 font-label-mono text-label-mono text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-primary">verified</span>
+<span>ISO 32000-2 Certified Engine</span>
+</div>
+<div class="flex items-center gap-2 font-label-mono text-label-mono text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-primary">memory</span>
+<span>Sandboxed WASM / Wasmtime</span>
+</div>
+<div class="flex items-center gap-2 font-label-mono text-label-mono text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-primary">security</span>
+<span>SOC2 Type II Attestation</span>
+</div>
+</div>
+</div>
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-caps text-label-caps uppercase text-on-surface tracking-wider font-semibold">Drafting &amp; Compose</span>
+<nav class="flex flex-col gap-space-xs">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="edit-markup" href="#">Vector Pen &amp; Redline Markup</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="pdf-composer" href="#">Page Folio Reordering</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="watermark-stamp" href="#">Bates Stamping &amp; Watermarks</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="flatten-layers" href="#">Layer Flattening &amp; Sanitization</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="cad-overlay" href="#">Architectural Blueprints Overlay</a>
+</nav>
+</div>
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-caps text-label-caps uppercase text-on-surface tracking-wider font-semibold">Interchange &amp; OCR</span>
+<nav class="flex flex-col gap-space-xs">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="convert" href="#">PDF/A-4 Archival Export</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="scan-ocr" href="#">Tesseract 5 Neural OCR</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="pdf-to-docx" href="#">DocX / Typography Reflow</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="table-extract" href="#">Tabular Data to CSV / LaTeX</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="image-rasterizer" href="#">High-DPI 1200 Rasterizer</a>
+</nav>
+</div>
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-caps text-label-caps uppercase text-on-surface tracking-wider font-semibold">Trust &amp; Cryptography</span>
+<nav class="flex flex-col gap-space-xs">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="sign-security" href="#">PAdES LTV Digital Signatures</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="audit-verify" href="#">PKI X.509 Certificate Chain</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="redaction-studio" href="#">Irreversible Byte-Level Redaction</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="zero-knowledge" href="#">Local Enclave AES-256 Vault</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="compliance-dossier" href="#">eIDAS / HIPAA Dossier</a>
+</nav>
+</div>
+<div class="flex flex-col gap-space-sm">
+<span class="font-label-caps text-label-caps uppercase text-on-surface tracking-wider font-semibold">Neural &amp; System</span>
+<nav class="flex flex-col gap-space-xs">
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="ai-intelligence" href="#">On-Device Semantic Distillation</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="cli-sdk" href="#">Rust Core Native CLI &amp; SDK</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="tools" href="#">Full Catalog (64 Tools)</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="pricing" href="#">Perpetual Sovereign Licensing</a>
+<a class="font-body-sm text-body-sm text-on-surface-variant hover:text-on-surface transition-colors" data-path="status" href="#">System Diagnostics &amp; Runtime</a>
+</nav>
+</div>
+</div>
+<div class="pt-space-lg border-t border-surface-container-highest flex flex-col md:flex-row items-center justify-between gap-space-md">
+<div class="flex items-center gap-space-md font-label-mono text-label-mono text-on-surface-variant">
+<span class="flex items-center gap-1.5 text-on-surface">
+<span class="w-1.5 h-1.5 rounded-full bg-primary-container"></span>
+          GUARANTEED ZERO CLOUD TELEMETRY
+        </span>
+<span>•</span>
+<span>NO THIRD-PARTY SCRIPTS</span>
+<span>•</span>
+<span>MEMORY-RESIDENT ONLY</span>
+</div>
+<div class="font-body-sm text-body-sm text-on-surface-variant">
+        © 2026 PDF NOVA Systems AG. Architectural Monograph Standard. All rights reserved.
+      </div>
+</div>
+</div>
+</footer>
+</body></html>

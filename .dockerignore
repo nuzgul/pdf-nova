@@ -1,0 +1,18 @@
+# Keep the build context small and free of secrets.
+.git
+node_modules
+.next
+out
+coverage
+test-results
+playwright-report
+blob-report
+design/.renders
+*.log
+.DS_Store
+# Settings reach the build as the `app_env` secret, never through the context.
+.env
+.env.*
+!.env.example
+# Marketing masters (promo video sources) are not part of the site build.
+marketing

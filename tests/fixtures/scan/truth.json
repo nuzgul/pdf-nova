@@ -1,0 +1,93 @@
+{
+ "01-wood-frontal": {
+  "width": 1000,
+  "height": 750,
+  "expect": "page",
+  "corners": [
+   {
+    "x": 0.31507843017578124,
+    "y": 0.10939857991536459
+   },
+   {
+    "x": 0.7145302734375,
+    "y": 0.13731109619140625
+   },
+   {
+    "x": 0.6849215698242187,
+    "y": 0.8906013997395833
+   },
+   {
+    "x": 0.2854697265625,
+    "y": 0.8626888834635417
+   }
+  ],
+  "aspect": 0.7070347284060552,
+  "text": "Northfield Water Cooperative Subject: annual meter reading and service agreement Dear Member, thank you for sending your meter reading before the end of the quarter. Your account shows a usage of 148.6 cubic metres, which is 12 percent lower than last year. The amount due for this period is 1,284.50 EUR, payable within thirty days. Please quote reference NW-2026-00417 on your transfer so that the payment reaches your account without delay. If you move house, sell the property or change your bank details, write to the office at least two weeks ahead. A technician will then read the meter on the agreed day and close the contract. Yours sincerely, the customer service team Terms: readings are estimated when a meter cannot be reached; estimates are corrected at the next visit. Interest of 0.75% per month applies after the due date. Disputes: write within 60 days. Tel. 020 7946 0153.",
+  "lang": "eng",
+  "doc": "letter"
+ },
+ "07-hand-shadow": {
+  "width": 750,
+  "height": 1000,
+  "expect": "page",
+  "corners": [
+   {
+    "x": 0.20022074381510416,
+    "y": 0.1590733642578125
+   },
+   {
+    "x": 0.8128270670572917,
+    "y": 0.20094815063476562
+   },
+   {
+    "x": 0.8474732259114583,
+    "y": 0.8951670532226562
+   },
+   {
+    "x": 0.0904834493001302,
+    "y": 0.891483642578125
+   }
+  ],
+  "aspect": 0.7070347284060552,
+  "text": "Northfield Water Cooperative Subject: annual meter reading and service agreement Dear Member, thank you for sending your meter reading before the end of the quarter. Your account shows a usage of 148.6 cubic metres, which is 12 percent lower than last year. The amount due for this period is 1,284.50 EUR, payable within thirty days. Please quote reference NW-2026-00417 on your transfer so that the payment reaches your account without delay. If you move house, sell the property or change your bank details, write to the office at least two weeks ahead. A technician will then read the meter on the agreed day and close the contract. Yours sincerely, the customer service team Terms: readings are estimated when a meter cannot be reached; estimates are corrected at the next visit. Interest of 0.75% per month applies after the due date. Disputes: write within 60 days. Tel. 020 7946 0153.",
+  "lang": "eng",
+  "doc": "letter"
+ },
+ "11-certificate": {
+  "width": 1000,
+  "height": 750,
+  "expect": "page",
+  "corners": [
+   {
+    "x": 0.21005154418945313,
+    "y": 0.17912337239583334
+   },
+   {
+    "x": 0.7971114501953125,
+    "y": 0.26860963948567707
+   },
+   {
+    "x": 0.7942863159179687,
+    "y": 0.8256771647135417
+   },
+   {
+    "x": 0.14804721069335938,
+    "y": 0.774100830078125
+   }
+  ],
+  "aspect": 1.4143576826196473,
+  "text": "Certificate of Completion Amelia R. Whitcombe Furniture Restoration, Level 2 87.5 out of 100 Course director",
+  "lang": "eng",
+  "doc": "certificate"
+ },
+ "18-no-document-wood": {
+  "width": 1000,
+  "height": 750,
+  "expect": "none",
+  "corners": null,
+  "aspect": null,
+  "text": null,
+  "lang": null,
+  "doc": null
+ }
+}

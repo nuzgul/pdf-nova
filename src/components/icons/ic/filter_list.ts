@@ -1,0 +1,1 @@
+export const ic_filter_list = "M400-240v-60h160v60H400ZM240-450v-60h480v60H240ZM120-660v-60h720v60H120Z";

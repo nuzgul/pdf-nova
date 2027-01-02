@@ -1,0 +1,7 @@
+[Unit]
+Description=PDF NOVA watchdog (site, app, conversion server, disk, backups, tool failures; emails the owner)
+After=docker.service network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/pdf-nova-watchdog.sh
