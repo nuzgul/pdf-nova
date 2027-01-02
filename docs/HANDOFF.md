@@ -1,5 +1,38 @@
 # Handoff — PDF NOVA web
 
+## ▶ 2027-01-02: Edit PDF: the bar is one line on tablets and landscape phones — LIVE (`074e70b`, tag `deploy-20270102-005542`), rollback image `pdf-nova-app:before-tablet-one-line-bar-20270102-005542`
+
+Owner: "Tablet one-line bar. Make the bar one line on tablets and landscape phones too, then deploy"
+(`docs/history/owner-requests.md`).
+- **Where:** under 1024 px, and on touch screens under 1280 px (`compact` in `EditorWorkspace.tsx`:
+  `useMediaQuery('(width < 64rem), (width < 80rem) and (pointer: coarse)')`, in place of the phone-only query).
+  There the page number, the zoom and focus mode (`ViewControls`) are with the tools, followed by the menu (Select
+  All, Copy, Paste, Duplicate, Delete, help), and the document bar keeps the file, close, undo/redo, Save and
+  Download. From 640 px the tools and those controls are one line (two on a phone, as before). Mouse desktops from
+  1024 px are unchanged.
+- **Why the bar wrapped before:** with the controls in it, it needed about 815 px on a touch screen (two lines from
+  640 to about 870 px wide, and again at 1024×768 where the panel buttons join); the Free plan's note asked for its
+  whole sentence in one line and pushed Save / Download to a second line. The note is now at most 160 px wide (two
+  lines beside Download, three in French, German and Italian: bar 47 px instead of 44) from 640 px; Download shows
+  its icon only under 768 px; in focus mode "Exit focus" is an icon under 1024 px and the page arrows and count go
+  under 768 px.
+- **Measures, his notice, with the Free note (before → after; live equals local):** bar 86 → 44 px at 640×360,
+  768×1024, 844×390 and 1024×768 (touch). Page area starts 218 → 176 px; page visible 806 → 844 px at 768×1024,
+  172 → 210 px at 844×390, 142 → 180 px at 640×360, 550 → 592 px at 1024×768. One line in normal, selected and
+  focus states, en/fr/de/es/it/ar, no control outside the window, no sideways scroll. 390×844 and 1440×900
+  unchanged.
+- **Cost:** the tools have less room in their line and scroll sooner: 342 px at 768 wide (was 589 with nothing
+  selected, 347 with a selection), 418 px at 844 and at 1024 touch (was 665 / 745). About two and a half tools show
+  at 768 px; the arrow at the line's end scrolls the rest.
+- Checks: typecheck, lint, 3,098 unit tests, build; editor browser tests desktop + phone 144 (143 in the run, one
+  browser-launch timeout passes alone); `editor-workspace.spec.ts` now also covers 844×390, the bar height and the
+  controls' place under 1024 px with focus mode, and a touch 1024×768. Live: measures above, desktop check 18 of 18,
+  no download made.
+- Not done / limits: a mouse desktop window 1024 to about 1100 px wide still gets a two-line bar when the
+  Free note shows (measured live: two lines at 1024 and 1100, one at 1150; as before this change); not tried on a
+  real tablet or phone (Chrome emulation only); Firefox/Safari not run;
+  `admin-row-actions.spec.ts:61` still fails (stale test).
+
 ## ▶ 2027-01-01: Edit PDF: one-line phone bar; copy and paste of what is selected — LIVE (`27d34ce`, tag `deploy-20270101-222434`), rollback image `pdf-nova-app:before-phone-one-line-copy-20270101-222434`
 
 Owner: "One-line bar. Move page and zoom controls into the Select All line, test and deploy. add also to all tools
