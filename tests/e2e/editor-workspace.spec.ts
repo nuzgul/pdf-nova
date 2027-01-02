@@ -245,6 +245,7 @@ for (const size of [
   { width: 1920, height: 1080 },
   { width: 1024, height: 768 },
   { width: 768, height: 1024 },
+  { width: 844, height: 390 },
   { width: 390, height: 844 },
   { width: 360, height: 640 },
 ])
@@ -274,14 +275,10 @@ for (const size of [
       const strip = (await workspace.locator('[role="toolbar"]').locator('xpath=../..').boundingBox())!;
       // From tablet width the tools and the selection line are one line.
       if (size.width >= 640) expect(strip.height).toBeLessThanOrEqual(52);
-      if (size.width < 640) {
-        // A phone: the tool's heading gives its place to the bar, and the bar is one line (the file, undo and the
-        // actions; a thin line more where the Free plan's note shows). The page, the zoom and focus mode share
-        // the tools' second line with the menu. The page started 364 px down, then 278: now 210.
-        expect(bar.y).toBeLessThanOrEqual(90);
-        expect(bar.height).toBeLessThanOrEqual(80);
-        expect(strip.height).toBeLessThanOrEqual(84);
-        expect((await viewport.boundingBox())!.y).toBeLessThanOrEqual(245);
+      if (size.width < 1024) {
+        // The bar is one line (the file, undo and the actions): the page, the zoom and focus mode are with the
+        // tools, then the menu. On a phone they are the tools' second line; from 640 px the same line.
+        if (size.width >= 640) expect(bar.height).toBeLessThanOrEqual(48);
         const line = () =>
           workspace.evaluate((root) => {
             const end = root.querySelector('[role="toolbar"]')!.parentElement!.nextElementSibling!;
@@ -297,6 +294,15 @@ for (const size of [
             };
           });
         expect(await line()).toMatchObject({ rows: 1, stepper: true });
+        expect(await workspace.locator('[data-editor-bar] [data-page-stepper]').count()).toBe(0);
+        if (size.width < 640) {
+          // A phone: the tool's heading gives its place to the bar (a thin line more where the Free plan's note
+          // shows). The page started 364 px down, then 278: now 210.
+          expect(bar.y).toBeLessThanOrEqual(90);
+          expect(bar.height).toBeLessThanOrEqual(80);
+          expect(strip.height).toBeLessThanOrEqual(84);
+          expect((await viewport.boundingBox())!.y).toBeLessThanOrEqual(245);
+        }
         // Focus mode adds the two panel buttons to that line: still one line, inside the window.
         // The focus button: the one pressed-state button shown in that line.
         await workspace
@@ -311,7 +317,7 @@ for (const size of [
         expect(focused.right).toBeLessThanOrEqual(1);
         expect(focused.left).toBeGreaterThanOrEqual(-1);
         await page.keyboard.press('Escape');
-        // Download keeps its name with only its icon shown.
+        // Download keeps its name where only its icon is shown.
         if (!path.startsWith('/ar'))
           await expect(workspace.getByRole('button', { name: 'Download PDF' })).toBeVisible();
       }
@@ -320,3 +326,18 @@ for (const size of [
           path: `${process.env.EDIT_SHOTS}/${size.width}x${size.height}${path.startsWith('/ar') ? '-ar' : ''}.png`,
         });
     });
+
+test.describe('a touch tablet held sideways', () => {
+  test.use({ hasTouch: true });
+  test('1024x768: the bar is one line, the page and the zoom are with the tools', async ({ page }) => {
+    const { workspace, viewport } = await open(page, { width: 1024, height: 768 });
+    const bar = workspace.locator('[data-editor-bar]');
+    expect((await bar.boundingBox())!.height).toBeLessThanOrEqual(48);
+    await expect(bar.locator('[data-page-stepper]')).toHaveCount(0);
+    const end = workspace.locator('[role="toolbar"]').locator('xpath=../following-sibling::*');
+    await expect(end.locator('[data-page-stepper]')).toBeVisible();
+    await expect(end.getByRole('button', { name: 'More actions' })).toBeVisible();
+    await expect(workspace.locator('[data-zoom-value]')).toHaveCount(1);
+    expect((await measure(viewport)).overflowX).toBeLessThanOrEqual(0);
+  });
+});

@@ -35,7 +35,7 @@ import { MAX_ZOOM, MIN_ZOOM } from './useWorkspaceLayout';
 /** The editor's one-row document bar, and the popovers of its two bars. */
 
 const ICON_BUTTON =
-  'shrink-0 rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40 aria-pressed:bg-primary-fixed aria-pressed:text-primary max-sm:pointer-coarse:p-2 sm:pointer-coarse:p-2.5';
+  'shrink-0 rounded-lg p-1.5 hover:bg-surface-container-high disabled:opacity-40 aria-pressed:bg-primary-fixed aria-pressed:text-primary max-md:pointer-coarse:p-2 md:pointer-coarse:p-2.5';
 export const MENU_ITEM =
   'rounded-lg px-3 py-1.5 text-start text-label-md hover:bg-surface-container-high disabled:opacity-40';
 
@@ -62,7 +62,7 @@ function IconButton({
 }
 
 const Divider = () => (
-  <span className="h-5 w-px shrink-0 bg-surface-container-high max-sm:hidden" aria-hidden="true" />
+  <span className="h-5 w-px shrink-0 bg-surface-container-high max-md:hidden" aria-hidden="true" />
 );
 
 /**
@@ -154,13 +154,13 @@ function PageStepper({ page, count, onPage }: { page: number; count: number; onP
     }
   };
   return (
-    // The arrows go under 376 px and in a phone's focus mode (the panels' buttons take their place): the pages
+    // The arrows go under 376 px and, under 768 px, in focus mode (the panels' buttons take their place): the pages
     // scroll, and the number can be typed.
     <div className="flex shrink-0 items-center" data-page-stepper>
       <IconButton
         label={t.prevPage}
         icon={ic_keyboard_arrow_left}
-        className="in-data-focus:max-sm:hidden max-[23.5rem]:hidden rtl:-scale-x-100"
+        className="in-data-focus:max-md:hidden max-[23.5rem]:hidden rtl:-scale-x-100"
         disabled={page === 0}
         onClick={() => onPage(page - 1)}
       />
@@ -179,14 +179,14 @@ function PageStepper({ page, count, onPage }: { page: number; count: number; onP
         }}
         className="h-7 w-11 [appearance:textfield] rounded border border-outline-variant bg-transparent text-center text-label-md tabular-nums [&::-webkit-inner-spin-button]:appearance-none"
       />
-      {/* Under 376 px and in a phone's focus mode the count gives its place (the panels' buttons are there). */}
-      <span className="ms-1 text-label-md whitespace-nowrap text-on-surface-variant tabular-nums in-data-focus:max-sm:hidden max-[23.5rem]:hidden">
+      {/* Under 376 px and, under 768 px, in focus mode the count gives its place (the panels' buttons are there). */}
+      <span className="ms-1 text-label-md whitespace-nowrap text-on-surface-variant tabular-nums in-data-focus:max-md:hidden max-[23.5rem]:hidden">
         / {count}
       </span>
       <IconButton
         label={t.nextPage}
         icon={ic_keyboard_arrow_right}
-        className="in-data-focus:max-sm:hidden max-[23.5rem]:hidden rtl:-scale-x-100"
+        className="in-data-focus:max-md:hidden max-[23.5rem]:hidden rtl:-scale-x-100"
         disabled={page >= count - 1}
         onClick={() => onPage(page + 1)}
       />
@@ -212,13 +212,13 @@ function ZoomGroup({ zoom }: { zoom: ZoomControls }) {
       <IconButton label={t.toolbar.zoomOut} icon={ic_zoom_out} onClick={() => zoom.step(-1)} />
       <Popover
         label={`${t.bar.zoomMenu} (${value})`}
-        triggerClass="flex h-7 min-w-16 max-sm:min-w-12 items-center justify-center gap-0.5 rounded-lg px-1 text-label-md tabular-nums hover:bg-surface-container-high"
+        triggerClass="flex h-7 min-w-16 max-md:min-w-12 items-center justify-center gap-0.5 rounded-lg px-1 text-label-md tabular-nums hover:bg-surface-container-high"
         trigger={
           <>
             <span data-zoom-value aria-live="polite">
               {value}
             </span>
-            <SvgIcon d={ic_expand_more} size={16} className="max-sm:hidden" />
+            <SvgIcon d={ic_expand_more} size={16} className="max-md:hidden" />
           </>
         }
       >
@@ -306,7 +306,7 @@ interface Layout {
   toggleFocus: () => void;
 }
 
-/** The page, the zoom, the panels and focus mode: in the document bar, or on a phone in the tools' second line. */
+/** The page, the zoom, the panels and focus mode: in the document bar, or with the tools where the bar is short. */
 export function ViewControls({
   page,
   pageCount,
@@ -352,7 +352,7 @@ export function ViewControls({
             className="flex shrink-0 items-center gap-1 rounded-lg bg-primary-fixed px-2 py-1.5 text-label-md whitespace-nowrap text-primary"
           >
             <SvgIcon d={ic_fullscreen_exit} size={18} />
-            <span className="max-sm:sr-only">{t.bar.exitFocus}</span>
+            <span className="max-lg:sr-only">{t.bar.exitFocus}</span>
           </button>
         ) : (
           <IconButton
@@ -384,7 +384,7 @@ export function EditorBar({
   canRedo: boolean;
   onUndo: () => void;
   onRedo: () => void;
-  /** ViewControls; nothing on a phone, where they are in the tools' second line. */
+  /** ViewControls; nothing where the bar is short (a phone, a tablet): they are with the tools there. */
   view: ReactNode;
   /** Save status, Save, Download and the free-limit note, at the end side. */
   actions: ReactNode;
@@ -453,7 +453,7 @@ export function EditorBar({
           onClick={onRedo}
         />
       </div>
-      <Divider />
+      {view && <Divider />}
       {view}
       {/* On a phone the free-limit note has a line of its own (max-sm:basis-full on it). */}
       <div className="ms-auto flex flex-wrap items-center justify-end gap-2 max-sm:contents">{actions}</div>

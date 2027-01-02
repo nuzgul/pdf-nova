@@ -356,7 +356,9 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
   // What Copy took: pasted on any page of this document, forgotten when the document is closed.
   const [clip, setClip] = useState<{ objects: EditorObject[]; page: number; pastes: number } | null>(null);
   // Tailwind's max-sm: the page, the zoom and focus mode are then in the tools' second line (one-line bar).
-  const phone = useMediaQuery('(width < 40rem)');
+  // Where the document bar has no room for the page and zoom controls: under 1024 px, and on touch tablets
+  // under 1280 px.
+  const compact = useMediaQuery('(width < 64rem), (width < 80rem) and (pointer: coarse)');
   /** The open file carries a digital signature, which any saved change invalidates. */
   const [signed, setSigned] = useState<{ file: Blob; signed: boolean } | null>(null);
   const imageInput = useRef<HTMLInputElement>(null);
@@ -1754,7 +1756,7 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         canRedo={history.canRedo}
         onUndo={history.undo}
         onRedo={history.redo}
-        view={phone ? null : view}
+        view={compact ? null : view}
         actions={
           <>
             {/* Where the work stands: unsaved, saved on this device, downloaded. */}
@@ -1798,12 +1800,12 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
               className="flex items-center gap-1.5 rounded-lg bg-primary-container px-3 py-1.5 text-label-md whitespace-nowrap text-on-primary shadow-sm hover:bg-primary disabled:opacity-50 pointer-coarse:py-2.5"
             >
               <SvgIcon d={ic_download} size={18} />
-              <span className="max-sm:sr-only">{t.toolbar.download}</span>
+              <span className="max-md:sr-only">{t.toolbar.download}</span>
             </button>
             {quota?.limit != null && (
               <span
                 data-free-limit
-                className="text-label-sm leading-tight text-on-surface-variant max-lg:min-w-32 max-lg:flex-1 max-sm:order-3 max-sm:basis-full lg:max-w-40 min-[120rem]:max-w-none"
+                className="text-label-sm leading-tight text-on-surface-variant max-sm:order-3 max-sm:basis-full sm:max-w-40 min-[120rem]:max-w-none"
               >
                 {fmt(t.freeLimit.left, {
                   left: String(Math.max(0, quota.limit - quota.used)),
@@ -1824,8 +1826,8 @@ export default function EditorWorkspace({ slug, accept }: WorkspaceProps) {
         <>
           <ToolStrip
             end={
-              phone ? (
-                // One line: the page, the zoom and focus mode, then the selection's actions and the help.
+              compact ? (
+                // With the tools: the page, the zoom and focus mode, then a menu (the selection's actions, the help).
                 <>
                   <div className="flex items-center gap-0.5">{view}</div>
                   <Popover
